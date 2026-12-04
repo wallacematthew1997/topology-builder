@@ -1,11 +1,11 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "date": "2026-12-04",
   "file": "index.html",
   "notes": [
-    "Import from Bluebeam. Export the Markups List to CSV and drop it on the sheet, or use Import, and the riser builds itself: MDF, an IDF per Space, and every device cabled back to its closet.",
-    "Devices of one kind in one closet land as one box with a count. A Model column splits them by model, and Count markups carry their number.",
-    "A preview shows every markup type found and what it becomes. Fix a guess once and the next takeoff maps itself.",
-    "Polyline footage is added up per closet and noted on it. Markups outside any Space are placed to the side, uncabled, and called out."
+    "Windows app. Installs like any program, saves projects as files in Documents, Riser Builder, Projects, and exports PDFs straight to a file.",
+    "Saving is automatic. Every change saves a moment later, closing saves first, and the app reopens the last project you had open.",
+    "New look: a cleaner toolbar, a File menu for projects and import and export, undo and redo buttons, and one blue accent.",
+    "The device library has a search box. Type a few letters and press Enter to drop the first match."
   ]
 }

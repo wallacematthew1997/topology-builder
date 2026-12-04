@@ -2,6 +2,15 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.11.0
+
+2026-12-04
+
+* Windows app. Installs like any program, saves projects as files in Documents, Riser Builder, Projects, and exports PDFs straight to a file.
+* Saving is automatic. Every change saves a moment later, closing saves first, and the app reopens the last project you had open.
+* New look: a cleaner toolbar, a File menu for projects and import and export, undo and redo buttons, and one blue accent.
+* The device library has a search box. Type a few letters and press Enter to drop the first match.
+
 ## v1.10.0
 
 2026-12-04

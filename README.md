@@ -6,6 +6,18 @@ Built for real field work: you type in what is going where, drag to link it, arr
 
 **Live app: https://wallacematthew1997.github.io/topology-builder/**
 
+## Windows app
+
+Download **Riser-Builder-Setup.exe** from the latest release on GitHub and run it. It installs like any program, with a Start menu and desktop shortcut.
+
+* Every change saves itself a moment later, and closing the window saves first, so nothing is lost.
+* The app reopens the project you were last on.
+* Every project is also kept as a readable file in **Documents\\Riser Builder\\Projects**, named after the project. File, Show projects folder opens it.
+* Export PDF saves the sheets straight to a PDF file.
+* Updates come from this repo. Click the version button, then Update now. Your projects are not touched.
+
+To build the installer yourself: `cd desktop && npm install && npm run dist`. The installer lands in `desktop/dist`.
+
 ## Install it
 
 1. Open https://wallacematthew1997.github.io/topology-builder/ in Chrome or Edge

@@ -558,29 +558,206 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bbopts label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .bbwarn{font-size:11.5px;color:var(--red);margin-top:6px;line-height:1.5}
 @media (max-width:700px){ .bbgrid{grid-template-columns:repeat(2,1fr)} }
+
+/* =========================================================
+   Interface theme: clean, light, one blue accent.
+   Only the app chrome is restyled here; the drawing and the
+   printed sheets keep their own drafting look.
+   ========================================================= */
+:root{
+  --u-bg:#F5F6F8; --u-panel:#FFFFFF; --u-line:#E3E6EB; --u-line2:#EEF0F3;
+  --u-text:#1F2328; --u-muted:#6B7480; --u-faint:#9AA2AD;
+  --u-accent:#006FFF; --u-accent-h:#0058D6; --u-accent-soft:#EAF2FF;
+  --u-ok:#17A34A; --u-warn:#D97706; --u-bad:#DC2626;
+  --u-r:8px; --u-r-sm:6px;
+  --u-font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+  --u-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --u-shadow-lg:0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);
+}
+body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
+
+/* toolbar */
+.bar{background:var(--u-panel);color:var(--u-text);height:54px;gap:10px;padding:0 14px;
+  border-bottom:1px solid var(--u-line);box-shadow:none;z-index:20;position:relative}
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:0;text-transform:none;font-size:14px;font-weight:600}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--u-accent);display:flex;align-items:center;justify-content:center;flex:0 0 30px}
+.brand .bname{white-space:nowrap}
+.brand i{display:none}
+.vsep{width:1px;height:24px;background:var(--u-line);flex:0 0 1px}
+.bar-title{color:var(--u-text);font-family:var(--u-font);font-size:13.5px;font-weight:500;border:1px solid transparent;
+  border-radius:var(--u-r-sm);padding:6px 8px;min-width:180px;max-width:300px}
+.bar-title:hover{border-color:var(--u-line)}
+.bar-title:focus{border-color:var(--u-accent);background:#fff;box-shadow:0 0 0 3px var(--u-accent-soft)}
+.bar-title::placeholder{color:var(--u-faint)}
+.tgroup{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--u-line);border-radius:var(--u-r);background:var(--u-panel)}
+.ibtn{width:32px;height:30px;display:flex;align-items:center;justify-content:center;border:0;background:none;
+  border-radius:var(--u-r-sm);color:var(--u-muted);cursor:pointer}
+.ibtn:hover{background:var(--u-bg);color:var(--u-text)}
+.ibtn:focus-visible{outline:2px solid var(--u-accent);outline-offset:1px}
+.zoomctl{gap:2px;font-family:var(--u-font);font-size:12px;color:var(--u-muted);border-left:1px solid var(--u-line);padding-left:4px;margin-left:2px}
+.zoomctl span{min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.zoomctl button{width:28px;height:30px;border:0;border-radius:var(--u-r-sm);color:var(--u-muted);font-size:15px}
+.zoomctl button:hover{background:var(--u-bg);color:var(--u-text);border:0}
+.findwrap{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--u-line);
+  border-radius:var(--u-r);color:var(--u-faint);background:var(--u-panel);cursor:text}
+.findwrap:focus-within{border-color:var(--u-accent);box-shadow:0 0 0 3px var(--u-accent-soft)}
+.bar-find{border:0;background:none;color:var(--u-text);font-family:var(--u-font);font-size:13px;width:140px;padding:0}
+.bar-find:focus{outline:none;border:0}
+.bar-find::placeholder{color:var(--u-faint)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:1px solid var(--u-line);
+  background:var(--u-panel);color:var(--u-text);border-radius:var(--u-r);font-size:13px;font-weight:500;
+  letter-spacing:0;text-transform:none}
+.btn:hover{background:var(--u-bg);border-color:#D3D8DF;color:var(--u-text)}
+.btn:focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
+.btn.solid{background:var(--u-accent);border-color:var(--u-accent);color:#fff;font-weight:600}
+.btn.solid:hover{background:var(--u-accent-h);border-color:var(--u-accent-h);color:#fff}
+.verbtn{height:28px;padding:0 9px;border:1px solid var(--u-line);color:var(--u-muted);border-radius:999px;
+  font-family:var(--u-font);font-size:11.5px;background:var(--u-panel)}
+.verbtn:hover{border-color:#D3D8DF;color:var(--u-text)}
+.verbtn.new{border-color:var(--u-accent);color:var(--u-accent)}
+.verbtn.new::after{background:var(--u-accent);box-shadow:0 0 0 2px #fff}
+.savestate{font-family:var(--u-font);font-size:12px;color:var(--u-muted);display:inline-flex;align-items:center;gap:6px}
+.savestate .dot{width:7px;height:7px;border-radius:50%;background:var(--u-ok);display:inline-block}
+.savestate .dot.busy{background:var(--u-accent);animation:upulse 1s ease-in-out infinite}
+.savestate .dot.bad{background:var(--u-bad)}
+.warnpill{border-radius:999px;border:1px solid #F5D9A8;background:#FFF7EB;color:#9A5B00;font-size:11.5px;padding:3px 9px}
+
+/* file menu */
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:var(--u-panel);border:1px solid var(--u-line);
+  border-radius:10px;box-shadow:var(--u-shadow-lg);padding:6px;display:none;z-index:70}
+.menu.on{display:block}
+.menu button{display:flex;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 10px;
+  border-radius:var(--u-r-sm);font-size:13px;color:var(--u-text);cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--u-accent-soft);color:var(--u-accent);outline:none}
+.menu kbd{margin-left:auto;font-family:var(--u-font);font-size:11px;color:var(--u-faint)}
+.menu hr{border:0;border-top:1px solid var(--u-line2);margin:5px 4px}
+
+/* device library */
+.pal{width:220px;flex:0 0 220px;background:var(--u-panel);border-right:1px solid var(--u-line)}
+.pal-head{padding:12px 12px 8px;border-bottom:0;gap:8px;flex-wrap:wrap}
+.pal-head .ttl{font-size:12px;letter-spacing:0;text-transform:none;color:var(--u-text);font-weight:600}
+.pal-tool{width:28px;height:28px;border:1px solid var(--u-line);border-radius:var(--u-r-sm);color:var(--u-muted)}
+.pal-tool:hover{border-color:#D3D8DF;color:var(--u-text)}
+.pal-tool.on{background:var(--u-accent);border-color:var(--u-accent);color:#fff}
+.pal-search{flex:1 0 100%;display:flex;align-items:center;gap:6px;height:34px;padding:0 9px;border:1px solid var(--u-line);
+  border-radius:var(--u-r);color:var(--u-faint);background:var(--u-bg)}
+.pal-search:focus-within{border-color:var(--u-accent);background:#fff;box-shadow:0 0 0 3px var(--u-accent-soft)}
+.pal-search input{border:0;background:none;outline:none;flex:1;min-width:0;font-family:var(--u-font);font-size:13px;color:var(--u-text)}
+.pal-group{border-bottom:0;padding:2px 6px 6px}
+.pal h3{padding:10px 8px 4px;font-size:11px;letter-spacing:.02em;text-transform:none;color:var(--u-faint);font-weight:600}
+.dev{padding:7px 8px;border-radius:var(--u-r-sm);font-size:13px;gap:10px;color:var(--u-text)}
+.dev:hover{background:var(--u-accent-soft);color:var(--u-accent)}
+.dev .sw{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.dev .px{font-family:var(--u-font);font-size:11px;color:var(--u-faint)}
+.dev:hover .px{color:var(--u-accent)}
+.pal-none{padding:18px 14px;color:var(--u-muted);font-size:12.5px;text-align:center}
+.pal-note{margin:0 8px 8px;border-radius:var(--u-r);border:1px solid var(--u-line2);background:var(--u-bg);font-size:12px}
+
+/* canvas */
+.stage{background:var(--u-bg)}
+.corner{display:none}
+.stamp{border:1px solid var(--u-line);border-radius:var(--u-r);box-shadow:var(--u-shadow);font-family:var(--u-font);font-size:11.5px;padding:9px 12px}
+.stamp b{font-family:var(--u-font);letter-spacing:0;text-transform:none;font-size:13px;font-weight:600}
+.empty{gap:8px;color:var(--u-muted);font-size:13px}
+.empty strong{font-size:17px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--u-text);margin-bottom:4px}
+
+/* inspector */
+.insp{width:310px;flex:0 0 310px;background:var(--u-panel);border-left:1px solid var(--u-line)}
+.tabs{margin:12px 12px 0;padding:3px;gap:2px;border:0;border-radius:var(--u-r);background:var(--u-bg)}
+.tab{padding:7px 4px;font-size:12px;letter-spacing:0;text-transform:none;color:var(--u-muted);border:0;border-radius:var(--u-r-sm);font-weight:500}
+.tab:hover{color:var(--u-text)}
+.tab[aria-selected="true"]{background:var(--u-panel);color:var(--u-text);box-shadow:var(--u-shadow);border:0;font-weight:600}
+.tabbody{padding:14px}
+.sec{font-size:12px;letter-spacing:0;text-transform:none;color:var(--u-text);font-weight:600;border-bottom:1px solid var(--u-line2);margin:18px 0 8px;padding-bottom:6px}
+.fld label{font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--u-muted);margin-bottom:4px;font-weight:500}
+.fld input,.fld select,.fld textarea{border:1px solid var(--u-line);border-radius:var(--u-r-sm);background:#fff;padding:7px 9px;font-family:var(--u-font);font-size:13px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--u-accent);box-shadow:0 0 0 3px var(--u-accent-soft)}
+.mini{background:var(--u-panel);border:1px solid var(--u-line);border-radius:var(--u-r-sm);padding:6px 10px;font-size:12px;
+  letter-spacing:0;text-transform:none;font-weight:500;color:var(--u-text)}
+.mini:hover{border-color:#D3D8DF;background:var(--u-bg)}
+.hint{font-size:12.5px;color:var(--u-muted)}
+.tbl{font-family:var(--u-font);font-size:12px}
+.tbl th{font-family:var(--u-font);font-size:11px;letter-spacing:0;text-transform:none;color:var(--u-muted);border-bottom:1px solid var(--u-line);font-weight:600}
+.tbl td{border-bottom:1px solid var(--u-line2)}
+.tbl tr:hover td{background:var(--u-bg)}
+.unit{border:1px solid var(--u-line);border-left:3px solid var(--u-accent);border-radius:var(--u-r-sm);background:#fff}
+.unit-l{font-size:10.5px;letter-spacing:0;text-transform:none}
+.unit input,.numrow select{border-radius:var(--u-r-sm);border-color:var(--u-line)}
+
+/* dialogs */
+.ovl{background:rgba(17,24,39,.42);backdrop-filter:blur(2px)}
+.mcard{border-radius:12px;box-shadow:var(--u-shadow-lg);overflow:hidden}
+.mhead{padding:14px 16px;border-bottom:1px solid var(--u-line2)}
+.mhead b{font-size:15px;letter-spacing:0;text-transform:none;font-weight:600}
+.mhead input{border:1px solid var(--u-line);border-radius:var(--u-r);font-family:var(--u-font);font-size:13px;padding:8px 10px;background:var(--u-bg)}
+.mhead input:focus{border-color:var(--u-accent);background:#fff}
+.mfoot{padding:12px 16px;border-top:1px solid var(--u-line2);font-size:12px;background:#FBFBFC}
+.prow{padding:11px 16px;border-bottom:1px solid var(--u-line2)}
+.prow:hover{background:var(--u-bg)}
+.prow.cur{background:var(--u-accent-soft);border-left:3px solid var(--u-accent);padding-left:13px}
+.pname b{font-size:13.5px}
+.pname span{font-family:var(--u-font);font-size:11.5px;color:var(--u-muted)}
+.pacts button{border:1px solid var(--u-line);border-radius:var(--u-r-sm);font-size:11.5px;letter-spacing:0;text-transform:none;padding:5px 9px}
+.bkbar{padding:12px 16px;font-size:12.5px;border-bottom:1px solid var(--u-line2)}
+.bkbar.ok{background:#F0FAF4}
+.bkbar.warn{background:#FFF7EB}
+.btn-go{background:var(--u-accent);border-color:var(--u-accent);color:#fff;border-radius:var(--u-r);letter-spacing:0;text-transform:none;font-size:13px;padding:8px 16px}
+.btn-go:hover{background:var(--u-accent-h)}
+.udot.new{background:var(--u-accent);box-shadow:0 0 0 3px var(--u-accent-soft)}
+.clg .cver .tagnow{background:var(--u-text);color:#fff;letter-spacing:0;text-transform:none;font-size:10.5px;border-radius:999px;padding:2px 8px}
+.clg .cver .tagnew{background:var(--u-accent);color:#fff;letter-spacing:0;text-transform:none;font-size:10.5px;border-radius:999px;padding:2px 8px}
+.toast{background:var(--u-text);border-radius:var(--u-r);letter-spacing:0;font-size:13px;padding:10px 18px;box-shadow:var(--u-shadow-lg)}
+.bbchip{border-radius:var(--u-r-sm);border-left-color:var(--u-accent);font-family:var(--u-font)}
+
+.brand span{color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#D5DAE0;border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#B9C0C9;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+.pal-search{flex:1 1 100%;min-width:0;margin-right:2px}
+.fld input::placeholder,.fld textarea::placeholder,.unit input::placeholder{color:#B4BBC4}
+@media (max-width:1250px){ .bname,.vsep{display:none} .bar-find{width:100px} }
+@media (max-width:1050px){ .findwrap{display:none} #btnPrint span{display:none} }
+@media print{ .bar,.pal,.insp{display:none!important} }
 </style>
 
 <div class="app">
   <header class="bar">
-    <div class="brand">Riser <span>/</span> Builder<i id="ver"></i></div>
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 7v4M5 15v-2h14v2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 11v5"/></svg></span><span class="bname">Riser Builder</span><i id="ver"></i></div>
+    <span class="vsep"></span>
     <input id="projName" class="bar-title" placeholder="Untitled project" aria-label="Project name">
-    <button class="btn" id="btnUndo" title="Undo, Ctrl+Z">Undo</button>
-    <button class="btn" id="btnArrange" title="Lay out by tier, then nudge by hand">Auto arrange</button>
-    <button class="btn" id="btnFit">Fit</button>
-    <input id="findBox" class="bar-find" placeholder="Find" aria-label="Find a device">
-    <div class="zoomctl">
-      <button id="zOut" aria-label="Zoom out">&minus;</button>
-      <span id="zVal">100%</span>
-      <button id="zIn" aria-label="Zoom in">+</button>
-    </div>
-    <div class="grow"></div>
     <span class="savestate" id="saveState"></span>
+    <div class="grow"></div>
+    <div class="tgroup">
+      <button class="ibtn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="ibtn" id="btnRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    </div>
+    <div class="tgroup">
+      <button class="ibtn" id="btnArrange" title="Auto arrange by tier" aria-label="Auto arrange"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg></button>
+      <button class="ibtn" id="btnFit" title="Fit drawing to screen" aria-label="Fit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <div class="zoomctl">
+        <button id="zOut" aria-label="Zoom out">&minus;</button>
+        <span id="zVal">100%</span>
+        <button id="zIn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <label class="findwrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="findBox" class="bar-find" placeholder="Find device" aria-label="Find a device"></label>
+    <div class="grow"></div>
     <button class="verbtn" id="btnUpdate" title="Version, changelog, and updates">v0.0.0</button>
-    <button class="btn" id="btnOpen">Projects</button>
-    <button class="btn" id="btnSave">Save</button>
-    <button class="btn" id="btnExport">Export file</button>
-    <button class="btn" id="btnImport" title="Open a topology file, or a Bluebeam Markups List CSV">Import</button>
-    <button class="btn solid" id="btnPrint">Print to PDF</button>
+    <div class="menuwrap">
+      <button class="btn" id="btnFile" aria-haspopup="true" aria-expanded="false">File <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <div class="menu" id="fileMenu" role="menu">
+        <button role="menuitem" id="btnNew">New project</button>
+        <button role="menuitem" id="btnOpen">Open project<kbd>Ctrl+O</kbd></button>
+        <button role="menuitem" id="btnSave">Save now<kbd>Ctrl+S</kbd></button>
+        <hr>
+        <button role="menuitem" id="btnImport">Import file or Bluebeam CSV</button>
+        <button role="menuitem" id="btnExport">Export project file</button>
+        <button role="menuitem" id="btnFolder" style="display:none">Show projects folder</button>
+      </div>
+    </div>
+    <button class="btn solid" id="btnPrint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/></svg><span>Export PDF</span></button>
   </header>
 
   <div class="main">
@@ -1513,7 +1690,8 @@ function renderPalette(){
   let html=`<div class="pal-head"><span class="ttl">Devices</span>
     <button class="pal-tool ${palEdit?'on':''}" id="palTool" type="button"
       aria-pressed="${palEdit?'true':'false'}"
-      title="${palEdit?'Finish reordering':'Reorder the list'}">${PALTOOL}</button></div>`;
+      title="${palEdit?'Finish reordering':'Reorder the list'}">${PALTOOL}</button>
+    ${palEdit?'':`<label class="pal-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="palQ" placeholder="Search devices" aria-label="Search devices" value="${esc(palQ)}"></label>`}</div>`;
   if(palEdit) html+=`<div class="pal-note">Drag a row to move it inside its section.
     Drag a section heading to move the whole section.
     <div class="btns"><button class="mini" id="palDone" type="button">Done</button>
@@ -1533,8 +1711,33 @@ function renderPalette(){
     }
     html += `</div>`;
   }
+  html += `<div class="pal-none" id="palNone" style="display:none">No device matches.<br>Try Custom device.</div>`;
   pal.innerHTML=html;
+  palFilter();
 }
+/* Narrow the library as you type, matching the name, the tag prefix or the section. */
+let palQ='';
+function palFilter(){
+  const pal=document.getElementById('pal'); if(!pal) return;
+  const t=palQ.trim().toLowerCase(); let shown=0;
+  pal.querySelectorAll('.pal-group').forEach(g=>{
+    const fam=(g.querySelector('h3')||{}).textContent||'';
+    let any=0;
+    g.querySelectorAll('.dev').forEach(b=>{
+      const hit=!t || (b.textContent+' '+fam).toLowerCase().includes(t);
+      b.style.display=hit?'':'none'; if(hit) any++;
+    });
+    g.style.display=any?'':'none'; shown+=any;
+  });
+  const none=document.getElementById('palNone'); if(none) none.style.display=shown?'none':'';
+}
+document.addEventListener('input', e=>{ if(e.target && e.target.id==='palQ'){ palQ=e.target.value; palFilter() } });
+document.addEventListener('keydown', e=>{
+  if(e.target && e.target.id==='palQ' && e.key==='Enter'){
+    const first=[...document.querySelectorAll('#pal .dev')].find(b=>b.style.display!=='none');
+    if(first) first.click();
+  }
+});
 
 /* Read the order back off the DOM after a drag. */
 function palCommit(){
@@ -1755,7 +1958,20 @@ function redo(){
   toast('Redone');
 }
 
-function touch(){ dirty=true; clearLocCache(); if(typeof showSaveState==='function') showSaveState() }
+function touch(){ dirty=true; clearLocCache(); scheduleAutosave(); if(typeof showSaveState==='function') showSaveState() }
+
+/* Every change saves itself a moment later, so closing the app never loses work. */
+let autoT=null, saveBusy=false, saveFailed=false;
+function worthSaving(){ return savedOnce || S.nodes.length || S.groups.length || String(S.meta.project||'').trim() }
+function scheduleAutosave(){
+  clearTimeout(autoT);
+  autoT=setTimeout(()=>{ if(dirty && worthSaving()) saveProject(true) }, 800);
+}
+async function flushSave(){
+  clearTimeout(autoT);
+  if(dirty && worthSaving()) return saveProject(true);
+  return true;
+}
 
 /* =========================================================
    Canvas interaction: move, link, pan, zoom
@@ -2038,6 +2254,7 @@ document.addEventListener('keydown', e=>{
   }
   else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'){ e.preventDefault(); dupSel() }
   else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); saveProject() }
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='o'){ e.preventDefault(); openLibrary() }
   else if(e.key==='Escape'){
     if(document.getElementById('iovl').classList.contains('on')) bbClose();
     else if(povl.classList.contains('on')) closePorts();
@@ -3757,8 +3974,11 @@ const idb=(()=>{
   };
 })();
 
+/* The Windows app hands storage to real files on disk instead of the browser. */
+const DESK = window.desktop || null;
 const store={
   async get(k){
+    if(DESK){ const r=await DESK.kvGet(k); if(!r || !r.found) throw new Error('missing'); return {key:k, value:r.value} }
     if(window.storage) return await window.storage.get(k,false);
     try{
       const v=await idb.get(k);
@@ -3771,12 +3991,14 @@ const store={
     }
   },
   async set(k,v){
+    if(DESK){ await DESK.kvSet(k,v); return {key:k,value:v} }
     if(window.storage) return await window.storage.set(k,v,false);
     mem[k]=v;
     try{ await idb.set(k,v) }catch{}
     return {key:k,value:v};
   },
   async del(k){
+    if(DESK){ await DESK.kvDel(k); return {key:k,deleted:true} }
     if(window.storage) return await window.storage.delete(k,false);
     delete mem[k];
     try{ await idb.del(k) }catch{}
@@ -3784,6 +4006,7 @@ const store={
   }
 };
 const IDX='topo:index';
+const LASTKEY='topo:last';
 
 const BRANDKEY='topo:company';
 const revKey=id=>'topo:revidx:'+id;
@@ -3856,6 +4079,8 @@ async function readIndex(){
 let savedOnce=false, lastSaved=0;
 
 async function saveProject(quiet){
+  if(saveBusy){ scheduleAutosave(); return false }
+  saveBusy=true; showSaveState();
   S.view=view;
   if(!S.meta.project) S.meta.project = document.getElementById('projName').value || 'Untitled project';
   try{
@@ -3866,12 +4091,14 @@ async function saveProject(quiet){
     const i=idx.findIndex(x=>x.id===S.id);
     if(i>=0) idx[i]=rec; else idx.unshift(rec);
     await store.set(IDX, JSON.stringify(idx));
-    dirty=false; savedOnce=true; lastSaved=Date.now(); showSaveState();
-    bkWrite(true);                       /* keep the copy on disk in step */
-    if(!quiet) toast('Saved '+rec.name);
+    try{ await store.set(LASTKEY, S.id) }catch{}
+    dirty=false; savedOnce=true; saveFailed=false; lastSaved=Date.now(); saveBusy=false; showSaveState();
+    if(!DESK) bkWrite(true);             /* keep the copy on disk in step */
+    if(!quiet) toast(DESK ? 'Saved to Documents, Riser Builder, Projects' : 'Saved '+rec.name);
     return true;
   }catch(err){
-    if(!quiet) toast('Save failed. Use Export file to keep a copy.');
+    saveBusy=false; saveFailed=true; showSaveState();
+    if(!quiet) toast('Save failed. Use File, Export project file to keep a copy.');
     return false;
   }
 }
@@ -3955,6 +4182,7 @@ async function askPersist(){
 /* Folder handles are structured clone only, so they go straight into idb
    rather than through the json store. */
 async function bkLoad(){
+  if(DESK){ bkState='desktop'; renderBackupBar(); return }
   if(!fsOK()){ bkState='unsupported'; renderBackupBar(); return }
   try{
     const h=await idb.get(BKKEY);
@@ -4102,6 +4330,14 @@ function renderBackupBar(){
       ? 'The browser keeps this storage on a best effort basis and may clear it if the disk runs tight.'
       : '';
   let line='', btns='';
+  if(bkState==='desktop'){
+    el.className='bkbar ok';
+    el.innerHTML='<div>Every change is saved automatically. Each project is also kept as a file in <b>'
+      + esc(deskInfo.docs||'Documents\\Riser Builder\\Projects') + '</b>, so you can back it up or email it.</div>'
+      + '<div class="btns"><button class="mini" id="bkopen">Show folder</button></div>';
+    const b=el.querySelector('#bkopen'); if(b) b.onclick=()=>DESK.openFolder();
+    showSaveState(); return;
+  }
   if(bkState==='unsupported'){
     line='<b>No automatic copy on this computer.</b> This browser cannot write to a folder on its own, so use <b>Export file</b> when you finish a drawing. Chrome and Edge can do it automatically.';
   }else if(bkState==='off'){
@@ -4145,13 +4381,17 @@ function ago(t){
 function showSaveState(){
   const el=document.getElementById('saveState');
   if(!el) return;
-  const where = !savedOnce ? 'not saved yet' : dirty ? 'unsaved changes' : 'saved '+ago(lastSaved);
-  /* Say plainly when nothing is landing on the machine, since the bar that
-     explains it lives inside Projects and is easy never to open. */
-  const risk = (bkState==='off' || bkState==='unsupported') ? 'no copy on this computer'
-             : bkState==='needs-permission' ? 'backup folder needs permission'
-             : '';
-  el.innerHTML = esc(where) + (risk? ' <button class="warnpill" id="bkjump">'+esc(risk)+'</button>' : '');
+  let dot='', txt='';
+  if(saveFailed){ dot='bad'; txt='Save failed' }
+  else if(saveBusy || (dirty && worthSaving())){ dot='busy'; txt='Saving' }
+  else if(savedOnce){ dot=''; txt='Saved' }
+  else { el.innerHTML=''; return }
+  el.title = savedOnce && lastSaved ? 'Last saved '+ago(lastSaved) : '';
+  /* In the browser, say plainly when nothing lands on the machine itself. */
+  const risk = DESK ? '' : (bkState==='off' || bkState==='unsupported') ? 'Browser storage only'
+             : bkState==='needs-permission' ? 'Backup folder needs permission' : '';
+  el.innerHTML = '<span class="dot '+dot+'"></span>'+esc(txt)
+    + (risk? ' <button class="warnpill" id="bkjump">'+esc(risk)+'</button>' : '');
   const j=document.getElementById('bkjump');
   if(j) j.onclick=()=>{ openLibrary() };
 }
@@ -4189,15 +4429,17 @@ function renderLibrary(){
     : `<div class="mempty">${libIndex.length? 'Nothing matches that search.' : 'No saved projects yet. Hit Save to add this one.'}</div>`;
 }
 
-async function loadProject(id){
-  if(dirty && !confirm('Open another project? Unsaved changes here are lost.')) return;
+async function loadProject(id, silent){
+  await flushSave();
   try{
     const r=await store.get('topo:proj:'+id);
     loadState(JSON.parse(r.value));
     savedOnce=true; lastSaved=(libIndex.find(x=>x.id===id)||{}).updated||Date.now();
     loadRevs();
-    showSaveState(); closeLibrary(); toast('Opened '+(S.meta.project||'project'));
-  }catch{ toast('Could not open that project.') }
+    try{ await store.set(LASTKEY, id) }catch{}
+    showSaveState(); closeLibrary(); if(!silent) toast('Opened '+(S.meta.project||'project'));
+    return true;
+  }catch{ if(!silent) toast('Could not open that project.'); return false }
 }
 
 ovl.addEventListener('click', async e=>{
@@ -4248,10 +4490,13 @@ ovl.addEventListener('click', async e=>{
 document.getElementById('msearch').oninput=e=>{ libFilter=e.target.value; renderLibrary() };
 document.getElementById('mclose').onclick=closeLibrary;
 document.getElementById('mcopy').onclick=saveAsCopy;
-document.getElementById('mnew').onclick=()=>{
-  if(dirty && !confirm('Start a new sheet? Unsaved changes are lost.')) return;
-  loadState(blank()); savedOnce=false; revList=[]; showSaveState(); closeLibrary();
-};
+async function newProject(){
+  await flushSave();
+  loadState(blank()); savedOnce=false; saveFailed=false; revList=[]; showSaveState(); closeLibrary();
+  try{ await store.del(LASTKEY) }catch{}
+  const pn=document.getElementById('projName'); pn.focus();
+}
+document.getElementById('mnew').onclick=newProject;
 
 /* quietly save in the background once a project has a home */
 /* Autosave once there is anything worth keeping, not only after a manual save,
@@ -4578,6 +4823,17 @@ document.getElementById('zIn').onclick=()=>zoomBy(1.15);
 document.getElementById('zOut').onclick=()=>zoomBy(1/1.15);
 document.getElementById('btnSave').onclick=saveProject;
 document.getElementById('btnOpen').onclick=openLibrary;
+document.getElementById('btnNew').onclick=newProject;
+document.getElementById('btnRedo').onclick=redo;
+document.getElementById('btnFolder').onclick=()=>{ if(DESK) DESK.openFolder() };
+(function fileMenu(){
+  const btn=document.getElementById('btnFile'), menu=document.getElementById('fileMenu');
+  const set=on=>{ menu.classList.toggle('on',on); btn.setAttribute('aria-expanded', on?'true':'false') };
+  btn.onclick=e=>{ e.stopPropagation(); set(!menu.classList.contains('on')) };
+  menu.addEventListener('click', ()=>set(false));
+  document.addEventListener('pointerdown', e=>{ if(!e.target.closest('.menuwrap')) set(false) });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') set(false) });
+})();
 document.getElementById('btnExport').onclick=()=>{
   S.view=view; download(slug(S.meta.project)+'.topology.json', JSON.stringify(S,null,2));
 };
@@ -4602,7 +4858,17 @@ function openImportFile(f){
   };
   r.readAsArrayBuffer(f);
 }
-document.getElementById('btnPrint').onclick=()=>{ buildPrint(); setTimeout(()=>window.print(),60) };
+document.getElementById('btnPrint').onclick=async()=>{
+  buildPrint();
+  if(DESK && DESK.savePDF){
+    await new Promise(r=>setTimeout(r,80));
+    const r=await DESK.savePDF((S.meta.project||'riser').replace(/[<>:"\/\\|?*]+/g,' ').trim()+'.pdf');
+    if(r && r.saved) toast('PDF saved');
+    else if(r && r.error) toast('Could not make the PDF: '+r.error);
+    return;
+  }
+  setTimeout(()=>window.print(),60);
+};
 
 /* =========================================================
    Bluebeam import: a Markups List CSV becomes a riser
@@ -4995,7 +5261,12 @@ function toast(msg){
   t.textContent=msg; t.classList.add('on');
   clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'),2200);
 }
-window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.returnValue='' } });
+window.addEventListener('beforeunload', e=>{
+  if(DESK) return;                       /* the Windows app saves on close by itself */
+  if(dirty && worthSaving()){ saveProject(true); e.preventDefault(); e.returnValue='' }
+});
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flushSave() });
+if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally{ DESK.flushed() } });
 
 /* =========================================================
    Boot: small starter so the sheet is never confusing
@@ -5003,7 +5274,7 @@ window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.re
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.10.0';
+const APP_VERSION='1.11.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5011,6 +5282,12 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.11.0', d:'2026-12-04', notes:[
+    "Windows app. Installs like any program, saves projects as files in Documents, Riser Builder, Projects, and exports PDFs straight to a file.",
+    "Saving is automatic. Every change saves a moment later, closing saves first, and the app reopens the last project you had open.",
+    "New look: a cleaner toolbar, a File menu for projects and import and export, undo and redo buttons, and one blue accent.",
+    "The device library has a search box. Type a few letters and press Enter to drop the first match."
+  ]},
   {v:'1.10.0', d:'2026-12-04', notes:[
     "Import from Bluebeam. Export the Markups List to CSV and drop it on the sheet, or use Import, and the riser builds itself: MDF, an IDF per Space, and every device cabled back to its closet.",
     "Devices of one kind in one closet land as one box with a count. A Model column splits them by model, and Count markups carry their number.",
@@ -5136,6 +5413,27 @@ function setHelp(html){ document.getElementById('uhelp').innerHTML = html||''; }
 /* ---- check ---- */
 async function checkUpdate(loud){
   const url = (served ? 'version.json' : HOME+'version.json') + '?t=' + Date.now();
+  if(DESK){
+    if(loud){ setState('busy','Checking for updates'); verBtn.classList.add('checking') }
+    document.getElementById('ugo').style.display='none';
+    try{
+      latest = await DESK.getJSON(HOME+'version.json?t='+Date.now());
+      verBtn.classList.remove('checking');
+      if(latest && newer(latest.version, APP_VERSION)){
+        verBtn.classList.add('new');
+        setState('new','Version '+latest.version+' is available','You are on '+APP_VERSION+'. Your projects are not touched by an update.');
+        const go=document.getElementById('ugo'); go.style.display=''; go.disabled=false; go.textContent='Update now';
+        setHelp(''); if(!loud) toast('Update available: v'+latest.version);
+      }else{
+        verBtn.classList.remove('new');
+        setState('ok','You are up to date','Version '+APP_VERSION+' is the latest build.'); setHelp('');
+      }
+    }catch(err){
+      verBtn.classList.remove('checking'); latest=null;
+      if(loud) setState('warn','Could not reach the update server','Check the internet connection and try again.');
+    }
+    return;
+  }
   if(loud){ setState('busy','Checking for updates'); verBtn.classList.add('checking'); }
   document.getElementById('ugo').style.display='none';
   try{
@@ -5178,6 +5476,14 @@ async function applyUpdate(){
   const go=document.getElementById('ugo');
   if(!latest) return;
 
+  if(DESK){
+    go.disabled=true;
+    setState('busy','Installing v'+latest.version,'The app restarts on its own in a moment.');
+    await flushSave();
+    const r=await DESK.installUpdate(latest.version);
+    if(r && r.error){ go.disabled=false; setState('warn','Update failed', r.error) }
+    return;
+  }
   /* Local file: cannot self replace, so hand over the new build. */
   if(!served){
     const file = latest.file || 'topology-builder.html';
@@ -5262,9 +5568,24 @@ if('serviceWorker' in navigator && served){
 /* quiet check on start so the button badges itself without being asked */
 if(navigator.onLine!==false) setTimeout(()=>checkUpdate(false), 1500);
 
+let deskInfo={};
 (function boot(){
   applyView(); render(); loadBrand(); loadPalOrder(); showSaveState(); loadRevs();
-  askPersist(); bkLoad();
+  if(!DESK) askPersist();
+  (async()=>{
+    if(DESK){
+      try{ deskInfo=await DESK.info()||{} }catch{}
+      document.getElementById('btnFolder').style.display='';
+    }
+    bkLoad();
+    /* Pick up where you left off. */
+    try{
+      const id=(await store.get(LASTKEY)).value;
+      if(id && !S.nodes.length && !S.groups.length){
+        if(await loadProject(id, true)){ const i=await readIndex(); const r=i.find(x=>x.id===id); if(r) lastSaved=r.updated; showSaveState() }
+      }
+    }catch{}
+  })();
   window.addEventListener('resize', applyView);
 })();
 </script>
