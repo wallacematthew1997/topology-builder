@@ -126,6 +126,21 @@ Multiple saved projects with an index, plus labeled revisions per project. Save 
 
 JSON export and import for the full project, so a drawing travels between machines or gets checked into a job folder.
 
+**Import from Bluebeam**
+
+Mark up the floor plan once in Bluebeam Revu, export the Markups List to CSV, and drop the file on the sheet (or use Import). The app builds the riser for you.
+
+Set up Bluebeam like this, once:
+
+* **A Tool Chest with one symbol per device type.** Set each tool's Subject to the device: Camera, Access Point, Data Drop, Card Reader, Door Contact and so on. Use a Count tool if you would rather click a run of APs than place each one.
+* **A Space around each closet's coverage area,** named for the closet: MDF, IDF 1, IDF 2. Every markup inside a Space gets that Space in the Markups List, so nothing needs a line drawn back to the closet. Nested Spaces such as Building A > Floor 2 > IDF 2 read fine.
+* **Optional custom columns:** Model, to split boxes by model. Comments become notes on the device.
+* **Polylines for the pathways you want footage on.** Their length is added up per closet and noted on the closet.
+
+Then in the Markups List: Summary, export as CSV.
+
+On import the app shows every markup type it found and what each becomes. Change anything that guessed wrong; the choices are remembered, so the next job marked up the same way maps itself. Devices of one kind in one closet land as a single box with a count, cabled back to that closet, numbered in catalog order. Anything not inside a Space is placed off to the side, uncabled, and called out.
+
 ## Keyboard shortcuts
 
 | Keys | Action |

@@ -2,6 +2,15 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.10.0
+
+2026-12-04
+
+* Import from Bluebeam. Export the Markups List to CSV and drop it on the sheet, or use Import, and the riser builds itself: MDF, an IDF per Space, and every device cabled back to its closet.
+* Devices of one kind in one closet land as one box with a count. A Model column splits them by model, and Count markups carry their number.
+* A preview shows every markup type found and what it becomes. Fix a guess once and the next takeoff maps itself.
+* Polyline footage is added up per closet and noted on it. Markups outside any Space are placed to the side, uncabled, and called out.
+
 ## v1.9.0
 
 2026-08-20

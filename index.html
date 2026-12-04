@@ -539,6 +539,25 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ptable th{font-family:var(--sans);font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;text-align:left;border-bottom:1.2px solid #12222C;padding:3px 5px}
 .ptable td{padding:var(--rowpad,3px 5px);border-bottom:.5px solid #C9D2CD}
 .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;border-bottom:1.5px solid #12222C;padding-bottom:5px}
+
+/* ---------- Bluebeam import ---------- */
+.bbcard{width:780px}
+.bbbody{padding:12px 14px}
+.bbfile{font-family:var(--mono);font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.bbgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}
+.bbtbl td{vertical-align:middle}
+.bbtbl tr:hover td{background:none;cursor:default}
+.bbtbl select{width:100%;padding:4px 5px;border:1px solid var(--rule);border-radius:2px;background:#FCFDFB;font-family:var(--mono);font-size:11px}
+.bbtbl tr.off td{color:var(--ink-soft)}
+.bbtbl td.n{text-align:right;width:56px}
+.bbchips{display:flex;flex-wrap:wrap;gap:6px}
+.bbchip{border:1px solid var(--rule);border-left:3px solid var(--blue);border-radius:2px;padding:4px 8px;font-family:var(--mono);font-size:11px;background:#FBFCFA}
+.bbchip.warn{border-left-color:var(--red)}
+.bbchip b{font-weight:600}
+.bbopts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;margin-top:4px}
+.bbopts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bbwarn{font-size:11.5px;color:var(--red);margin-top:6px;line-height:1.5}
+@media (max-width:700px){ .bbgrid{grid-template-columns:repeat(2,1fr)} }
 </style>
 
 <div class="app">
@@ -560,7 +579,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <button class="btn" id="btnOpen">Projects</button>
     <button class="btn" id="btnSave">Save</button>
     <button class="btn" id="btnExport">Export file</button>
-    <button class="btn" id="btnImport">Import</button>
+    <button class="btn" id="btnImport" title="Open a topology file, or a Bluebeam Markups List CSV">Import</button>
     <button class="btn solid" id="btnPrint">Print to PDF</button>
   </header>
 
@@ -575,6 +594,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         <strong>Empty sheet</strong>
         <div>Click a device on the left to drop it here.</div>
         <div>Drag a node to move it. Drag from the blue dot on its edge to another node to run a cable.</div>
+        <div>Or drop a Bluebeam markups CSV here to build the riser from your takeoff.</div>
       </div>
       <div class="stamp" id="stamp" title="Edit sheet details"></div>
     </div>
@@ -661,9 +681,26 @@ button,input,select,textarea{font:inherit;color:inherit}
     <div class="mfoot"><span id="pnote"></span></div>
   </div>
 </div>
+<div class="ovl" id="iovl">
+  <div class="mcard bbcard">
+    <div class="mhead">
+      <b>Import from Bluebeam</b>
+      <span class="bbfile" id="bbfile"></span>
+      <span style="flex:1"></span>
+      <button class="xbtn" id="bbclose" aria-label="Close">&times;</button>
+    </div>
+    <div class="mlist bbbody" id="bbbody"></div>
+    <div class="mfoot">
+      <span id="bbsum"></span>
+      <span style="flex:1"></span>
+      <button class="mini" id="bbcancel">Cancel</button>
+      <button class="btn-go" id="bbgo">Build riser</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div id="printRoot"></div>
-<input type="file" id="fileIn" accept="application/json" style="display:none">
+<input type="file" id="fileIn" accept="application/json,.json,.csv,text/csv,.txt" style="display:none">
 <input type="file" id="imgIn" accept="image/*" style="display:none">
 
 <script>
@@ -1579,6 +1616,8 @@ async function loadPalOrder(){
   stage.addEventListener('dragover',e=>e.preventDefault());
   stage.addEventListener('drop',e=>{
     e.preventDefault();
+    const file=e.dataTransfer.files && e.dataTransfer.files[0];
+    if(file && /\.(csv|txt|json)$/i.test(file.name)){ openImportFile(file); return }
     const k=e.dataTransfer.getData('text/plain');
     const c=toWorld(e.clientX,e.clientY);
     if(k.startsWith('group:')){ addGroup(k.slice(6), c.x-GW/2, c.y-GH/2); return }
@@ -2000,7 +2039,8 @@ document.addEventListener('keydown', e=>{
   else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'){ e.preventDefault(); dupSel() }
   else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); saveProject() }
   else if(e.key==='Escape'){
-    if(povl.classList.contains('on')) closePorts();
+    if(document.getElementById('iovl').classList.contains('on')) bbClose();
+    else if(povl.classList.contains('on')) closePorts();
     else if(ovl.classList.contains('on')) closeLibrary();
     else { sel=null; multi=[]; render() }
   }
@@ -4544,11 +4584,410 @@ document.getElementById('btnExport').onclick=()=>{
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileIn').click();
 document.getElementById('fileIn').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{ try{ loadState(JSON.parse(r.result)); toast('Imported') }catch{ toast('That file is not a topology export.') } };
-  r.readAsText(f); e.target.value='';
+  e.target.value='';
+  openImportFile(f);
 };
+/* One door in for both kinds of file: a saved topology, or a Bluebeam takeoff. */
+function openImportFile(f){
+  const r=new FileReader();
+  r.onload=()=>{
+    const text=bbDecode(r.result);
+    const head=text.replace(/^\s+/,'');
+    if(head.startsWith('{')){
+      try{ loadState(JSON.parse(head)); toast('Imported') }
+      catch{ toast('That file is not a topology export.') }
+      return;
+    }
+    bbOpen(f.name, text);
+  };
+  r.readAsArrayBuffer(f);
+}
 document.getElementById('btnPrint').onclick=()=>{ buildPrint(); setTimeout(()=>window.print(),60) };
+
+/* =========================================================
+   Bluebeam import: a Markups List CSV becomes a riser
+   Each markup row is a device. Its type comes from Subject (or a
+   custom Device Type column), its closet from the Space it sits in
+   (or a custom Closet column). Devices of one kind in one closet
+   land as one box with a count, cabled back to that closet.
+   ========================================================= */
+const BBMAPKEY='topo:bbmap';
+const BB_SKIP='__skip', BB_RUN='__run';
+let bb=null;
+let bbSaved={};
+
+function bbDecode(buf){
+  const u=new Uint8Array(buf);
+  if(u[0]===0xFF&&u[1]===0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));
+  if(u[0]===0xFE&&u[1]===0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
+  const span=Math.min(u.length,400); let z=0;
+  for(let i=1;i<span;i+=2) if(u[i]===0) z++;
+  if(span>8 && z>span/4) return new TextDecoder('utf-16le').decode(u);
+  return new TextDecoder('utf-8').decode(u).replace(/^﻿/,'');
+}
+
+function bbParse(text){
+  const first=text.split(/\r?\n/,1)[0]||'';
+  const delim=[',','\t',';'].map(d=>[d, first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[]; let row=[], f='', q=false, fresh=true;
+  const endRow=()=>{ row.push(f); f=''; fresh=true; if(row.some(v=>v.trim()!=='')) rows.push(row); row=[] };
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++ } else q=false }
+      else f+=c;
+      continue;
+    }
+    if(c==='"' && fresh){ q=true; fresh=false; continue }
+    if(c===delim){ row.push(f); f=''; fresh=true; continue }
+    if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; endRow(); continue }
+    f+=c; fresh=false;
+  }
+  if(f!==''||row.length) endRow();
+  return rows;
+}
+
+function bbFind(headers, exact, partial){
+  const h=headers.map(x=>String(x).trim().toLowerCase());
+  for(const n of exact){ const i=h.indexOf(n); if(i>=0) return i }
+  for(const n of (partial||[])){ const i=h.findIndex(x=>x.includes(n)); if(i>=0) return i }
+  return -1;
+}
+
+/* Order matters: the first match wins, so the narrow words sit above the broad ones. */
+const BB_GUESS=[
+  [/\bptz\b/, 'ptz'],
+  [/camera|\bcam\b|dome|bullet|turret|fisheye|\blpr\b/, 'cam'],
+  [/\brex\b|request to exit/, 'rex'],
+  [/contact/, 'dc'],
+  [/glass ?break/, 'gb'],
+  [/push|exit button|\brte\b/, 'push'],
+  [/reader|\bcard\b|prox/, 'rdr'],
+  [/strike|mag ?lock|maglock/, 'strike'],
+  [/access point|\bap\b|\bwap\b|wi-?fi|\bu[67]\b/, 'ap'],
+  [/bridge|\bptp\b|\bdish\b/, 'wap'],
+  [/cable|\brun\b|pathway|conduit|polyline|\blength\b|j-?hook|tray/, BB_RUN],
+  [/\bdata\b|\bdrop\b|jack|outlet|cat ?[56]|faceplate|network port/, 'drop'],
+  [/intercom|call ?box/, 'int'],
+  [/siren|strobe/, 'sir'],
+  [/speaker|paging|\bhorn\b/, 'spk'],
+  [/access (control )?panel|\bacp\b|door controller/, 'acp'],
+  [/alarm panel|burg|intrusion panel/, 'alm'],
+  [/keypad/, 'kp'],
+  [/motion|\bpir\b/, 'md'],
+  [/\bdoor\b/, 'door'],
+  [/\bnvr\b|recorder/, 'nvr'],
+  [/monitor|\btv\b|display|screen/, 'mon'],
+  [/projector/, 'prj'],
+  [/switch/, 'psw'],
+  [/\bups\b/, 'ups'],
+  [/\bmdf\b|\bidf\b|closet|\brack\b|space|area|rectangle|ellipse|text|callout|cloud|arrow|stamp|image|snapshot|legend|highlight|pen|\bline\b|note/, BB_SKIP]
+];
+function bbGuess(raw){
+  const t=String(raw||'').trim().toLowerCase();
+  if(!t) return BB_SKIP;
+  if(bbSaved[t]) return bbSaved[t];
+  const exact=DEV.find(d=>d.f!=='infra' && (d.n.toLowerCase()===t || d.p.toLowerCase()===t || d.k===t));
+  if(exact) return exact.k;
+  for(const [re,k] of BB_GUESS) if(re.test(t)) return k;
+  return BB_SKIP;
+}
+
+/* "Building A > Floor 2 > IDF 2" reads as IDF 2. Anything else that names a
+   room becomes a closet of its own, numbered after the ones that say IDF. */
+function bbCloset(raw){
+  const s=String(raw||'').trim(); if(!s) return null;
+  const segs=s.split(/\s*(?:>|\/|\\|\|)\s*/).filter(Boolean).reverse();
+  for(const seg of segs){
+    const t=seg.toLowerCase();
+    if(/^m$/.test(t) || /\b(mdf|mer|bdf)\b/.test(t)) return {type:'mdf', num:1, key:'M', name:seg};
+    let m=/\bidf\s*[-#]?\s*(\d+)/.exec(t) || /^i\s*-?\s*(\d+)$/.exec(t) || /\b(?:closet|tr|telecom room)\s*[-#]?\s*(\d+)/.exec(t);
+    if(m) return {type:'idf', num:+m[1], key:'I'+String(+m[1]).padStart(2,'0'), name:seg};
+    m=/\b(?:rack|rk)\s*[-#]?\s*(\d+)/.exec(t) || /^r\s*-?\s*(\d+)$/.exec(t);
+    if(m) return {type:'rack', num:+m[1], key:'R'+String(+m[1]).padStart(2,'0'), name:seg};
+  }
+  return {type:'idf', num:0, key:'?'+s.toLowerCase(), name:s};
+}
+
+/* 12' 6"  ·  12.5 ft  ·  150'  ·  3.2 m  ·  120 in  -> feet */
+function bbFeet(raw){
+  const s=String(raw||'').toLowerCase().replace(/,/g,'').trim(); if(!s) return 0;
+  let m=/(-?\d+(?:\.\d+)?)\s*(?:'|ft|feet)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in))?/.exec(s);
+  if(m) return parseFloat(m[1]) + (m[2]? parseFloat(m[2])/12 : 0);
+  m=/(\d+(?:\.\d+)?)\s*(?:"|in\b|inch)/.exec(s);   if(m) return parseFloat(m[1])/12;
+  m=/(\d+(?:\.\d+)?)\s*mm\b/.exec(s);              if(m) return parseFloat(m[1])/304.8;
+  m=/(\d+(?:\.\d+)?)\s*cm\b/.exec(s);              if(m) return parseFloat(m[1])/30.48;
+  m=/(\d+(?:\.\d+)?)\s*m\b/.exec(s);               if(m) return parseFloat(m[1])*3.28084;
+  m=/^(\d+(?:\.\d+)?)$/.exec(s);                   if(m) return parseFloat(m[1]);
+  return 0;
+}
+function bbCountOf(raw){
+  const m=/^\s*(\d+)\s*(?:count|ea|each|qty|x)?\s*$/i.exec(String(raw||''));
+  return m ? parseInt(m[1],10) : 0;
+}
+
+async function bbLoadSaved(){
+  try{ bbSaved=JSON.parse((await store.get(BBMAPKEY)).value)||{} }catch{ bbSaved={} }
+}
+async function bbStoreSaved(){
+  try{ await store.set(BBMAPKEY, JSON.stringify(bbSaved)) }catch{}
+}
+
+async function bbOpen(name, text){
+  const rows=bbParse(text);
+  if(rows.length<2){ toast('No markups found in that file.'); return }
+  let hi=rows.slice(0,10).findIndex(r=>r.some(c=>String(c).trim().toLowerCase()==='subject'));
+  if(hi<0) hi=0;
+  const headers=rows[hi].map(x=>String(x).trim());
+  const data=rows.slice(hi+1).filter(r=>r.length>1 || (r[0]||'').trim());
+  await bbLoadSaved();
+  bb={
+    name, headers, rows:data,
+    cols:{
+      type:   bbFind(headers,['device type','device','subject'],['subject']),
+      closet: bbFind(headers,['closet','homes to','home run','idf','space'],['space','closet']),
+      model:  bbFind(headers,['model','part number','part','sku'],['model']),
+      qty:    (()=>{ const i=bbFind(headers,['count','quantity','qty'],[]); return i>=0 ? i : bbFind(headers,['measurement'],['measurement']) })(),
+      len:    bbFind(headers,['length','measurement'],['length','measurement']),
+      note:   bbFind(headers,['comments','comment','notes'],['comment']),
+      room:   bbFind(headers,['page label','room','floor'],['page label'])
+    },
+    map:{},
+    mode: S.nodes.length ? 'add' : 'new',
+    group: true
+  };
+  bbRemap();
+  document.getElementById('bbfile').textContent=name;
+  document.getElementById('iovl').classList.add('on');
+  bbRender();
+}
+
+function bbCell(r, i){ return i>=0 ? String(r[i]==null?'':r[i]).trim() : '' }
+function bbTypeKey(r){ return bbCell(r, bb.cols.type) }
+
+/* Distinct markup types in the file, with a guess for each one not yet mapped. */
+function bbRemap(){
+  const seen={};
+  for(const r of bb.rows){
+    const t=bbTypeKey(r); if(!t) continue;
+    seen[t]=(seen[t]||0)+1;
+  }
+  const map={};
+  for(const t of Object.keys(seen)) map[t]= bb.map[t] || bbGuess(t);
+  bb.map=map; bb.types=seen;
+}
+
+/* What the file turns into, without touching the drawing. */
+function bbPlan(){
+  const recs=[], runs={}, closets=new Map();
+  let unassigned=0, devices=0, measuredRuns=0;
+  for(const r of bb.rows){
+    const t=bbTypeKey(r); if(!t) continue;
+    const kind=bb.map[t]; if(!kind || kind===BB_SKIP) continue;
+    const c=bbCloset(bbCell(r, bb.cols.closet));
+    if(kind===BB_RUN){
+      const ft=bbFeet(bbCell(r, bb.cols.len));
+      if(ft>0){ const k=c?c.key:''; runs[k]=(runs[k]||0)+ft; measuredRuns++ }
+      continue;
+    }
+    const qty=Math.max(1, bbCountOf(bbCell(r, bb.cols.qty)) || 1);
+    if(c){ if(!closets.has(c.key)) closets.set(c.key, {...c, count:0}); closets.get(c.key).count+=qty }
+    else unassigned+=qty;
+    devices+=qty;
+    recs.push({kind, closet:c?c.key:'', qty,
+               model:bbCell(r, bb.cols.model), note:bbCell(r, bb.cols.note), room:bbCell(r, bb.cols.room)});
+  }
+  /* Closets that did not say which IDF they are get the next numbers up. */
+  const usedIdf=new Set([...closets.values()].filter(c=>c.type==='idf'&&c.num).map(c=>c.num));
+  if(bb.mode==='add') S.nodes.filter(n=>n.type==='idf').forEach(n=>{ const m=/(\d+)/.exec(n.tag||''); if(m) usedIdf.add(+m[1]) });
+  let nx=1;
+  for(const c of closets.values()){
+    if(c.type==='idf' && !c.num){
+      const same = bb.mode==='add' && S.nodes.find(n=>n.type==='idf' && String(n.room||'').trim().toLowerCase()===String(c.name).trim().toLowerCase());
+      const sm = same && /(\d+)/.exec(same.tag||'');
+      if(sm){ c.num=+sm[1]; c.code='I'+String(c.num).padStart(2,'0'); continue }
+      while(usedIdf.has(nx)) nx++;
+      c.num=nx; usedIdf.add(nx); c.code='I'+String(nx).padStart(2,'0');
+    } else c.code=c.key;
+  }
+  return {recs, runs, closets, unassigned, devices, measuredRuns};
+}
+
+function bbKindOptions(sel){
+  const fams={};
+  DEV.filter(d=>d.f!=='infra').forEach(d=>{ (fams[d.f]=fams[d.f]||[]).push(d) });
+  let o=`<option value="${BB_SKIP}"${sel===BB_SKIP?' selected':''}>Skip this markup</option>`
+       +`<option value="${BB_RUN}"${sel===BB_RUN?' selected':''}>Cable run, add up the footage</option>`;
+  for(const [f,list] of Object.entries(fams)){
+    o+=`<optgroup label="${esc(FAM[f].label)}">`+list.map(d=>
+      `<option value="${d.k}"${sel===d.k?' selected':''}>${esc(d.n)}</option>`).join('')+'</optgroup>';
+  }
+  return o;
+}
+function bbColSelect(key, label, optional){
+  const v=bb.cols[key];
+  const opts=(optional?`<option value="-1"${v<0?' selected':''}>(none)</option>`:'')
+    + bb.headers.map((h,i)=>`<option value="${i}"${i===v?' selected':''}>${esc(h||'Column '+(i+1))}</option>`).join('');
+  return `<div class="fld"><label>${esc(label)}</label><select data-bbcol="${key}">${opts}</select></div>`;
+}
+
+function bbRender(){
+  const p=bbPlan();
+  const types=Object.entries(bb.types||{}).sort((a,b)=>b[1]-a[1]);
+  const rowsHtml=types.map(([t,n])=>{
+    const k=bb.map[t];
+    return `<tr class="${k===BB_SKIP?'off':''}"><td>${esc(t)}</td><td class="n">${n}</td>
+      <td><select data-bbtype="${esc(t)}">${bbKindOptions(k)}</select></td></tr>`;
+  }).join('');
+  const order=[...p.closets.values()].sort((a,b)=>
+    (a.type==='mdf'?-1:b.type==='mdf'?1:0) || a.type.localeCompare(b.type) || (a.num-b.num));
+  const chips=order.map(c=>{
+    const label=c.type==='mdf'?'MDF':c.type==='rack'?'Rack '+c.num:'IDF'+c.num;
+    const from=(c.name && c.name.toLowerCase()!==label.toLowerCase())?` <span style="color:var(--ink-soft)">from ${esc(c.name)}</span>`:'';
+    const ft=p.runs[c.key]?` · ${Math.round(p.runs[c.key])} ft`:'';
+    return `<span class="bbchip"><b>${esc(label)}</b> ${c.count} device${c.count===1?'':'s'}${ft}${from}</span>`;
+  }).join('');
+  const noClosetCol=bb.cols.closet<0;
+  const warn = noClosetCol
+    ? `<div class="bbwarn">No closet column picked, so everything lands on the MDF. In Bluebeam, draw a Space around the area each IDF serves and the Space column fills in on its own.</div>`
+    : p.unassigned
+      ? `<div class="bbwarn">${p.unassigned} device${p.unassigned===1?' is':'s are'} not inside any Space. They are placed off to the side, not cabled, so you can drag a cable to the right closet.</div>`
+      : '';
+  document.getElementById('bbbody').innerHTML=`
+    <div class="sec" style="margin-top:0">Columns</div>
+    <div class="bbgrid">
+      ${bbColSelect('type','Device type','')}
+      ${bbColSelect('closet','Closet it homes to',1)}
+      ${bbColSelect('model','Model',1)}
+      ${bbColSelect('qty','Count',1)}
+      ${bbColSelect('len','Length',1)}
+      ${bbColSelect('note','Notes',1)}
+      ${bbColSelect('room','Location',1)}
+    </div>
+    <div class="sec">Markup types</div>
+    ${types.length?`<table class="tbl bbtbl"><thead><tr><th>In Bluebeam</th><th class="n">Rows</th><th>Becomes</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
+      :`<p class="hint">The device type column is empty on every row. Pick the column that names the device.</p>`}
+    <p class="hint" style="margin-top:6px">Your choices are remembered, so the next takeoff marked up the same way maps itself.</p>
+    <div class="sec">Closets</div>
+    ${chips?`<div class="bbchips">${chips}</div>`:`<p class="hint">${noClosetCol?'':'No closets found yet.'}</p>`}
+    ${warn}
+    <div class="sec">Options</div>
+    <div class="bbopts">
+      <label><input type="radio" name="bbmode" value="new"${bb.mode==='new'?' checked':''}> Start a new project</label>
+      <label><input type="radio" name="bbmode" value="add"${bb.mode==='add'?' checked':''}${S.nodes.length?'':' disabled'}> Add to this drawing</label>
+      <label><input type="checkbox" id="bbgroup"${bb.group?' checked':''}> One box per kind per closet, with a count</label>
+    </div>`;
+  const fpt=p.measuredRuns?` · ${Math.round(Object.values(p.runs).reduce((a,b)=>a+b,0))} ft measured`:'';
+  document.getElementById('bbsum').textContent=`${bb.rows.length} markups · ${p.devices} devices · ${p.closets.size} closet${p.closets.size===1?'':'s'}${fpt}`;
+  document.getElementById('bbgo').disabled=!p.devices;
+
+  document.querySelectorAll('[data-bbcol]').forEach(s=>s.onchange=()=>{
+    bb.cols[s.dataset.bbcol]=parseInt(s.value,10);
+    if(s.dataset.bbcol==='type') bbRemap();
+    bbRender();
+  });
+  document.querySelectorAll('[data-bbtype]').forEach(s=>s.onchange=()=>{ bb.map[s.dataset.bbtype]=s.value; bbRender() });
+  document.querySelectorAll('input[name="bbmode"]').forEach(r=>r.onchange=()=>{ bb.mode=r.value; bbRender() });
+  document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
+}
+
+function bbClose(){ document.getElementById('iovl').classList.remove('on'); bb=null }
+
+async function bbBuild(){
+  if(!bb) return;
+  const p=bbPlan(); if(!p.devices){ toast('Nothing to build. Map at least one markup type to a device.'); return }
+  for(const [t,k] of Object.entries(bb.map)) bbSaved[t.toLowerCase()]=k;
+  bbStoreSaved();
+
+  if(bb.mode==='new'){
+    if(dirty && S.nodes.length) await saveProject(true);
+    S=blank(); view=S.view;
+    S.meta.project=bb.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
+    document.getElementById('projName').value=S.meta.project;
+  } else pushUndo();
+
+  const colW=W+110, rowGap=H+24;
+  let x0=80, y0=80;
+  if(bb.mode==='add' && (S.nodes.length||S.groups.length)){ const b=bbox(0); x0=snap(b.x+b.w+200); y0=snap(b.y) }
+
+  const mk=(k, extra)=>{
+    const d=DEVBY[k];
+    const n={ id:uid(), type:k, tag:'', name:d.n, qty:1, label:'', unitPrefix:'', units:[],
+              room:'', model:'', ip:'', ports:'', notes:'', x:0, y:0, ...extra };
+    S.nodes.push(n); return n;
+  };
+  const link=(a,b,qty,ends)=>S.links.push({id:uid(), from:a.id, to:b.id, media:guessMedia(a.id,b.id), qty:qty||1, label:'', ...(ends||{})});
+  /* Devices hang off a spine down the left of the closet column, each teed in from the side. */
+  const SPINE={fromSide:'bottom', fromOff:-(W/2-16), toSide:'left', toOff:0};
+
+  /* Closets: the MDF heads the sheet, IDFs and racks sit in a row under it. */
+  const want=[...p.closets.values()];
+  if(!want.some(c=>c.type==='mdf')) want.push({type:'mdf', num:1, key:'M', code:'M', name:'MDF', count:0});
+  want.sort((a,b)=>(a.type==='mdf'?-1:b.type==='mdf'?1:0) || a.type.localeCompare(b.type) || (a.num-b.num));
+  const closetNode={};
+  want.forEach((c,i)=>{
+    const tag = c.type==='mdf' ? 'MDF' : c.type==='rack' ? 'RK'+c.num : 'IDF'+c.num;
+    let n = bb.mode==='add' ? S.nodes.find(o=>o.type===c.type && codeOfNode(o)===(c.code||c.key)) : null;
+    if(!n){
+      n=mk(c.type, {tag, x:snap(x0 + i*colW), y:snap(c.type==='mdf' ? y0 : y0 + H + 110)});
+      if(c.name && c.type!=='mdf' && !/^(idf|rack|rk|i|r)\s*-?\s*\d+$/i.test(c.name)) n.room=c.name;
+    }
+    closetNode[c.key]=n;
+  });
+  const mdf=closetNode.M;
+  want.forEach(c=>{
+    const n=closetNode[c.key];
+    if(n!==mdf && !S.links.some(l=>(l.from===mdf.id&&l.to===n.id)||(l.to===mdf.id&&l.from===n.id))) link(mdf,n,1);
+    const ft=p.runs[c.key];
+    if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
+  });
+
+  /* Devices, grouped per closet, kind and model, in catalog order so tags run cleanly. */
+  const order=new Map(DEV.map((d,i)=>[d.k,i]));
+  const buckets=new Map();
+  p.recs.forEach((r,i)=>{
+    const key = bb.group ? [r.closet, r.kind, r.model.toLowerCase()].join('|') : 'row'+i;
+    if(!buckets.has(key)) buckets.set(key, {closet:r.closet, kind:r.kind, model:r.model, rows:[]});
+    buckets.get(key).rows.push(r);
+  });
+  const ranked=[...buckets.values()].sort((a,b)=>{
+    const ia=want.findIndex(c=>c.key===a.closet), ib=want.findIndex(c=>c.key===b.closet);
+    return ((ia<0?999:ia)-(ib<0?999:ib)) || (order.get(a.kind)-order.get(b.kind)) || a.model.localeCompare(b.model);
+  });
+  const stack={};
+  const offCol=want.length;
+  for(const bk of ranked){
+    const col = bk.closet && closetNode[bk.closet] ? want.findIndex(c=>c.key===bk.closet) : offCol;
+    const parent = col<offCol ? closetNode[want[col].key] : null;
+    const top = parent ? parent.y + H + 60 : y0 + H + 110;
+    const i = stack[col]=(stack[col]||0)+1;
+    const qty=bk.rows.reduce((a,r)=>a+r.qty,0);
+    const uniq=a=>[...new Set(a.filter(Boolean))];
+    const rooms=uniq(bk.rows.map(r=>r.room)), notes=uniq(bk.rows.map(r=>r.note));
+    const tag=nextTag(DEVBY[bk.kind]);
+    const n=mk(bk.kind, {
+      tag, qty, model:bk.model,
+      room: rooms.length===1 ? rooms[0] : (rooms.length ? clip(rooms.join(', '),60) : ''),
+      notes: qty===1 ? (notes[0]||'') : '',
+      x:snap(parent ? parent.x+40 : x0+offCol*colW), y:snap(top + (i-1)*rowGap)
+    });
+    if(qty>1 && notes.length){
+      n.units=[];
+      bk.rows.forEach(r=>{ for(let k=0;k<r.qty;k++) n.units.push({label:'', model:'', note:r.note||''}) });
+    }
+    if(parent) link(parent, n, qty, SPINE);
+  }
+
+  sel=null; multi=[];
+  touch(); clearLocCache(); render(); fit();
+  const loose=p.unassigned;
+  bbClose();
+  toast(`Built ${p.devices} devices in ${want.length} closet${want.length===1?'':'s'}`+(loose?`, ${loose} not in a Space`:'')+'. Save when it looks right.');
+}
+
+document.getElementById('bbclose').onclick=bbClose;
+document.getElementById('bbcancel').onclick=bbClose;
+document.getElementById('bbgo').onclick=bbBuild;
 
 let tT;
 function toast(msg){
@@ -4564,7 +5003,7 @@ window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.re
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.9.0';
+const APP_VERSION='1.10.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -4572,6 +5011,12 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.10.0', d:'2026-12-04', notes:[
+    "Import from Bluebeam. Export the Markups List to CSV and drop it on the sheet, or use Import, and the riser builds itself: MDF, an IDF per Space, and every device cabled back to its closet.",
+    "Devices of one kind in one closet land as one box with a count. A Model column splits them by model, and Count markups carry their number.",
+    "A preview shows every markup type found and what it becomes. Fix a guess once and the next takeoff maps itself.",
+    "Polyline footage is added up per closet and noted on it. Markups outside any Space are placed to the side, uncabled, and called out."
+  ]},
   {v:'1.9.0', d:'2026-08-20', notes:[
     "Copper now terminates on a patch panel and fibre in an enclosure. A rack with a panel no longer offers copper devices straight onto its switch.",
     "Route from the drawing, on the Rack tab, lands a whole rack at once: copper on the panels, fibre in the enclosures, then a jumper from every terminated port into the switch.",
