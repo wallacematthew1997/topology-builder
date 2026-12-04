@@ -1,0 +1,53 @@
+name: Windows app
+
+# Builds Riser-Builder-Setup-<version>.exe on a Windows machine and attaches it to
+# the GitHub release for that version. Runs on every push to main that changes the
+# app, or by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'version.json', 'desktop/**', '.github/workflows/windows-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build installer
+        working-directory: desktop
+        run: npm run dist
+
+      - name: Publish to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./version.json').version")
+          FILE=$(ls desktop/dist/Riser-Builder-Setup-*.exe | head -1)
+          cp "$FILE" desktop/dist/Riser-Builder-Setup.exe
+          NOTES=$(node -p "require('./version.json').notes.map(n=>'* '+n).join('\n')")
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" "$FILE" desktop/dist/Riser-Builder-Setup.exe --clobber
+          else
+            gh release create "v$VER" "$FILE" desktop/dist/Riser-Builder-Setup.exe \
+              --title "Riser Builder $VER" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          fi
