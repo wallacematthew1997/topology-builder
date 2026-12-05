@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.12.0
+
+2026-12-04
+
+* Bluebeam import keeps your own names apart. Interior Camera and Exterior Camera land as separate boxes in each closet, named the way you labeled them, while cameras still number straight through the building.
+
 ## v1.11.0
 
 2026-12-04

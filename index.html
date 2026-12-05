@@ -5060,7 +5060,7 @@ function bbPlan(){
     if(c){ if(!closets.has(c.key)) closets.set(c.key, {...c, count:0}); closets.get(c.key).count+=qty }
     else unassigned+=qty;
     devices+=qty;
-    recs.push({kind, closet:c?c.key:'', qty,
+    recs.push({kind, closet:c?c.key:'', qty, raw:t,
                model:bbCell(r, bb.cols.model), note:bbCell(r, bb.cols.note), room:bbCell(r, bb.cols.room)});
   }
   /* Closets that did not say which IDF they are get the next numbers up. */
@@ -5157,6 +5157,12 @@ function bbRender(){
   document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
 }
 
+/* Keep the name you used in Bluebeam unless it is just the plain device name. */
+function bbBoxName(raw, kind){
+  const d=DEVBY[kind], t=String(raw||'').trim();
+  if(!t || t.toLowerCase()===d.n.toLowerCase() || t.toLowerCase()===d.p.toLowerCase()) return d.n;
+  return clip(t, 40);
+}
 function bbClose(){ document.getElementById('iovl').classList.remove('on'); bb=null }
 
 async function bbBuild(){
@@ -5212,13 +5218,14 @@ async function bbBuild(){
   const order=new Map(DEV.map((d,i)=>[d.k,i]));
   const buckets=new Map();
   p.recs.forEach((r,i)=>{
-    const key = bb.group ? [r.closet, r.kind, r.model.toLowerCase()].join('|') : 'row'+i;
-    if(!buckets.has(key)) buckets.set(key, {closet:r.closet, kind:r.kind, model:r.model, rows:[]});
+    /* Your own Bluebeam names stay apart: Interior Camera and Exterior Camera are two boxes. */
+    const key = bb.group ? [r.closet, r.kind, r.raw.toLowerCase(), r.model.toLowerCase()].join('|') : 'row'+i;
+    if(!buckets.has(key)) buckets.set(key, {closet:r.closet, kind:r.kind, raw:r.raw, model:r.model, rows:[]});
     buckets.get(key).rows.push(r);
   });
   const ranked=[...buckets.values()].sort((a,b)=>{
     const ia=want.findIndex(c=>c.key===a.closet), ib=want.findIndex(c=>c.key===b.closet);
-    return ((ia<0?999:ia)-(ib<0?999:ib)) || (order.get(a.kind)-order.get(b.kind)) || a.model.localeCompare(b.model);
+    return ((ia<0?999:ia)-(ib<0?999:ib)) || (order.get(a.kind)-order.get(b.kind)) || a.raw.localeCompare(b.raw) || a.model.localeCompare(b.model);
   });
   const stack={};
   const offCol=want.length;
@@ -5233,6 +5240,7 @@ async function bbBuild(){
     const tag=nextTag(DEVBY[bk.kind]);
     const n=mk(bk.kind, {
       tag, qty, model:bk.model,
+      name: bbBoxName(bk.raw, bk.kind),
       room: rooms.length===1 ? rooms[0] : (rooms.length ? clip(rooms.join(', '),60) : ''),
       notes: qty===1 ? (notes[0]||'') : '',
       x:snap(parent ? parent.x+40 : x0+offCol*colW), y:snap(top + (i-1)*rowGap)
@@ -5274,7 +5282,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.11.0';
+const APP_VERSION='1.12.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5282,6 +5290,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.12.0', d:'2026-12-04', notes:[
+    "Bluebeam import keeps your own names apart. Interior Camera and Exterior Camera land as separate boxes in each closet, named the way you labeled them, while cameras still number straight through the building."
+  ]},
   {v:'1.11.0', d:'2026-12-04', notes:[
     "Windows app. Installs like any program, saves projects as files in Documents, Riser Builder, Projects, and exports PDFs straight to a file.",
     "Saving is automatic. Every change saves a moment later, closing saves first, and the app reopens the last project you had open.",

@@ -1,11 +1,8 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "date": "2026-12-04",
   "file": "index.html",
   "notes": [
-    "Windows app. Installs like any program, saves projects as files in Documents, Riser Builder, Projects, and exports PDFs straight to a file.",
-    "Saving is automatic. Every change saves a moment later, closing saves first, and the app reopens the last project you had open.",
-    "New look: a cleaner toolbar, a File menu for projects and import and export, undo and redo buttons, and one blue accent.",
-    "The device library has a search box. Type a few letters and press Enter to drop the first match."
+    "Bluebeam import keeps your own names apart. Interior Camera and Exterior Camera land as separate boxes in each closet, named the way you labeled them, while cameras still number straight through the building."
   ]
 }
