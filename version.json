@@ -1,8 +1,8 @@
 {
-  "version": "1.12.0",
+  "version": "1.12.1",
   "date": "2026-12-04",
   "file": "index.html",
   "notes": [
-    "Bluebeam import keeps your own names apart. Interior Camera and Exterior Camera land as separate boxes in each closet, named the way you labeled them, while cameras still number straight through the building."
+    "Bluebeam import never counts your labels as devices. Text boxes, typewriter text, and anything with Label or Tag in its Subject are skipped, even a Camera Label."
   ]
 }

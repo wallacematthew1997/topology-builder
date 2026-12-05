@@ -4949,10 +4949,14 @@ const BB_GUESS=[
   [/\bups\b/, 'ups'],
   [/\bmdf\b|\bidf\b|closet|\brack\b|space|area|rectangle|ellipse|text|callout|cloud|arrow|stamp|image|snapshot|legend|highlight|pen|\bline\b|note/, BB_SKIP]
 ];
+/* Labels you type next to a symbol (a text box saying C1) are never devices, even if
+   the label's Subject mentions a camera. They are checked before any device word. */
+const BB_LABEL=/text ?box|typewriter|free ?text|\btext\b|\blabel\b|\btag\b|callout|\bnote\b|comment|sticky/;
 function bbGuess(raw){
   const t=String(raw||'').trim().toLowerCase();
   if(!t) return BB_SKIP;
   if(bbSaved[t]) return bbSaved[t];
+  if(BB_LABEL.test(t)) return BB_SKIP;
   const exact=DEV.find(d=>d.f!=='infra' && (d.n.toLowerCase()===t || d.p.toLowerCase()===t || d.k===t));
   if(exact) return exact.k;
   for(const [re,k] of BB_GUESS) if(re.test(t)) return k;
@@ -5282,7 +5286,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.12.0';
+const APP_VERSION='1.12.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5290,6 +5294,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.12.1', d:'2026-12-04', notes:[
+    "Bluebeam import never counts your labels as devices. Text boxes, typewriter text, and anything with Label or Tag in its Subject are skipped, even a Camera Label."
+  ]},
   {v:'1.12.0', d:'2026-12-04', notes:[
     "Bluebeam import keeps your own names apart. Interior Camera and Exterior Camera land as separate boxes in each closet, named the way you labeled them, while cameras still number straight through the building."
   ]},
