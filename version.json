@@ -1,8 +1,9 @@
 {
-  "version": "1.12.1",
+  "version": "1.12.2",
   "date": "2026-12-04",
   "file": "index.html",
   "notes": [
-    "Bluebeam import never counts your labels as devices. Text boxes, typewriter text, and anything with Label or Tag in its Subject are skipped, even a Camera Label."
+    "PDF pages print on white again.",
+    "Bluebeam import runs fiber as a trunk off the MDF that drops into the top of each IDF, so no closet looks chained through another."
   ]
 }

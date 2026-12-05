@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.12.2
+
+2026-12-04
+
+* PDF pages print on white again.
+* Bluebeam import runs fiber as a trunk off the MDF that drops into the top of each IDF, so no closet looks chained through another.
+
 ## v1.12.1
 
 2026-12-04

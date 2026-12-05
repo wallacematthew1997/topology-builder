@@ -719,7 +719,7 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
 .fld input::placeholder,.fld textarea::placeholder,.unit input::placeholder{color:#B4BBC4}
 @media (max-width:1250px){ .bname,.vsep{display:none} .bar-find{width:100px} }
 @media (max-width:1050px){ .findwrap{display:none} #btnPrint span{display:none} }
-@media print{ .bar,.pal,.insp{display:none!important} }
+@media print{ .bar,.pal,.insp{display:none!important} html,body{background:#fff!important} }
 </style>
 
 <div class="app">
@@ -5213,7 +5213,8 @@ async function bbBuild(){
   const mdf=closetNode.M;
   want.forEach(c=>{
     const n=closetNode[c.key];
-    if(n!==mdf && !S.links.some(l=>(l.from===mdf.id&&l.to===n.id)||(l.to===mdf.id&&l.from===n.id))) link(mdf,n,1);
+    /* Fiber leaves the MDF's side and drops into the top of each closet, so no run looks chained through another IDF. */
+    if(n!==mdf && !S.links.some(l=>(l.from===mdf.id&&l.to===n.id)||(l.to===mdf.id&&l.from===n.id))) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
     const ft=p.runs[c.key];
     if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
   });
@@ -5286,7 +5287,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.12.1';
+const APP_VERSION='1.12.2';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5294,6 +5295,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.12.2', d:'2026-12-04', notes:[
+    "PDF pages print on white again.",
+    "Bluebeam import runs fiber as a trunk off the MDF that drops into the top of each IDF, so no closet looks chained through another."
+  ]},
   {v:'1.12.1', d:'2026-12-04', notes:[
     "Bluebeam import never counts your labels as devices. Text boxes, typewriter text, and anything with Label or Tag in its Subject are skipped, even a Camera Label."
   ]},
