@@ -2,6 +2,16 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.28.0
+
+2026-12-07
+
+* New four page overview: Cover, Site Plan with a Scope of Work strip, Network Topology, and Why Bridge Cable.
+* Site Plan page: the map fills the top, and the strip below lists what gets built (closets, Cat6, wireless, cameras, access control) based on what is on the drawing.
+* Topology page prints only when closets are connected, and leaves off devices with no closet so the riser reads clean.
+* Why Bridge Cable page: closet, endpoint and door cards, two deliverable cards, field accountability, up to 3 field photos, and a closing line with the project name. Edit it once in Settings.
+* Crop and zoom on every cover photo and site plan upload. The cover locks to the hero shape; the map can fit the map area, keep its own shape, or be cropped free. Adjust crop reopens the original anytime.
+
 ## v1.27.0
 
 2026-12-07

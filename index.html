@@ -238,6 +238,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sec{margin:16px 0 6px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--rule);padding-bottom:4px}
 .ovl{position:fixed;inset:0;background:rgba(18,34,44,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:24px}
 .ovl.on{display:flex}
+.crcard{width:min(1040px,100%);max-height:none}
+.crstage{position:relative;height:min(62vh,560px);background:#1F2937;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.crstage.drag{cursor:grabbing}
+.crstage img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;transform-origin:0 0}
+.crframe{position:absolute;box-shadow:0 0 0 9999px rgba(15,23,42,.62);outline:1.5px solid #fff;pointer-events:none}
+.crframe::before,.crframe::after{content:"";position:absolute;inset:0;pointer-events:none}
+.crframe::before{border-left:1px solid rgba(255,255,255,.28);border-right:1px solid rgba(255,255,255,.28);left:33.33%;right:33.33%}
+.crframe::after{border-top:1px solid rgba(255,255,255,.28);border-bottom:1px solid rgba(255,255,255,.28);top:33.33%;bottom:33.33%}
+.crh{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--bp,#0066FF);border-radius:2px;pointer-events:auto;z-index:2}
+.crh[data-h=nw]{left:-8px;top:-8px;cursor:nwse-resize}.crh[data-h=se]{right:-8px;bottom:-8px;cursor:nwse-resize}
+.crh[data-h=ne]{right:-8px;top:-8px;cursor:nesw-resize}.crh[data-h=sw]{left:-8px;bottom:-8px;cursor:nesw-resize}
+.crbar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.crbar input[type=range]{flex:1;min-width:140px}
+.crbar select{padding:5px 8px;border:1px solid var(--rule);border-radius:3px;font:inherit;font-size:12px;background:var(--panel)}
+.crbar .hint{margin:0}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mcard{background:var(--panel);width:640px;max-width:100%;max-height:80vh;display:flex;flex-direction:column;border-radius:3px;box-shadow:0 18px 50px rgba(18,34,44,.35)}
 .mhead{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--rule)}
 .mhead b{font-size:12px;letter-spacing:.18em;text-transform:uppercase}
@@ -636,6 +652,35 @@ button,input,select,textarea{font:inherit;color:inherit}
 .swatch{display:flex;align-items:center;gap:8px}
 .swatch input[type=color]{width:34px;height:30px;padding:2px;border:1px solid var(--u-line);border-radius:6px;background:#fff;flex:0 0 34px}
 .swatch input[type=text]{font-family:var(--mono);font-size:12px}
+
+/* page 2: map on top, scope strip along the bottom */
+.p2map{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:16px}
+.p2map .ovmap{margin-top:0}
+.p2strip{flex:0 0 auto;margin-top:16px}
+.p2strip .ovsec{margin:0 0 10px}
+.p2cols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:16px}
+.p2card{border:1px solid var(--bl);border-top:4px solid var(--bp);border-radius:6px;background:var(--bt);padding:14px 16px;min-height:.9in;box-sizing:border-box}
+.p2card b{display:block;font-size:13px;font-weight:700;line-height:1.25}
+.p2card span{display:block;margin-top:8px;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--bm);font-weight:600;line-height:1.5}
+/* page 4 */
+.p4kpi{padding:14px 18px 12px}
+.p4kpi .n{font-size:34px}
+.p4cols{display:flex;gap:20px;flex:1;min-height:0;margin-top:4px}
+.p4cols>div{flex:1 1 50%;min-width:0;display:flex;flex-direction:column}
+.p4card{border:1px solid var(--bl);border-radius:6px;padding:14px 16px;background:#fff;margin-bottom:16px}
+.p4card:last-child{margin-bottom:0}
+.p4card .ovsec b{color:var(--bn);letter-spacing:.06em}
+.p4list{list-style:none;margin:0;padding:0}
+.p4list li{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.4;padding:3px 0;color:#334155}
+.p4list li svg{flex:0 0 16px;margin-top:1px}
+.p4acc{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--bl);border-radius:6px;background:var(--bt);padding:12px 14px;margin-bottom:12px}
+.p4acc svg{flex:0 0 16px;margin-top:2px}
+.p4acc b{display:block;font-size:12.5px;font-weight:700}
+.p4acc span{display:block;font-size:11px;color:var(--bm);margin-top:3px;line-height:1.45}
+.p4photos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px;flex:1;min-height:1.2in}
+.p4photos div{border-radius:6px;overflow:hidden;border:1px solid var(--bl);background:var(--bt)}
+.p4photos img{width:100%;height:100%;object-fit:cover;display:block}
+.p4callout{margin-top:16px;border-left:4px solid var(--bp);background:var(--bt);border-radius:0 6px 6px 0;padding:12px 16px;font-size:13px;font-weight:600;color:var(--bn)}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -1004,6 +1049,18 @@ body.wcf .titlebar{display:flex;padding-right:0}
     <div class="mfoot"><span style="flex:1"></span><button class="mini" id="xcancel">Cancel</button><button class="btn-go" id="xgo">Open print window</button></div>
   </div>
 </div>
+<div class="ovl" id="crovl" role="dialog" aria-modal="true" aria-labelledby="crtitle">
+  <div class="mcard crcard">
+    <div class="mhead"><b id="crtitle">Crop</b><span style="flex:1"></span><button class="xbtn" id="crx" aria-label="Close">&times;</button></div>
+    <div class="crstage" id="crstage"><img id="crimg" alt=""><div class="crframe" id="crframe"></div></div>
+    <div class="crbar">
+      <label class="hint" for="crzoom">Zoom</label><input type="range" id="crzoom" min="0" max="1000" value="0">
+      <select id="crshape" aria-label="Crop shape"></select>
+      <span class="hint" id="crtip">Drag to move, scroll or slide to zoom</span>
+    </div>
+    <div class="mfoot"><button class="mini" id="crreset">Reset</button><span style="flex:1"></span><button class="mini" id="crcancel">Cancel</button><button class="btn-go" id="crok">Use this crop</button></div>
+  </div>
+</div>
 <div class="ovl" id="sovl">
   <div class="mcard" style="width:680px;max-height:90vh;display:flex;flex-direction:column">
     <div class="mhead"><b>Settings</b><span class="bbfile">Applies to every project</span><span style="flex:1"></span>
@@ -1134,7 +1191,7 @@ const SANS = "'Archivo Narrow',Inter,-apple-system,'Segoe UI',sans-serif";
 const DEFKEY='topo:defaults';
 const LOOK0={primary:'#0066FF', navy:'#0F172A', tint:'#F8FAFC', fiber:'#D97706', cat6:'#0284C7'};
 let defs = { drawnBy:'Bridge Cable', rev:'A', notes:'', deliverable:'overview', colors:Object.assign({},LOOK0),
-             pages:{cover:true, summary:true, topology:true, map:true} };
+             pages:{cover:true, map:true, topology:true, closeout:true} };
 const blank = () => ({
   id: uid(),
   meta:{
@@ -1144,7 +1201,7 @@ const blank = () => ({
   },
   nodes:[], links:[], groups:[],
   settings:{ tagStyle:'plain', snap:true, pad:2, cableSheet:false, deliverable:defs.deliverable||'overview', route:'step',
-             pages:Object.assign({cover:true, summary:true, topology:true, map:true}, defs.pages||{}) },
+             pages:Object.assign({cover:true, map:true, topology:true, closeout:true}, defs.pages||{}) },
   view:{x:60,y:60,k:1}
 });
 let brand = { name:'Bridge Cable', site:'', phone:'', logo:'' };
@@ -2504,7 +2561,7 @@ document.getElementById('stamp').onclick=()=>showTab('sheet');
 
 /* The Page tab: pick page 1, 2 or 3 of the overview and edit it. */
 let pageView=4;
-function pageOn(n){ const pg=S.settings.pages||{}; return pg[OV_PAGES[n-1][0]]!==false }
+function pageOn(n){ return pagesOn()[OV_PAGES[n-1][0]]!==false }
 function pageSwitch(){
   const b=(n,l)=>`<button data-pg="${n}" aria-pressed="${pageView===n}" class="${pageOn(n)?'':'off'}" title="${pageOn(n)?'':'Left out of the PDF'}"><b>${n}</b>${l}</button>`;
   const k=OV_PAGES[pageView-1][0];
@@ -2513,12 +2570,14 @@ function pageSwitch(){
 }
 function inspPage(){
   const m=S.meta;
-  if(pgKey()==='topology') return pageSwitch() + inspDevice();
+  if(pgKey()==='topology') return pageSwitch()
+    + (topoReady()?'':'<p class="hint" style="margin:-6px 0 12px;color:var(--u-warn)">Until a closet is cabled to something, this page stays out of the PDF.</p>')
+    + inspDevice();
   if(pgKey()==='map') return pageSwitch() + `
     <div class="fld"><label>Page title</label><input data-m="mapCaption" value="${esc(m.mapCaption||'')}" placeholder="Network Map"></div>
     <div class="sec">Map image</div>
     ${m.mapImg?`<img class="imgprev" src="${m.mapImg}" alt="Network map">
-      <div class="row2"><button class="mini" id="mapPick">Replace</button>
+      <div class="row3"><button class="mini" id="mapCrop">Adjust crop</button><button class="mini" id="mapPick">Replace</button>
         <button class="mini danger" id="mapClear">Remove</button></div>`
      :`<button class="mini" id="mapPick">Choose a PNG or JPG</button>
        <p class="hint" style="margin-top:6px">Export your marked up Bluebeam page as an image.</p>`}
@@ -2537,14 +2596,14 @@ function inspPage(){
     <div class="fld"><label>Date</label><input data-m="date" value="${esc(m.date||'')}"></div>
     <div class="sec">Project photo</div>
     ${m.coverImg?`<img class="imgprev" src="${m.coverImg}" alt="Cover photo">
-      <div class="row2"><button class="mini" id="coverPick">Replace</button>
+      <div class="row3"><button class="mini" id="coverCrop">Adjust crop</button><button class="mini" id="coverPick">Replace</button>
         <button class="mini danger" id="coverClear">Remove</button></div>`
      :`<button class="mini" id="coverPick">Choose a photo</button>
        <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the cover uses a Bridge Cable panel.</p>`}`;
   return pageSwitch() + `
-    <p class="pvnote">The counts, systems and backbone on this page come from the drawing, so they update as you build.</p>
-    <div class="fld"><label>Summary paragraph <span style="font-weight:400;color:var(--u-faint)">(optional)</span></label>
-      <textarea data-m="summary" style="min-height:140px" placeholder="Bridge Cable will furnish and install the network, wireless, camera and paging infrastructure for the facility, with fiber from the MDF to eleven IDFs.">${esc(m.summary||'')}</textarea></div>`;
+    <p class="pvnote">Page 4 closes the proposal: the closet and endpoint cards come from the drawing, and the closing line uses this project's name.</p>
+    <p class="hint">The deliverables, field accountability text, closing line and field photos are the same on every project, so they live in Settings.</p>
+    <button class="mini" id="p4settings" style="width:100%;margin-top:6px">Edit page 4 content in Settings</button>`;
 }
 /* Show page 1 or 2 as it will print, scaled to fit where the drawing sits. */
 function renderPagePreview(){
@@ -2581,9 +2640,10 @@ function renderInspector(){
                : activeTab==='rack'   ? inspRack()
                : activeTab==='cover'  ? inspCover() : inspSched();
   wireInspector();
+  const p4s=el.querySelector('#p4settings'); if(p4s) p4s.onclick=openSettings;
   const inc=el.querySelector('#pgInc');
   if(inc) inc.onchange=()=>{
-    S.settings.pages=Object.assign({cover:true, summary:true, topology:true, map:true}, S.settings.pages||{});
+    S.settings.pages=pagesOn();
     S.settings.pages[OV_PAGES[pageView-1][0]]=inc.checked; touch(); renderInspector();
   };
   el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{
@@ -3061,7 +3121,7 @@ function unitEditor(n){
 function inspCover(){
   const m=S.meta;
   return `<p class="hint" style="margin-bottom:10px">${S.settings.deliverable==='overview'
-      ? 'The infrastructure overview prints three pages: this cover, a project summary counted from the drawing, and the topology. Client and location come from the Sheet tab.'
+      ? 'The infrastructure overview prints up to four pages: this cover, the site plan with the scope of work, the topology, and Why Bridge Cable. Choose which ones print on the Page tab.'
       : 'Front matter for the client set. Page 1 cover, page 2 your marked map, then the drawing and the list.'}</p>
   <div class="fld"><label>Proposal version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1"></div>
   <div class="fld"><label>Summary of work <span style="font-weight:400;color:var(--u-faint)">(optional, opens the summary page)</span></label>
@@ -3069,14 +3129,14 @@ function inspCover(){
 
   <div class="sec">Cover photo</div>
   ${m.coverImg?`<img class="imgprev" src="${m.coverImg}" alt="Cover photo">
-    <div class="row2"><button class="mini" id="coverPick">Replace</button>
+    <div class="row3"><button class="mini" id="coverCrop">Adjust crop</button><button class="mini" id="coverPick">Replace</button>
       <button class="mini danger" id="coverClear">Remove</button></div>`
    :`<button class="mini" id="coverPick">Choose an image</button>
      <p class="hint" style="margin-top:6px">Building exterior works well. Resized automatically.</p>`}
 
   <div class="sec">Marked map</div>
   ${m.mapImg?`<img class="imgprev" src="${m.mapImg}" alt="Marked map">
-    <div class="row2"><button class="mini" id="mapPick">Replace</button>
+    <div class="row3"><button class="mini" id="mapCrop">Adjust crop</button><button class="mini" id="mapPick">Replace</button>
       <button class="mini danger" id="mapClear">Remove</button></div>`
    :`<button class="mini" id="mapPick">Choose a PNG</button>
      <p class="hint" style="margin-top:6px">Your marked up floor plan or site photo.</p>`}
@@ -3480,8 +3540,10 @@ function wireInspector(){
   };
   const cp=body.querySelector('#coverPick'); if(cp) cp.onclick=()=>pickImage('coverImg');
   const mp=body.querySelector('#mapPick');   if(mp) mp.onclick=()=>pickImage('mapImg');
-  const cc=body.querySelector('#coverClear');if(cc) cc.onclick=()=>{ S.meta.coverImg=''; touch(); renderInspector() };
-  const mc=body.querySelector('#mapClear');  if(mc) mc.onclick=()=>{ S.meta.mapImg=''; touch(); renderInspector() };
+  const cc=body.querySelector('#coverClear');if(cc) cc.onclick=()=>{ S.meta.coverImg=S.meta.coverOrig=''; S.meta.coverCrop=null; touch(); renderInspector(); renderPagePreview() };
+  const mc=body.querySelector('#mapClear');  if(mc) mc.onclick=()=>{ S.meta.mapImg=S.meta.mapOrig=''; S.meta.mapCrop=null; touch(); renderInspector(); renderPagePreview() };
+  const ccr=body.querySelector('#coverCrop'); if(ccr) ccr.onclick=()=>cropField('coverImg');
+  const mcr=body.querySelector('#mapCrop');   if(mcr) mcr.onclick=()=>cropField('mapImg');
   const csv=body.querySelector('#csv'); if(csv) csv.onclick=()=>{
     const head=['Tag','Label','Type','Qty','Model','Location','IP / port','Feeds from','Notes'];
     const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
@@ -4329,7 +4391,7 @@ async function loadBrand(){
   try{
     const r=await store.get(DEFKEY);
     const d=JSON.parse(r.value)||{};
-    defs=Object.assign(defs, d); defs.pages=Object.assign({cover:true, summary:true, topology:true, map:true}, d.pages||{});
+    defs=Object.assign(defs, d); defs.pages=Object.assign({cover:true, map:true, topology:true, closeout:true}, d.pages||{});
     defs.colors=Object.assign({}, LOOK0, d.colors||{});
   }catch{}
   applyLook(); render();
@@ -4370,12 +4432,21 @@ function renderSettings(){
       <p class="hint" style="margin:0">Typography: Inter across the whole PDF, topology boxes included. Labels are uppercase with 0.1em tracking.</p>
       <button class="mini" id="colReset">Reset colors</button>
     </div>
-    <div class="fld" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center"><label style="margin:0">The ${esc(brand.name||'company')} Standard (page 2)</label>
-      <label class="pginc" style="margin:0"><input type="checkbox" id="trustOn" ${defs.trustOn===false?'':'checked'}> Show</label></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-      ${trustItems().map((x,i)=>`<div><input data-tr="${i}" data-trf="t" value="${esc(x.t||'')}" style="width:100%;margin-bottom:6px;font-weight:600">
-        <input data-tr="${i}" data-trf="s" value="${esc(x.s||'')}" style="width:100%"></div>`).join('')}
-    </div>
+    <div class="sec">Page 4: Execution, Closeout &amp; Standards</div>
+    ${(()=>{ const c=p4Content(); return `
+    <div class="row2">${c.deliverables.map((d,i)=>`<div class="fld"><label>Deliverable 0${i+1}</label>
+      <input data-p4d="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px">
+      <textarea data-p4d="${i}" data-p4f="b" style="min-height:96px" placeholder="One line per item">${esc(d.b.join('\n'))}</textarea></div>`).join('')}</div>
+    <div class="row2">${c.acc.map((x,i)=>`<div class="fld"><label>Accountability ${i+1}</label>
+      <input data-p4a="${i}" data-p4f="t" value="${esc(x.t)}" style="font-weight:600;margin-bottom:6px">
+      <textarea data-p4a="${i}" data-p4f="s" style="min-height:56px">${esc(x.s)}</textarea></div>`).join('')}</div>
+    <div class="fld"><label>Closing line <span style="font-weight:400;color:var(--u-faint)">([Project Name] fills in)</span></label>
+      <input data-p4c="1" value="${esc(c.callout)}"></div>
+    <div class="fld"><label>Field proof photos (up to 3)</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${c.photos.map((src,i)=>`<div style="position:relative"><img src="${src}" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--u-line);display:block">
+        <button class="mini danger" data-p4x="${i}" style="position:absolute;top:4px;right:4px;padding:2px 7px">&times;</button></div>`).join('')}
+        ${c.photos.length<3?`<button class="mini" id="p4add" style="width:120px;height:80px;border-style:dashed">Add photo</button>`:''}</div>
+      <p class="hint" style="margin-top:6px">Technician testing a rack, a dressed patch panel, a clean pathway.</p></div>` })()}
     <div class="sec">New project defaults</div>
     <div class="row2">
       <div class="fld"><label>Prepared by</label><input data-d="drawnBy" value="${esc(defs.drawnBy||'')}"></div>
@@ -4387,7 +4458,7 @@ function renderSettings(){
       <option value="tech" ${defs.deliverable==='tech'?'selected':''}>Field set: drawing and list only</option>
     </select></div>
     <div class="fld"><label>Overview pages</label>
-      <div style="display:flex;gap:16px;flex-wrap:wrap">${box('cover','1 Cover')}${box('summary','2 Summary')}${box('map','3 Map')}${box('topology','4 Topology')}</div></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">${box('cover','1 Cover')}${box('map','2 Site Plan')}${box('topology','3 Topology')}${box('closeout','4 Closeout')}</div></div>
     <div class="fld"><label>Standard notes</label><textarea data-d="notes" placeholder="All cable plenum rated. Verify pathways in field.">${esc(defs.notes||'')}</textarea></div>
     <button class="mini" id="setApply">Use these defaults on the open project too</button>`;
   document.getElementById('ssum').textContent='Saved as you type';
@@ -4403,10 +4474,13 @@ function renderSettings(){
   b.querySelectorAll('[data-col]').forEach(i=>i.oninput=()=>setCol(i.dataset.col, i.value));
   b.querySelectorAll('[data-colhex]').forEach(i=>i.oninput=()=>setCol(i.dataset.colhex, i.value.trim().startsWith('#')?i.value.trim():'#'+i.value.trim()));
   b.querySelector('#colReset').onclick=()=>{ defs.colors=Object.assign({},LOOK0); saveDefs(); applyLook(); render(); renderPagePreview(); renderSettings() };
-  b.querySelectorAll('[data-tr]').forEach(i=>i.oninput=()=>{
-    defs.trust=trustItems().map(x=>Object.assign({},x)); defs.trust[+i.dataset.tr][i.dataset.trf]=i.value; saveDefs(); renderPagePreview();
-  });
-  b.querySelector('#trustOn').onchange=e=>{ defs.trustOn=e.target.checked; saveDefs(); renderPagePreview() };
+  const p4save=c=>{ defs.p4=c; saveDefs(); renderPagePreview() };
+  b.querySelectorAll('[data-p4d]').forEach(i=>i.oninput=()=>{ const c=p4Content(); const d=c.deliverables[+i.dataset.p4d];
+    if(i.dataset.p4f==='t') d.t=i.value; else d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); p4save(c) });
+  b.querySelectorAll('[data-p4a]').forEach(i=>i.oninput=()=>{ const c=p4Content(); c.acc[+i.dataset.p4a][i.dataset.p4f]=i.value; p4save(c) });
+  b.querySelectorAll('[data-p4c]').forEach(i=>i.oninput=()=>{ const c=p4Content(); c.callout=i.value; p4save(c) });
+  b.querySelectorAll('[data-p4x]').forEach(x=>x.onclick=()=>{ const c=p4Content(); c.photos.splice(+x.dataset.p4x,1); p4save(c); renderSettings() });
+  const pa=b.querySelector('#p4add'); if(pa) pa.onclick=()=>pickImage('proof');
   b.querySelectorAll('[data-dp]').forEach(i=>i.onchange=()=>{ defs.pages=Object.assign({},defs.pages,{[i.dataset.dp]:i.checked}); saveDefs() });
   b.querySelector('#setLogo').onclick=()=>pickImage('logo');
   const x=b.querySelector('#setLogoX'); if(x) x.onclick=()=>{ brand.logo=''; saveBrand(); renderSettings(); renderPagePreview() };
@@ -4445,12 +4519,58 @@ async function saveBrand(){
    Infrastructure overview: three pages that travel with the proposal.
    Everything on the summary is counted from the drawing itself.
    ========================================================= */
-const OV_PAGES=[['cover','Cover'],['summary','Summary'],['map','Map'],['topology','Topology']];
+const OV_PAGES=[['cover','Cover'],['map','Site Plan'],['topology','Topology'],['closeout','Closeout']];
 const pgKey=()=>OV_PAGES[pageView-1][0];
 const pgOf=k=>OV_PAGES.findIndex(p=>p[0]===k)+1;
+function pagesOn(){
+  const raw=S.settings.pages||{};
+  const pg=Object.assign({cover:true, map:true, topology:true, closeout:true}, raw);
+  if(raw.closeout===undefined && raw.summary===false) pg.closeout=false;
+  return pg;
+}
+/* The topology page only prints once closets are actually cabled to something. */
+function topoReady(){
+  const cl=n=>n && ['mdf','idf'].includes(n.type);
+  return S.links.some(l=>cl(ent(l.from)) || cl(ent(l.to)));
+}
 function ovIncluded(){
-  const pg=Object.assign({cover:true, summary:true, topology:true, map:true}, S.settings.pages||{});
-  return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='map' || S.meta.mapImg || S.meta.mapLink));
+  const pg=pagesOn();
+  return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='topology' || topoReady()));
+}
+const P4_0={
+  deliverables:[
+    {t:'Cabling Certifications', b:['Every run tested and certified to TIA-568 Cat6','Fluke test results delivered as a printable report','Fiber backbone OTDR / loss results included','Pass/fail documented per port']},
+    {t:'As-Builts & Records', b:['Marked-up as-built drawings with device locations','Labeled patch schedule matching your convention','Final rack elevations']}
+  ],
+  acc:[
+    {t:'100% W-2 In-House Technicians', s:'Background-checked Bridge Cable employees, never third-party subcontractors.'},
+    {t:'Weekly CompanyCam Updates', s:'Photos of the actual installed work, no need to be on site.'}
+  ],
+  callout:"Let's build [Project Name] right. Your long-term low-voltage partner for builds, expansions, and service.",
+  photos:[]
+};
+function p4Content(){
+  const d=defs.p4||{};
+  return {
+    deliverables:(d.deliverables&&d.deliverables.length===2?d.deliverables:P4_0.deliverables).map(x=>({t:x.t||'', b:(x.b||[]).slice()})),
+    acc:(d.acc&&d.acc.length===2?d.acc:P4_0.acc).map(x=>({t:x.t||'', s:x.s||''})),
+    callout: d.callout!==undefined ? d.callout : P4_0.callout,
+    photos:(d.photos||[]).slice(0,3)
+  };
+}
+/* The riser for the PDF: devices with no cable to anything are left off, and the
+   frame fits what remains. */
+function topoSvg(inner){
+  const linked=new Set(S.links.flatMap(l=>[l.from,l.to]));
+  const keepType=t=>['mdf','idf','dm','rack'].includes(t);
+  const drop=new Set(S.nodes.filter(n=>!keepType(n.type) && !linked.has(n.id)).map(n=>n.id));
+  const doc=new DOMParser().parseFromString(`<svg xmlns="${NS}">${inner}</svg>`,'image/svg+xml');
+  drop.forEach(id=>{ const g=doc.querySelector(`[data-node="${id}"]`); if(g) g.remove() });
+  const keep=S.nodes.filter(n=>!drop.has(n.id));
+  const items=[...keep.map(n=>({x:n.x,y:n.y,w:W,h:H})), ...S.groups.map(g=>({x:g.x,y:g.y-22,w:g.w,h:g.h+22}))];
+  const pad=50, bx=items.length?{x:Math.min(...items.map(i=>i.x))-pad, y:Math.min(...items.map(i=>i.y))-pad}:{x:0,y:0};
+  const bw=items.length?Math.max(...items.map(i=>i.x+i.w))+pad-bx.x:800, bh=items.length?Math.max(...items.map(i=>i.y+i.h))+pad-bx.y:600;
+  return `<svg xmlns="${NS}" viewBox="${bx.x} ${bx.y} ${bw} ${bh}" preserveAspectRatio="xMidYMid meet" width="100%" height="100%">${doc.documentElement.innerHTML}</svg>`;
 }
 function overviewPages(m, drawSvg, legend, tb){
   const inc=ovIncluded();
@@ -4487,18 +4607,20 @@ function overviewSections(m, drawSvg, legend, tb){
   const pnum=k=>inc.indexOf(k)+1;
   const sumQ=ks=>S.nodes.filter(n=>ks.includes(n.type)).reduce((a,n)=>a+qtyOf(n),0);
   const idfs=S.nodes.filter(n=>n.type==='idf').length, mdfs=S.nodes.filter(n=>n.type==='mdf').length;
-  const devices=totalDevices() - idfs - mdfs - S.nodes.filter(n=>n.type==='dm').length;
   const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
-  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(curBrand().name||m.drawnBy||'Bridge Cable')}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')}${pnum(n)?` &nbsp; Page ${pnum(n)} of ${total}`:''}</span></div>`;
+  const co=curBrand().name||m.drawnBy||'Bridge Cable';
+  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')}${pnum(n)?` &nbsp; Page ${pnum(n)} of ${total}`:''}</span></div>`;
+  const head=(eyebrow,title)=>`<div class="ovhead"><div class="ovh1"><small>${esc(eyebrow)}</small>${esc(title)}</div>
+      <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;·&nbsp; '+esc(m.site):''}</div></div>`;
 
   /* Page 1: cover */
   const cover = `<section class="psheet ov"><div class="ovframe ovcover">
     ${m.coverImg ? `<div class="ovhero"><img src="${m.coverImg}" alt=""></div><div class="ovbar"></div>`
                  : `<div class="hero-fallback"><div class="hero-grid"></div><div class="hero-glow"></div>
-                      <div class="hero-badge">${esc(defs.heroBadge||'ENTERPRISE INFRASTRUCTURE \u2022 DATA \u2022 SECURITY \u2022 FIBER')}</div></div>`}
+                      <div class="hero-badge">${esc(defs.heroBadge||'ENTERPRISE INFRASTRUCTURE • DATA • SECURITY • FIBER')}</div></div>`}
     <div class="ovcbody">
       <div class="ovcleft">
-        <div class="ovkick"><b>${esc(curBrand().name||m.drawnBy||'Bridge Cable')}</b></div>
+        <div class="ovkick"><b>${esc(co)}</b></div>
         <div class="ovtitle">${esc(m.project||'Untitled project')}</div>
         <div class="ovdoc">Project Infrastructure Overview</div>
         <div style="flex:1"></div>
@@ -4517,97 +4639,85 @@ function overviewSections(m, drawSvg, legend, tb){
     </div>
   </div></section>`;
 
-  /* Page 2: summary */
-  const closetTile = idfs ? {n:idfs, l:idfs===1?'IDF Location':'IDF Locations'} : {n:mdfs+idfs, l:'Network Closets'};
-  const pool=[
-    {k:['drop'], l:'Data Drops'}, {k:['cam','ptz'], l:'Cameras'}, {k:['ap'], l:'Access Points'},
-    {k:['spk','ispk'], l:'Paging Speakers'}, {k:['rdr'], l:'Access Controlled Doors'},
-    {k:['mon','prj'], l:'Displays'}, {k:['wap'], l:'Wireless Bridges'}, {k:['mic','ctl','cvt','enc','vsw','mix'], l:'AV Devices'}
-  ].map(t=>({n:sumQ(t.k), l:t.l})).filter(t=>t.n>0).slice(0,3);
-  const tiles=[closetTile, ...pool];
-
+  /* Shared: how the closets connect, read from the drawing */
   const isCloset=n=>n && ['mdf','idf'].includes(n.type);
-  const fiberRuns=S.links.filter(l=>['smf','mmf'].includes(l.media) && isCloset(ent(l.from)) && isCloset(ent(l.to)));
-  const sys=[];
-  const drops=sumQ(['drop']);
-  if(mdfs||idfs||drops) sys.push(['Network & Fiber', [mdfs?'MDF':'', idfs?plural(idfs,'IDF'):'', fiberRuns.length?plural(fiberRuns.length,'fiber run'):'', drops?plural(drops,'data drop'):''].filter(Boolean).join(', ')]);
-  const aps=sumQ(['ap']), wb=sumQ(['wap']);
-  if(aps||wb) sys.push(['Wireless Connectivity', [aps?plural(aps,'access point'):'', wb?plural(wb,'wireless bridge'):''].filter(Boolean).join(', ')]);
-  const cams=sumQ(['cam','ptz']), nvr=sumQ(['nvr']);
-  if(cams||nvr) sys.push(['Video Surveillance', [cams?plural(cams,'camera'):'', nvr?plural(nvr,'recorder'):''].filter(Boolean).join(', ')]);
-  const spk=sumQ(['spk','ispk']), amp=sumQ(['amp','mix']);
-  if(spk||amp) sys.push(['Paging & Audio', [spk?plural(spk,'speaker'):'', amp?plural(amp,'amplifier'):''].filter(Boolean).join(', ')]);
-  /* A controlled door is one with hardware on it: reader first, then strike. */
-  const doors=sumQ(['rdr']) || sumQ(['strike']) || sumQ(['door']);
-  if(doors||sumQ(['acp'])) sys.push(['Access Control', doors?plural(doors,'controlled door'):'Access panel']);
-  const alarm=sumQ(['alm','kp','md','dc','gb','sir']);
-  if(alarm) sys.push(['Intrusion Detection', plural(alarm,'device')]);
-  const av=sumQ(['mon','prj','mic','ctl','cvt','enc','vsw','int']);
-  if(av) sys.push(['Audio Visual & Communications', plural(av,'device')]);
-  const pwr=sumQ(['ups','pdu','ps']);
-  if(pwr) sys.push(['Power Protection', plural(pwr,'unit')]);
-
-  /* Architecture: read from how the closets are actually cabled */
-  const hasDm=S.nodes.some(n=>n.type==='dm');
   const closetLinks=S.links.filter(l=>isCloset(ent(l.from)) && isCloset(ent(l.to)));
-  const fromMdf=closetLinks.filter(l=>[ent(l.from),ent(l.to)].some(n=>n.type==='mdf')).length;
-  const chained=closetLinks.filter(l=>ent(l.from).type==='idf' && ent(l.to).type==='idf').length;
-  const fedIds=new Set(closetLinks.flatMap(l=>[l.from,l.to]));
-  const unfed=S.nodes.filter(n=>n.type==='idf' && !fedIds.has(n.id)).length;
-  const media=fiberRuns.length ? 'Fiber backbone' : closetLinks.length ? 'Backbone' : '';
+  const fiberRuns=closetLinks.filter(l=>['smf','mmf'].includes(l.media));
+  const drops=sumQ(['drop']), aps=sumQ(['ap']), cams=sumQ(['cam','ptz']), spk=sumQ(['spk','ispk']);
+  const doors=sumQ(['rdr']) || sumQ(['strike']) || sumQ(['door']);
+  const endpoints=aps+cams+drops;
+  const hasDm=S.nodes.some(n=>n.type==='dm');
   const steps=[
     hasDm ? `<div class="ovstep">Demarc<small>Service entrance</small></div>` : '',
     mdfs ? `<div class="ovstep">MDF<small>Main closet</small></div>` : '',
-    media && idfs ? `<div class="ovstep">${media}<small>${plural(fiberRuns.length||closetLinks.length,'run')}</small></div>` : '',
+    closetLinks.length && idfs ? `<div class="ovstep">${fiberRuns.length?'Fiber backbone':'Backbone'}<small>${plural(fiberRuns.length||closetLinks.length,'run')}</small></div>` : '',
     idfs ? `<div class="ovstep">${plural(idfs,'IDF')}<small>${idfs===1?'Distributed closet':'Distributed closets'}</small></div>` : '',
-    devices>0 ? `<div class="ovstep">${plural(devices,'device')}<small>${devices===1?'Endpoint':'Endpoints'}</small></div>` : ''
+    endpoints ? `<div class="ovstep">${plural(endpoints,'endpoint')}<small>Cameras, APs, drops</small></div>` : ''
   ].filter(Boolean).join('<span class="ovarrow">→</span>');
-  const notes=[];
-  if(chained) notes.push('IDFs are linked closet to closet from the MDF.');
-  else if(fromMdf && !unfed) notes.push('Each IDF is fed directly from the MDF.');
-  if(idfs) notes.push('Every device is cabled back to the closet that serves its area.');
 
-  const summary = `<section class="psheet ov"><div class="ovframe">
-    <div class="ovhead"><div class="ovh1"><small>Project Summary</small>Locations and Devices</div>
-      <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;·&nbsp; '+esc(m.site):''}</div></div>
-    ${m.summary?`<p class="ovintro">${esc(m.summary)}</p>`:''}
-    <div class="ovsec">Quick counts</div>
-    <div class="ovtiles" style="--n:${tiles.length}">${tiles.map(t=>`<div class="ovtile"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
-    <div class="ovcols">
-      <div><div class="ovsec">Systems included</div>
-        <ul class="ovsys">${sys.map(s=>`<li><i></i><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('') || '<li>Systems to be confirmed</li>'}</ul></div>
-      <div><div class="ovsec">How it connects</div>
-        <div class="ovchain">${steps || '<div class="ovstep">To be confirmed</div>'}</div>
-        <div class="ovnote">${notes.map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
-    </div>
-    ${trustStrip()}
-    ${foot('summary')}
+  /* Page 2: site plan on top, what gets built along the bottom */
+  const strip=[
+    (mdfs||idfs) && {t:'MDF & IDF Buildouts', s:'Fiber backbones · Racks'},
+    drops && {t:'Cat6 Cabling & Ports', s:'Home runs · Termination · Patch panels'},
+    aps && {t:'Wireless Access Points', s:'Mount · Cat6 runs'},
+    cams && {t:'Camera Install & Aiming', s:'Mount · Angle · Weatherproofing'},
+    doors && {t:'Access Control', s:'Readers · Lock hardware · Panels'},
+    spk && {t:'Paging & Audio', s:'Speakers · Zoning · Cat6 runs'}
+  ].filter(Boolean).slice(0,5);
+  const mapBody = m.mapImg
+    ? `<div class="ovmap"><img src="${m.mapImg}" alt="Network map"></div>`
+    : m.mapLink
+      ? `<div class="ovmap"><div style="text-align:center;max-width:6in">
+          <div class="ovsec" style="margin:0 0 10px">Full detail drawing and site photos</div>
+          <a href="${esc(m.mapLink)}" style="font-size:16px;font-weight:600;color:var(--bp);text-decoration:none">View High-Res Blueprint &amp; Live Site Gallery &rarr;</a></div></div>`
+      : `<div class="ovmap"><div style="text-align:center"><div class="ovsec" style="margin:0 0 14px">How it connects</div>
+          <div class="ovchain" style="justify-content:center">${steps}</div></div></div>`;
+  const map = `<section class="psheet ov"><div class="ovframe">
+    ${head('Site Plan', m.mapCaption||'Network Map')}
+    <div class="p2map">${mapBody}
+      ${m.mapImg && m.mapLink?`<div class="ovlink">Full detail drawing and site photos: <a href="${esc(m.mapLink)}">View High-Res Blueprint &amp; Live Site Gallery &rarr;</a></div>`:''}</div>
+    ${strip.length?`<div class="p2strip"><div class="ovsec">Scope of work</div>
+      <div class="p2cols" style="--n:${strip.length}">${strip.map(x=>`<div class="p2card"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`).join('')}</div></div>`:''}
+    ${foot('map')}
   </div></section>`;
 
-  /* Page 3: the topology under the same header and footer as the other pages */
+  /* Page 3: topology, devices with no closet left off so the riser reads clean */
   const lg=usedMedia().map(k=>{ const md=MEDIA[k]||MEDIA.cat6;
     return `<span><i style="border-top-color:${md.color};border-top-style:${md.dash?'dashed':'solid'}"></i>${esc(md.label)}</span>` }).join('');
   const interSvg=String(drawSvg||'').replace(/font-family="[^"]*"/g,'font-family="Inter, Segoe UI, sans-serif"');
   const topo = `<section class="psheet ov"><div class="ovframe">
-    <div class="ovhead"><div class="ovh1"><small>System Riser</small>Network Topology</div>
-      <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;\u00b7&nbsp; '+esc(m.site):''}</div></div>
+    ${head('System Riser','Network Topology')}
     ${lg?`<div class="ovlegend">${lg}</div>`:''}
     <div class="ovdraw">${interSvg}</div>
     ${foot('topology')}
   </div></section>`;
 
-  /* Page 4: the marked up network map, with the link to the full detail */
-  const map = `<section class="psheet ov"><div class="ovframe">
-    <div class="ovhead"><div class="ovh1"><small>Site Plan</small>${esc(m.mapCaption||'Network Map')}</div>
-      <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;\u00b7&nbsp; '+esc(m.site):''}</div></div>
-    ${m.mapImg ? `<div class="ovmap"><img src="${m.mapImg}" alt="Network map"></div>
-      ${m.mapLink?`<div class="ovlink">Full detail drawing and site photos: <a href="${esc(m.mapLink)}">View High-Res Blueprint &amp; Live Site Gallery &rarr;</a></div>`:''}`
-    : `<div class="ovmap"><div style="text-align:center;max-width:6in">
-        <div class="ovsec" style="margin:0 0 10px">Full detail drawing and site photos</div>
-        <a href="${esc(m.mapLink||'')}" style="font-size:16px;font-weight:600;color:var(--bp);text-decoration:none">View High-Res Blueprint &amp; Live Site Gallery &rarr;</a></div></div>`}
-    ${foot('map')}
+  /* Page 4: execution, deliverables and standards */
+  const p4=p4Content();
+  const kpi=[
+    {n:mdfs, l:'MDF', keep:true}, {n:idfs, l:idfs===1?'IDF Location':'IDF Locations'},
+    {n:endpoints, l:endpoints===1?'Total Endpoint':'Total Endpoints'}, {n:doors, l:doors===1?'Controlled Door':'Controlled Doors'}
+  ].filter(k=>k.keep || k.n>0);
+  const tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--bp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const dcard=(d,i)=>`<div class="p4card"><div class="ovsec" style="margin:0 0 8px">Deliverable ${String(i+1).padStart(2,'0')} · <b>${esc(d.t)}</b></div>
+      <ul class="p4list">${d.b.filter(Boolean).map(x=>`<li>${tick}<span>${esc(x)}</span></li>`).join('')}</ul></div>`;
+  const photos=(p4.photos||[]).filter(Boolean).slice(0,3);
+  const closing=String(p4.callout||'').replace(/\[Project Name\]|\{project\}/gi, m.project||'this project');
+  const close = `<section class="psheet ov"><div class="ovframe">
+    ${head('Execution, Closeout & Standards','Why '+co)}
+    <div class="ovtiles" style="--n:${kpi.length};margin-top:16px">${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
+    <div class="p4cols">
+      <div class="p4left"><div class="ovsec">Closeout &amp; deliverables</div>${p4.deliverables.map(dcard).join('')}</div>
+      <div class="p4right"><div class="ovsec">Field accountability &amp; visual QC</div>
+        ${p4.acc.filter(a=>a.t||a.s).map(a=>`<div class="p4acc">${tick}<div><b>${esc(a.t)}</b><span>${esc(a.s)}</span></div></div>`).join('')}
+        ${photos.length?`<div class="p4photos" style="--n:${photos.length}">${photos.map(src=>`<div><img src="${src}" alt=""></div>`).join('')}</div>`:''}
+      </div>
+    </div>
+    ${closing?`<div class="p4callout">${esc(closing)}</div>`:''}
+    ${foot('closeout')}
   </div></section>`;
-  return [{key:'cover',html:cover},{key:'summary',html:summary},{key:'map',html:map},{key:'topology',html:topo}];
+
+  return [{key:'cover',html:cover},{key:'map',html:map},{key:'topology',html:topo},{key:'closeout',html:close}];
 }
 function brandBlock(){
   if(!(curBrand().logo||curBrand().name||curBrand().site||curBrand().phone)) return '';
@@ -5055,7 +5165,7 @@ function loadState(obj){
   S=Object.assign(blank(), obj);
   S.groups=obj.groups||[];
   S.settings=Object.assign({tagStyle:'plain',snap:true,pad:2,cableSheet:false,deliverable:'full',route:'step'}, obj.settings||{});
-  S.settings.pages=Object.assign({cover:true, summary:true, topology:true, map:true}, S.settings.pages||{});
+  S.settings.pages=Object.assign({cover:true, map:true, topology:true, closeout:true}, S.settings.pages||{});
   S.meta=Object.assign(blank().meta, obj.meta||{});
   view=Object.assign({x:60,y:60,k:1}, obj.view||{});
   sel=null; dirty=false;
@@ -5102,6 +5212,168 @@ function readImage(file, maxW){
     fr.readAsDataURL(file);
   });
 }
+/* ---------- crop and zoom ----------
+   The cover is locked to the hero's shape. The map can fit the map area, its own shape, or any shape.
+   The untouched original is kept beside the crop so it can be adjusted again later. */
+const CROP={
+  coverImg:{orig:'coverOrig', crop:'coverCrop', title:'Cover photo', out:3000, shapes:[['hero','Cover shape']]},
+  mapImg:  {orig:'mapOrig',   crop:'mapCrop',   title:'Site plan',   out:3000, shapes:[['fit','Fit map area'],['free','Free'],['orig','Whole image']]}
+};
+function heroAspect(){ return 10/4.4 }
+/* The map area changes with the scope strip, so measure it from the real page. */
+function mapAspect(){
+  try{
+    const box=document.createElement('div');
+    box.className='pvpage ov'; box.style.cssText='left:-30000px;top:0;position:fixed;visibility:hidden';
+    lookVars(box);
+    const s=overviewSections(Object.assign({}, S.meta, {mapImg:'data:image/gif;base64,R0lGODlhAQABAAAAACw='}),'','','').find(x=>x.key==='map');
+    const t=document.createElement('template'); t.innerHTML=s.html;
+    box.innerHTML=t.content.querySelector('section').innerHTML;
+    document.body.appendChild(box);
+    const r=box.querySelector('.ovmap').getBoundingClientRect(); box.remove();
+    if(r.width>10 && r.height>10) return r.width/r.height;
+  }catch(e){}
+  return 10/5.2;
+}
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src }) }
+
+let CR=null;
+function openCropper(field, src, prev){
+  const cfg=CROP[field];
+  return new Promise(async resolve=>{
+    let im; try{ im=await loadImg(src) }catch{ return resolve(null) }
+    const ov=document.getElementById('crovl'), stage=document.getElementById('crstage'), img=document.getElementById('crimg'),
+          fr=document.getElementById('crframe'), zoom=document.getElementById('crzoom'), shape=document.getElementById('crshape');
+    document.getElementById('crtitle').textContent=cfg.title;
+    shape.innerHTML=cfg.shapes.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+    shape.hidden=cfg.shapes.length<2;
+    img.src=src;
+    ov.classList.add('on');
+    const W=im.naturalWidth, H=im.naturalHeight;
+    const st={z:1,ox:0,oy:0,f:{x:0,y:0,w:100,h:100},mode:(prev&&prev.a)||cfg.shapes[0][0]};
+    if(!cfg.shapes.some(s=>s[0]===st.mode)) st.mode=cfg.shapes[0][0];
+    shape.value=st.mode;
+    const SW=()=>stage.clientWidth, SH=()=>stage.clientHeight, PAD=28;
+    const aspectFor=m=> m==='hero'?heroAspect() : m==='fit'?mapAspect() : m==='orig'?W/H : null;
+    const zmin=()=>Math.max(st.f.w/W, st.f.h/H);
+    const zmax=()=>Math.max(zmin()*8, zmin()*1.01);
+    function clamp(){
+      st.z=Math.min(zmax(), Math.max(zmin(), st.z));
+      st.ox=Math.min(st.f.x, Math.max(st.f.x+st.f.w-W*st.z, st.ox));
+      st.oy=Math.min(st.f.y, Math.max(st.f.y+st.f.h-H*st.z, st.oy));
+    }
+    function draw(){
+      clamp();
+      img.style.width=W+'px'; img.style.height=H+'px';
+      img.style.transform=`translate(${st.ox}px,${st.oy}px) scale(${st.z})`;
+      Object.assign(fr.style,{left:st.f.x+'px',top:st.f.y+'px',width:st.f.w+'px',height:st.f.h+'px'});
+      /* Warn before a tight crop prints soft on a 10 inch wide page. */
+      const px=st.f.w/st.z, low=px<1000;
+      const tip=document.getElementById('crtip');
+      tip.style.color=low?'var(--red,#DC2626)':'';
+      if(low) tip.textContent='Low resolution here, zoom out a little for a sharper print';
+      else if(/Low resolution/.test(tip.textContent)) tip.textContent=st.mode==='free'?'Drag a corner to reshape, drag the picture to move':'Drag to move, scroll or slide to zoom';
+      const t=(Math.log(st.z)-Math.log(zmin()))/(Math.log(zmax())-Math.log(zmin())||1);
+      zoom.value=String(Math.round(Math.max(0,Math.min(1,t))*1000));
+    }
+    function frameFor(a){
+      const aw=SW()-PAD*2, ah=SH()-PAD*2;
+      let w=aw, hh=w/a; if(hh>ah){ hh=ah; w=hh*a }
+      return {x:(SW()-w)/2, y:(SH()-hh)/2, w, h:hh};
+    }
+    function fitTo(crop){
+      /* crop is in fractions of the image */
+      st.z=st.f.w/(crop.w*W);
+      st.ox=st.f.x-crop.x*W*st.z; st.oy=st.f.y-crop.y*H*st.z;
+    }
+    function setMode(m, crop){
+      st.mode=m;
+      const a=aspectFor(m) || (crop ? (crop.w*W)/(crop.h*H) : W/H);
+      st.f=frameFor(a);
+      if(crop) fitTo(crop); else { st.z=zmin(); st.ox=st.f.x+(st.f.w-W*st.z)/2; st.oy=st.f.y+(st.f.h-H*st.z)/2 }
+      fr.innerHTML = m==='free' ? ['nw','ne','sw','se'].map(k=>`<i class="crh" data-h="${k}"></i>`).join('') : '';
+      document.getElementById('crtip').textContent = m==='free'
+        ? 'Drag a corner to reshape, drag the picture to move'
+        : 'Drag to move, scroll or slide to zoom';
+      draw();
+    }
+    function zoomAt(z, cx, cy){
+      const ix=(cx-st.ox)/st.z, iy=(cy-st.oy)/st.z;
+      st.z=Math.min(zmax(), Math.max(zmin(), z));
+      st.ox=cx-ix*st.z; st.oy=cy-iy*st.z; draw();
+    }
+    requestAnimationFrame(()=>setMode(st.mode, prev && prev.w ? prev : null));
+
+    let drag=null;
+    stage.onpointerdown=e=>{
+      const hnd=e.target.closest('.crh');
+      drag={hnd:hnd&&hnd.dataset.h, x:e.clientX, y:e.clientY, ox:st.ox, oy:st.oy, f:Object.assign({},st.f),
+            img:{x:(st.f.x-st.ox)/st.z, y:(st.f.y-st.oy)/st.z, w:st.f.w/st.z, h:st.f.h/st.z}};
+      stage.setPointerCapture(e.pointerId); stage.classList.add('drag');
+    };
+    stage.onpointermove=e=>{
+      if(!drag) return;
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(!drag.hnd){ st.ox=drag.ox+dx; st.oy=drag.oy+dy; draw(); return }
+      /* Free shape: move one corner, keep the picture where it is. */
+      const f=Object.assign({},drag.f), MIN=40;
+      if(drag.hnd.includes('w')){ const nx=Math.max(PAD/2, Math.min(f.x+f.w-MIN, f.x+dx)); f.w+=f.x-nx; f.x=nx }
+      if(drag.hnd.includes('e')){ f.w=Math.max(MIN, Math.min(SW()-PAD/2-f.x, f.w+dx)) }
+      if(drag.hnd.includes('n')){ const ny=Math.max(PAD/2, Math.min(f.y+f.h-MIN, f.y+dy)); f.h+=f.y-ny; f.y=ny }
+      if(drag.hnd.includes('s')){ f.h=Math.max(MIN, Math.min(SH()-PAD/2-f.y, f.h+dy)) }
+      st.f=f; draw();
+    };
+    stage.onpointerup=stage.onpointercancel=()=>{
+      if(drag && drag.hnd){
+        /* Re-center the new shape in the stage, keeping the same part of the picture. */
+        const c={x:(st.f.x-st.ox)/st.z/W, y:(st.f.y-st.oy)/st.z/H, w:st.f.w/st.z/W, h:st.f.h/st.z/H};
+        st.f=frameFor(st.f.w/st.f.h); fitTo(c); draw();
+      }
+      drag=null; stage.classList.remove('drag');
+    };
+    stage.onwheel=e=>{ e.preventDefault(); const r=stage.getBoundingClientRect();
+      zoomAt(st.z*Math.exp(-e.deltaY*0.0015), e.clientX-r.left, e.clientY-r.top) };
+    zoom.oninput=()=>{ const t=+zoom.value/1000, z=Math.exp(Math.log(zmin())+t*(Math.log(zmax())-Math.log(zmin())));
+      zoomAt(z, st.f.x+st.f.w/2, st.f.y+st.f.h/2) };
+    shape.onchange=()=>setMode(shape.value, null);
+    document.getElementById('crreset').onclick=()=>setMode(st.mode, null);
+    const onResize=()=>{ if(!ov.classList.contains('on')) return;
+      const c={x:(st.f.x-st.ox)/st.z/W, y:(st.f.y-st.oy)/st.z/H, w:st.f.w/st.z/W, h:st.f.h/st.z/H};
+      st.f=frameFor(st.f.w/st.f.h); fitTo(c); draw() };
+    window.addEventListener('resize', onResize);
+    const done=v=>{ ov.classList.remove('on'); window.removeEventListener('resize', onResize);
+      stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onwheel=null; document.removeEventListener('keydown', key); CR=null; resolve(v) };
+    const key=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(null) } if(e.key==='Enter'){ e.preventDefault(); ok() } };
+    document.addEventListener('keydown', key);
+    document.getElementById('crx').onclick=document.getElementById('crcancel').onclick=()=>done(null);
+    function ok(){
+      const sx=(st.f.x-st.ox)/st.z, sy=(st.f.y-st.oy)/st.z, sw=st.f.w/st.z, sh=st.f.h/st.z;
+      const k=Math.min(1, cfg.out/sw);
+      const cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(sw*k)); cv.height=Math.max(1,Math.round(sh*k));
+      const ctx=cv.getContext('2d');
+      const png=/^data:image\/png/i.test(src);
+      if(!png){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height) }
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      done({img: png ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg',0.9),
+            crop:{x:sx/W, y:sy/H, w:sw/W, h:sh/H, a:st.mode}});
+    }
+    document.getElementById('crok').onclick=ok;
+    CR={ok, done, st};
+  });
+}
+/* Open the cropper on the kept original (or the image itself on older projects) and save the result. */
+async function cropField(field, src){
+  const cfg=CROP[field];
+  const orig=src || S.meta[cfg.orig] || S.meta[field];
+  if(!orig) return;
+  const r=await openCropper(field, orig, src ? null : S.meta[cfg.crop]);
+  if(!r) return false;
+  S.meta[cfg.orig]=orig; S.meta[cfg.crop]=r.crop; S.meta[field]=r.img;
+  touch(); renderInspector(); if(typeof renderPagePreview==='function') renderPagePreview();
+  return true;
+}
 let imgTarget=null;
 document.getElementById('imgIn').onchange=async e=>{
   const f=e.target.files[0]; e.target.value='';
@@ -5109,9 +5381,17 @@ document.getElementById('imgIn').onchange=async e=>{
   try{
     if(imgTarget==='logo'){
       brand.logo=await readImage(f, 600); await saveBrand(); renderSettings();
+    } else if(imgTarget==='proof'){
+      const c=p4Content(); c.photos.push(await readImage(f, 1400)); c.photos=c.photos.slice(0,3);
+      defs.p4=c; await saveDefs(); renderSettings(); renderPagePreview();
     } else if(imgTarget==='ownLogo'){
       S.meta.brandOwn=S.meta.brandOwn||Object.assign({}, brand);
       S.meta.brandOwn.logo=await readImage(f, 600); touch();
+    } else if(CROP[imgTarget] && !/svg/i.test(f.type||'')){
+      /* Keep a large original so the crop prints sharp, then crop right away. */
+      const orig=await readImage(f, 3600);
+      if(!await cropField(imgTarget, orig)) return;
+      toast('Image added'); return;
     } else {
       S.meta[imgTarget]=await readImage(f, imgTarget==='mapImg'?2600:1600); touch();
     }
@@ -5267,7 +5547,7 @@ function buildPrint(){
   const b=bbox(50), m=S.meta;
   const inner = gGroups.innerHTML + gLinks.innerHTML + gNodes.innerHTML;
   if(keep){ sel=keep; renderGroups(); renderLinks(); renderNodes() }
-  const drawSvg = `<svg xmlns="${NS}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"
+  let drawSvg = `<svg xmlns="${NS}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"
       preserveAspectRatio="xMidYMid meet" width="100%" height="100%">${inner}</svg>`;
   const u=usedMedia();
   const legend = u.length ? `<div class="plegend">${u.map(k=>{const md=MEDIA[k];
@@ -5301,6 +5581,7 @@ function buildPrint(){
     </div>`;
 
   if(S.settings.deliverable==='overview'){
+    drawSvg = topoSvg(inner);
     const pr=document.getElementById('printRoot'); lookVars(pr);
     pr.innerHTML = overviewPages(m, drawSvg, legend, tb);
     return;
@@ -6220,7 +6501,8 @@ async function bbBuild(){
     const qty=bk.rows.reduce((a,r)=>a+r.qty,0);
     const uniq=a=>[...new Set(a.filter(Boolean))];
     const rooms=uniq(bk.rows.map(r=>r.room)), notes=uniq(bk.rows.map(r=>r.note));
-    const tag=nextTag(DEVBY[bk.kind]);
+    const firstLabel=(bk.rows.find(r=>r.label)||{}).label||'';
+    const tag=(firstLabel && /-([A-Z]{1,4}\d{1,3})$/i.exec(firstLabel)||[])[1] || nextTag(DEVBY[bk.kind]);
     const n=mk(bk.kind, {
       tag, qty, model:bk.model,
       name: bbBoxName(bk.raw, bk.kind),
@@ -6273,7 +6555,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.27.0';
+const APP_VERSION='1.28.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6281,6 +6563,13 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.28.0', d:'2026-12-07', notes:[
+    "New four page overview: Cover, Site Plan with a Scope of Work strip, Network Topology, and Why Bridge Cable.",
+    "Site Plan page: the map fills the top, and the strip below lists what gets built (closets, Cat6, wireless, cameras, access control) based on what is on the drawing.",
+    "Topology page prints only when closets are connected, and leaves off devices with no closet so the riser reads clean.",
+    "Why Bridge Cable page: closet, endpoint and door cards, two deliverable cards, field accountability, up to 3 field photos, and a closing line with the project name. Edit it once in Settings.",
+    "Crop and zoom on every cover photo and site plan upload. The cover locks to the hero shape; the map can fit the map area, keep its own shape, or be cropped free. Adjust crop reopens the original anytime."
+  ]},
   {v:'1.27.0', d:'2026-12-07', notes:[
     "Cover without a photo: a dark slate architectural grid with a blue glow and an ENTERPRISE INFRASTRUCTURE, DATA, SECURITY, FIBER badge.",
     "Page 2 reads naturally at any count: 1 IDF Location, 1 run, 1 distributed closet, 1 device.",
