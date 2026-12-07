@@ -491,7 +491,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   #printRoot{display:block}
   .psheet{page-break-after:always;break-after:page;padding:.34in;box-sizing:border-box}
   .psheet:last-child{page-break-after:auto;break-after:auto}
-  .psheet.ov{padding:.5in}
+  .psheet.ov{padding:.5in;width:11in;height:8.5in}
 }
 .pframe{border:1.5px solid #12222C;padding:10px;display:flex;flex-direction:column;height:7.3in;overflow:hidden}
 .pframe.flow{height:auto;min-height:7.3in;overflow:visible}
@@ -579,7 +579,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* ---------- Infrastructure overview: one look across every page ----------
    Colors come from Settings (Global Brand & Visual Standards). Inter throughout.
    0.5 in outer margin, 16 to 20 px between cards and sections. */
-:root{--bp:#0066FF;--bn:#0F172A;--bt:#F8FAFC;--bm:#64748B;--bl:#E2E8F0}
+:root{--bp:#1E6FD0;--bn:#0E2A47;--bt:#DED6D8;--bm:#57667A;--bl:#CDC6B6;--bpaper:#F4F1EA;--ba:#689BE1}
+.psheet.ov,.pvpage.ov{background:var(--bpaper)}
 .ov{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--bn);font-feature-settings:"tnum" 1}
 .ov .ovframe{height:7.5in;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 .ov .eyebrow,.ovsec,.ovh1 small,.ovfield .k,.ovtile .l,.ovstep small,.ovfoot,.ovkick,.ovdoc,.ovlegend{text-transform:uppercase;letter-spacing:.1em;color:var(--bm);font-weight:600}
@@ -589,7 +590,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ovhero.blank .ovmark{color:#fff;font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;opacity:.9}
 .ovbar{height:6px;background:var(--bp);flex:0 0 6px}
 .hero-fallback{position:relative;width:100%;height:310px;flex:0 0 310px;border-radius:10px 10px 0 0;border-bottom:4px solid var(--bp);
-  background:linear-gradient(135deg,var(--bn) 0%,#1E293B 60%,#0B3B8C 100%);overflow:hidden;display:flex;align-items:flex-end;padding:24px 28px;box-sizing:border-box}
+  background:linear-gradient(135deg,var(--bn) 0%,var(--bn) 55%,var(--bp) 160%);overflow:hidden;display:flex;align-items:flex-end;padding:24px 28px;box-sizing:border-box}
 .hero-grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px}
 .hero-glow{position:absolute;right:-80px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(0,102,255,.35) 0%,rgba(0,102,255,0) 65%)}
 .hero-badge{position:relative;color:rgba(255,255,255,.75);font-size:11px;font-weight:700;letter-spacing:.14em}
@@ -644,7 +645,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ovdraw svg{width:100%;height:100%}
 .ovfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bl);padding-top:8px;margin-top:16px;font-size:8px}
 .ovfoot b{color:var(--bn)}
-.ovmap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:16px;overflow:hidden;border:1px solid var(--bl);border-radius:6px;background:var(--bt)}
+.ovmap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:16px;overflow:hidden;border:1px solid var(--bl);border-radius:6px;background:#fff}
 .ovmap img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .ovmapnone{font-size:12px;color:var(--bm)}
 .ovlink{margin-top:10px;font-size:12px;color:#475569}
@@ -666,7 +667,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .p4kpi{padding:8px 18px 7px}
 .p4kpi .n{font-size:24px}
 .p4grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr;gap:12px;flex:1;min-height:0;margin-top:12px}
-.p4card{border:1px solid var(--bl);border-top:3px solid var(--bp);border-radius:6px;padding:14px 18px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.p4card{border:1px solid var(--bl);border-top:3px solid var(--bp);border-radius:6px;padding:14px 18px;background:var(--bpaper);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .p4t{font-size:15px;font-weight:700;color:var(--bn)}
 .p4s{font-size:11.5px;font-style:italic;color:var(--bm);margin:3px 0 9px}
 .p4list{list-style:none;margin:0;padding:0}
@@ -676,9 +677,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .p4photos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;flex:1;min-height:.7in;margin-top:8px}
 .p4photos div{border-radius:5px;overflow:hidden;border:1px solid var(--bl);background:var(--bt);min-height:0}
 .p4photos img{width:100%;height:100%;object-fit:cover;display:block}
-.p4callout{margin-top:12px;border-left:4px solid var(--bp);background:var(--bt);border-radius:0 6px 6px 0;padding:11px 16px;font-size:13px;color:var(--bn)}
+.p4callout{margin-top:12px;border-left:4px solid var(--ba);background:var(--bn);border-radius:0 6px 6px 0;padding:12px 16px;font-size:13px;color:#fff}
 .p4callout b{font-weight:700}
-.p4callout i{color:var(--bm);font-weight:500}
+.p4callout i{color:var(--ba);font-weight:500}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -1187,7 +1188,12 @@ const SANS = "'Archivo Narrow',Inter,-apple-system,'Segoe UI',sans-serif";
    State
    ========================================================= */
 const DEFKEY='topo:defaults';
-const LOOK0={primary:'#0066FF', navy:'#0F172A', tint:'#F8FAFC', fiber:'#D97706', cat6:'#0284C7'};
+/* Kickoff: the palette from the DP3 kickoff deck. Classic: the earlier white look. */
+const LOOKS={
+  kickoff:{primary:'#1E6FD0', navy:'#0E2A47', tint:'#DED6D8', paper:'#F4F1EA', rule:'#CDC6B6', accent:'#689BE1', fiber:'#D97706', cat6:'#0284C7'},
+  classic:{primary:'#0066FF', navy:'#0F172A', tint:'#F8FAFC', paper:'#FFFFFF', rule:'#E2E8F0', accent:'#7FB0FF', fiber:'#D97706', cat6:'#0284C7'}
+};
+const LOOK0=LOOKS.kickoff;
 let defs = { drawnBy:'Bridge Cable', rev:'A', notes:'', deliverable:'overview', colors:Object.assign({},LOOK0),
              pages:{cover:true, map:true, topology:true, closeout:true} };
 const blank = () => ({
@@ -4390,7 +4396,9 @@ async function loadBrand(){
     const r=await store.get(DEFKEY);
     const d=JSON.parse(r.value)||{};
     defs=Object.assign(defs, d); defs.pages=Object.assign({cover:true, map:true, topology:true, closeout:true}, d.pages||{});
-    defs.colors=Object.assign({}, LOOK0, d.colors||{});
+    /* One time: move to the kickoff deck palette. */
+    if(!d.lookV2){ defs.colors=Object.assign({}, LOOKS.kickoff, {fiber:(d.colors||{}).fiber||LOOK0.fiber, cat6:(d.colors||{}).cat6||LOOK0.cat6}); defs.lookV2=true; saveDefs() }
+    else defs.colors=Object.assign({}, LOOK0, d.colors||{});
   }catch{}
   applyLook(); render();
   renderInspector();
@@ -4421,14 +4429,14 @@ function renderSettings(){
     </div>
     <div class="fld" style="margin-top:14px"><label>Color palette</label></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">
-      ${[['primary','Primary brand blue'],['navy','Dark navy / slate'],['tint','Surface tint'],['fiber','Fiber SM cable'],['cat6','Cat6 cable']].map(([k,l])=>{
+      ${[['primary','Primary brand blue'],['navy','Dark navy'],['paper','Page background'],['tint','Card highlight'],['rule','Lines and borders'],['accent','Accent on navy'],['fiber','Fiber SM cable'],['cat6','Cat6 cable']].map(([k,l])=>{
         const v=lookColors()[k];
         return `<div class="fld" style="margin:0"><label>${l}</label><div class="swatch">
           <input type="color" data-col="${k}" value="${v}"><input type="text" data-colhex="${k}" value="${v}" maxlength="7"></div></div>`}).join('')}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
       <p class="hint" style="margin:0">Typography: Inter across the whole PDF, topology boxes included. Labels are uppercase with 0.1em tracking.</p>
-      <button class="mini" id="colReset">Reset colors</button>
+      <span style="display:flex;gap:6px"><button class="mini" data-look="kickoff">Kickoff deck</button><button class="mini" data-look="classic">Classic white</button></span>
     </div>
     <div class="sec">Page 4: Execution, Closeout &amp; Standards</div>
     ${(()=>{ const c=p4Content(); return `
@@ -4470,7 +4478,7 @@ function renderSettings(){
   };
   b.querySelectorAll('[data-col]').forEach(i=>i.oninput=()=>setCol(i.dataset.col, i.value));
   b.querySelectorAll('[data-colhex]').forEach(i=>i.oninput=()=>setCol(i.dataset.colhex, i.value.trim().startsWith('#')?i.value.trim():'#'+i.value.trim()));
-  b.querySelector('#colReset').onclick=()=>{ defs.colors=Object.assign({},LOOK0); saveDefs(); applyLook(); render(); renderPagePreview(); renderSettings() };
+  b.querySelectorAll('[data-look]').forEach(x=>x.onclick=()=>{ defs.colors=Object.assign({},LOOKS[x.dataset.look]); saveDefs(); applyLook(); render(); renderPagePreview(); renderSettings() });
   const p4save=c=>{ defs.p4=c; saveDefs(); renderPagePreview() };
   b.querySelectorAll('[data-p4k]').forEach(i=>i.oninput=()=>{ const c=p4Content(); const d=c.cards[+i.dataset.p4k];
     if(i.dataset.p4f==='b') d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); else d[i.dataset.p4f]=i.value; p4save(c) });
@@ -4497,6 +4505,7 @@ function lookColors(){ return Object.assign({}, LOOK0, defs.colors||{}) }
 function lookVars(el){
   if(!el) return; const c=lookColors();
   el.style.setProperty('--bp', c.primary); el.style.setProperty('--bn', c.navy); el.style.setProperty('--bt', c.tint);
+  el.style.setProperty('--bpaper', c.paper); el.style.setProperty('--bl', c.rule); el.style.setProperty('--ba', c.accent);
 }
 /* Cable colors follow the brand palette on the sheet and in the PDF. */
 function applyLook(){
@@ -6562,7 +6571,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.28.2';
+const APP_VERSION='1.29.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6570,6 +6579,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.29.0', d:'2026-12-07', notes:[
+    "PDF colors now follow the DP3 kickoff deck: cream pages, deep navy, kickoff blue, mauve highlight cards, tan rules, and a navy closing banner.",
+    "Settings has Kickoff deck and Classic white palette buttons, plus swatches for page background, card highlight, lines, and the accent on navy."
+  ]},
   {v:'1.28.2', d:'2026-12-07', notes:[
     "Page 4: the endpoint count card now reads Devices and Data Locations."
   ]},

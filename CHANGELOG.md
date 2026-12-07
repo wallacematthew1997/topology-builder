@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.29.0
+
+2026-12-07
+
+* PDF colors now follow the DP3 kickoff deck: cream pages, deep navy, kickoff blue, mauve highlight cards, tan rules, and a navy closing banner.
+* Settings has Kickoff deck and Classic white palette buttons, plus swatches for page background, card highlight, lines, and the accent on navy.
+
 ## v1.28.2
 
 2026-12-07

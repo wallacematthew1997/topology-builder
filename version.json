@@ -1,8 +1,9 @@
 {
-  "version": "1.28.2",
+  "version": "1.29.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Page 4: the endpoint count card now reads Devices and Data Locations."
+    "PDF colors now follow the DP3 kickoff deck: cream pages, deep navy, kickoff blue, mauve highlight cards, tan rules, and a navy closing banner.",
+    "Settings has Kickoff deck and Classic white palette buttons, plus swatches for page background, card highlight, lines, and the accent on navy."
   ]
 }
