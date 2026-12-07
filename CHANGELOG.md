@@ -2,6 +2,15 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.22.0
+
+2026-12-07
+
+* Settings has a Global Brand & Visual Standards section: company details plus a color palette (primary blue, dark navy, surface tint, Fiber SM and Cat6 cable colors) that the PDF and the drawing follow.
+* Inter across the whole PDF, topology boxes included, built into the app so it prints the same offline. Labels are uppercase with 0.1em tracking.
+* Page 3 drops the CAD title block and uses the same header and footer as the other pages. Every page sits on a 0.5 inch margin with 16 to 20 px gaps.
+* PDF file name is Company.Project Overview.Project.v1.
+
 ## v1.21.1
 
 2026-12-07

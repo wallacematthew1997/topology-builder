@@ -1,9 +1,11 @@
 {
-  "version": "1.21.1",
+  "version": "1.22.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Export PDF names the file Bridge Cable.Project Overview.Client.Project.Version, for example Bridge Cable.Project Overview.Metro Corp.Metro Warehouse.1",
-    "The cover lists the project name with the client, location, prepared by and date."
+    "Settings has a Global Brand & Visual Standards section: company details plus a color palette (primary blue, dark navy, surface tint, Fiber SM and Cat6 cable colors) that the PDF and the drawing follow.",
+    "Inter across the whole PDF, topology boxes included, built into the app so it prints the same offline. Labels are uppercase with 0.1em tracking.",
+    "Page 3 drops the CAD title block and uses the same header and footer as the other pages. Every page sits on a 0.5 inch margin with 16 to 20 px gaps.",
+    "PDF file name is Company.Project Overview.Project.v1."
   ]
 }
