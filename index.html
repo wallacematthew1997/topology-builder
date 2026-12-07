@@ -4342,6 +4342,13 @@ function overviewPages(m, drawSvg, legend, tb){
   return overviewSections(m, drawSvg, legend, tb).filter(s=>inc.includes(s.key)).map(s=>s.html).join('');
 }
 /* 1.0 prints as 1, 2.0 as 2; 1.5 stays 1.5 */
+/* Bridge Cable.Project Overview.Client.Project.1 */
+function pdfName(){
+  const m=S.meta, clean=s=>String(s||'').replace(/[<>:"\/\\|?*\u0000-\u001F]+/g,' ').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,'');
+  const doc = S.settings.deliverable==='overview' ? 'Project Overview' : 'Riser Diagram';
+  return [clean(curBrand().name||'Bridge Cable'), doc, clean(m.client), clean(m.project||'Untitled project'), clean(verNum(m.version))]
+    .filter(Boolean).join('.') || 'riser';
+}
 function verNum(v){ return String(v||'').trim().replace(/\.0+$/,'') }
 function overviewSections(m, drawSvg, legend, tb){
   const inc=ovIncluded(), total=inc.length;
@@ -4369,6 +4376,7 @@ function overviewSections(m, drawSvg, legend, tb){
             ${(b.phone||b.site)?`<span>${[b.phone,b.site].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ')}</span>`:''}</div></div>` })()}
       </div>
       <div class="ovcright">
+        <div class="ovfield"><span class="k">Project</span><span class="v">${esc(m.project||'Untitled project')}</span></div>
         <div class="ovfield"><span class="k">Client</span><span class="v">${esc(m.client||'—')}</span></div>
         <div class="ovfield"><span class="k">Project location</span><span class="v">${esc(m.site||'—')}</span></div>
         <div class="ovfield"><span class="k">Prepared by</span><span class="v">${esc(m.drawnBy||curBrand().name||'Bridge Cable')}</span></div>
@@ -5283,12 +5291,14 @@ document.getElementById('btnPrint').onclick=async()=>{
   buildPrint();
   if(DESK && DESK.savePDF){
     await new Promise(r=>setTimeout(r,80));
-    const r=await DESK.savePDF((S.meta.project||'riser').replace(/[<>:"\/\\|?*]+/g,' ').trim()+'.pdf');
+    const r=await DESK.savePDF(pdfName()+'.pdf');
     if(r && r.saved) toast('PDF saved');
     else if(r && r.error) toast('Could not make the PDF: '+r.error);
     return;
   }
-  setTimeout(()=>window.print(),60);
+  /* The browser names the PDF after the page title, so lend it ours while printing. */
+  const t0=document.title; document.title=pdfName();
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ document.title=t0 }, 500) },60);
 };
 
 /* =========================================================
@@ -6053,7 +6063,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.21.0';
+const APP_VERSION='1.21.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6061,6 +6071,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.21.1', d:'2026-12-07', notes:[
+    "Export PDF names the file Bridge Cable.Project Overview.Client.Project.Version, for example Bridge Cable.Project Overview.Metro Corp.Metro Warehouse.1",
+    "The cover lists the project name with the client, location, prepared by and date."
+  ]},
   {v:'1.21.0', d:'2026-12-07', notes:[
     "Cover: your logo, company name, phone and website print large at the bottom left.",
     "Versions print as whole numbers: Version 1, not 1.0.",

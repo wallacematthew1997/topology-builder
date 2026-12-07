@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.21.1
+
+2026-12-07
+
+* Export PDF names the file Bridge Cable.Project Overview.Client.Project.Version, for example Bridge Cable.Project Overview.Metro Corp.Metro Warehouse.1
+* The cover lists the project name with the client, location, prepared by and date.
+
 ## v1.21.0
 
 2026-12-07

@@ -1,10 +1,9 @@
 {
-  "version": "1.21.0",
+  "version": "1.21.1",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Cover: your logo, company name, phone and website print large at the bottom left.",
-    "Versions print as whole numbers: Version 1, not 1.0.",
-    "Summary page reads Locations and Devices with Quick counts and How it connects, keeps every step the same style, and only states what the drawing shows, with no to be confirmed notes."
+    "Export PDF names the file Bridge Cable.Project Overview.Client.Project.Version, for example Bridge Cable.Project Overview.Metro Corp.Metro Warehouse.1",
+    "The cover lists the project name with the client, location, prepared by and date."
   ]
 }
