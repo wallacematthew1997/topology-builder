@@ -8,7 +8,11 @@ Built for real field work: you type in what is going where, drag to link it, arr
 
 ## Windows app
 
-Download **Riser-Builder-Setup.exe** from the latest release on GitHub and run it. It installs like any program, with a Start menu and desktop shortcut.
+**From the downloaded folder:** double click **Install Riser Builder.bat**. It downloads the newest installer and runs it. The installer puts a Riser Builder shortcut on your desktop and in the Start menu.
+
+Lost the shortcut? Double click **Create Desktop Shortcut.bat** to put it back.
+
+Or download **Riser-Builder-Setup.exe** from the latest release on GitHub and run it.
 
 * Every change saves itself a moment later, and closing the window saves first, so nothing is lost.
 * The app reopens the project you were last on.
