@@ -1,8 +1,9 @@
 {
-  "version": "1.12.3",
-  "date": "2026-12-06",
+  "version": "1.13.0",
+  "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "The update panel in the Windows app says Windows app and shows where updates come from."
+    "Bluebeam import reads Excel files saved from the Markups List, not just CSV.",
+    "Drop in the wrong file, like a drawing exported to Excel, and the app says what it is and walks you through exporting the Markups List instead."
   ]
 }

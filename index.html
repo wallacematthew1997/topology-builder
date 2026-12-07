@@ -877,7 +877,7 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
 </div>
 <div class="toast" id="toast"></div>
 <div id="printRoot"></div>
-<input type="file" id="fileIn" accept="application/json,.json,.csv,text/csv,.txt" style="display:none">
+<input type="file" id="fileIn" accept="application/json,.json,.csv,text/csv,.txt,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">
 <input type="file" id="imgIn" accept="image/*" style="display:none">
 
 <script>
@@ -1820,7 +1820,7 @@ async function loadPalOrder(){
   stage.addEventListener('drop',e=>{
     e.preventDefault();
     const file=e.dataTransfer.files && e.dataTransfer.files[0];
-    if(file && /\.(csv|txt|json)$/i.test(file.name)){ openImportFile(file); return }
+    if(file && /\.(csv|txt|json|xlsx)$/i.test(file.name)){ openImportFile(file); return }
     const k=e.dataTransfer.getData('text/plain');
     const c=toWorld(e.clientX,e.clientY);
     if(k.startsWith('group:')){ addGroup(k.slice(6), c.x-GW/2, c.y-GH/2); return }
@@ -4846,7 +4846,17 @@ document.getElementById('fileIn').onchange=e=>{
 /* One door in for both kinds of file: a saved topology, or a Bluebeam takeoff. */
 function openImportFile(f){
   const r=new FileReader();
-  r.onload=()=>{
+  r.onload=async()=>{
+    const b=new Uint8Array(r.result);
+    if(b[0]===0x50 && b[1]===0x4B){             /* PK: an Excel workbook */
+      try{
+        const sheets=await xlsxSheets(r.result);
+        const hit=sheets.find(s=>bbHeaderRow(s.rows)>=0);
+        if(hit) bbOpenRows(f.name, hit.rows);
+        else bbHelp(f.name, 'xlsx');
+      }catch{ toast('Could not read that Excel file.') }
+      return;
+    }
     const text=bbDecode(r.result);
     const head=text.replace(/^\s+/,'');
     if(head.startsWith('{')){
@@ -4881,6 +4891,66 @@ const BBMAPKEY='topo:bbmap';
 const BB_SKIP='__skip', BB_RUN='__run';
 let bb=null;
 let bbSaved={};
+/* ---------- Excel (.xlsx) reading, no library needed ----------
+   An .xlsx is a zip of XML files. Chrome can inflate zip entries itself,
+   so this reads the central directory, unpacks the sheets, and returns
+   each sheet as rows of text, like a CSV would. */
+async function xlsxSheets(buf){
+  const u=new Uint8Array(buf), dv=new DataView(buf);
+  let eocd=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break } }
+  if(eocd<0) throw new Error('not a zip');
+  const count=dv.getUint16(eocd+10,true); let p=dv.getUint32(eocd+16,true);
+  const files={};
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true);
+    const nlen=dv.getUint16(p+28,true), xlen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true);
+    const off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+nlen));
+    files[name]={method,csize,off};
+    p+=46+nlen+xlen+clen;
+  }
+  const read=async name=>{
+    const f=files[name]; if(!f) return null;
+    const lnl=dv.getUint16(f.off+26,true), lxl=dv.getUint16(f.off+28,true);
+    const data=u.subarray(f.off+30+lnl+lxl, f.off+30+lnl+lxl+f.csize);
+    if(f.method===0) return new TextDecoder().decode(data);
+    const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(s).text();
+  };
+  const xml=t=>new DOMParser().parseFromString(t,'application/xml');
+  const shared=[];
+  const ss=await read('xl/sharedStrings.xml');
+  if(ss) xml(ss).querySelectorAll('si').forEach(si=>shared.push([...si.querySelectorAll('t')].map(t=>t.textContent).join('')));
+  const colNum=ref=>{ let n=0; for(const ch of ref.replace(/\d+/g,'')) n=n*26+(ch.charCodeAt(0)-64); return n-1 };
+  /* Sheet names in workbook order */
+  const wb=xml(await read('xl/workbook.xml')||'<x/>');
+  const rels=xml(await read('xl/_rels/workbook.xml.rels')||'<x/>');
+  const target={}; rels.querySelectorAll('Relationship').forEach(r=>target[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const sheets=[];
+  for(const s of wb.querySelectorAll('sheet')){
+    const rid=s.getAttribute('r:id')||[...s.attributes].find(a=>a.name.endsWith(':id'))?.value;
+    let t=target[rid]||''; t=t.replace(/^\/?xl\//,''); if(!t) continue;
+    const txt=await read('xl/'+t); if(!txt) continue;
+    const rows=[];
+    xml(txt).querySelectorAll('sheetData row').forEach(r=>{
+      const row=[];
+      r.querySelectorAll('c').forEach(c=>{
+        const ref=c.getAttribute('r')||''; const ty=c.getAttribute('t');
+        let v='';
+        if(ty==='s'){ const x=c.querySelector('v'); v=x?shared[+x.textContent]||'':'' }
+        else if(ty==='inlineStr'){ v=[...c.querySelectorAll('t')].map(t=>t.textContent).join('') }
+        else { const x=c.querySelector('v'); v=x?x.textContent:'' }
+        const i=ref?colNum(ref):row.length; while(row.length<i) row.push(''); row[i]=v;
+      });
+      if(row.some(v=>String(v).trim())) rows.push(row);
+    });
+    sheets.push({name:s.getAttribute('name'), rows});
+  }
+  return sheets;
+}
+
 
 function bbDecode(buf){
   const u=new Uint8Array(buf);
@@ -5003,11 +5073,13 @@ async function bbStoreSaved(){
   try{ await store.set(BBMAPKEY, JSON.stringify(bbSaved)) }catch{}
 }
 
-async function bbOpen(name, text){
-  const rows=bbParse(text);
-  if(rows.length<2){ toast('No markups found in that file.'); return }
-  let hi=rows.slice(0,10).findIndex(r=>r.some(c=>String(c).trim().toLowerCase()==='subject'));
-  if(hi<0) hi=0;
+function bbHeaderRow(rows){
+  return rows.slice(0,15).findIndex(r=>r.some(c=>String(c).trim().toLowerCase()==='subject'));
+}
+async function bbOpen(name, text){ return bbOpenRows(name, bbParse(text)) }
+async function bbOpenRows(name, rows){
+  const hi=bbHeaderRow(rows);
+  if(hi<0 || rows.length<hi+2){ bbHelp(name, hi<0 ? 'nolist' : 'empty'); return }
   const headers=rows[hi].map(x=>String(x).trim());
   const data=rows.slice(hi+1).filter(r=>r.length>1 || (r[0]||'').trim());
   await bbLoadSaved();
@@ -5167,6 +5239,30 @@ function bbBoxName(raw, kind){
   if(!t || t.toLowerCase()===d.n.toLowerCase() || t.toLowerCase()===d.p.toLowerCase()) return d.n;
   return clip(t, 40);
 }
+/* The file is not a Markups List: say what it is and how to get the right one. */
+function bbHelp(name, why){
+  bb=null;
+  document.getElementById('bbfile').textContent=name;
+  const what = why==='empty'
+    ? 'This Markups List has no markups in it yet.'
+    : why==='xlsx'
+      ? 'This Excel file looks like the drawing itself turned into a spreadsheet (title block text, dimensions), not the list of your markups.'
+      : 'This file has no Subject column, so it is not a Bluebeam Markups List export.';
+  document.getElementById('bbbody').innerHTML=`
+    <p style="font-size:13.5px;margin:0 0 12px">${esc(what)}</p>
+    <div class="sec" style="margin-top:0">Get the right file from Bluebeam</div>
+    <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.75">
+      <li>Open the PDF with your markups in Revu.</li>
+      <li>Open the <b>Markups List</b> at the bottom of the screen (Alt+L).</li>
+      <li>Click <b>Summary</b> on the Markups List toolbar.</li>
+      <li>Set <b>Output</b> to <b>CSV</b>, keep all pages, and save it.</li>
+      <li>Drop that file here, or use File, Import.</li>
+    </ol>
+    <p class="hint" style="margin-top:12px">An Excel file saved from the Markups List works too. Exporting the drawing page to Excel does not, because it copies the drawing's text instead of your markups.</p>`;
+  document.getElementById('bbsum').textContent='';
+  document.getElementById('bbgo').disabled=true;
+  document.getElementById('iovl').classList.add('on');
+}
 function bbClose(){ document.getElementById('iovl').classList.remove('on'); bb=null }
 
 async function bbBuild(){
@@ -5287,7 +5383,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.12.3';
+const APP_VERSION='1.13.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5295,6 +5391,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.13.0', d:'2026-12-07', notes:[
+    "Bluebeam import reads Excel files saved from the Markups List, not just CSV.",
+    "Drop in the wrong file, like a drawing exported to Excel, and the app says what it is and walks you through exporting the Markups List instead."
+  ]},
   {v:'1.12.3', d:'2026-12-06', notes:[
     "The update panel in the Windows app says Windows app and shows where updates come from."
   ]},

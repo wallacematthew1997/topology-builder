@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.13.0
+
+2026-12-07
+
+* Bluebeam import reads Excel files saved from the Markups List, not just CSV.
+* Drop in the wrong file, like a drawing exported to Excel, and the app says what it is and walks you through exporting the Markups List instead.
+
 ## v1.12.3
 
 2026-12-06
