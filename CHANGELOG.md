@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.26.1
+
+2026-12-07
+
+* MDF and IDF symbols count as closets even with nothing written on them, so a plan with one MDF symbol and one IDF symbol builds both.
+* Labels with a bare I, like I-C01 or I-AP04, go to the job's IDF.
+* A double door counts as one door; only data drops multiply (dual drop is two).
+
 ## v1.26.0
 
 2026-12-07

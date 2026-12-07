@@ -1,9 +1,10 @@
 {
-  "version": "1.26.0",
+  "version": "1.26.1",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Windows app: the title bar draws its own minimize, maximize and X buttons, so they show on every PC. Needs the new installer once; an older window now shows a New Windows app available button that downloads it.",
-    "Page 3 link reads View High-Res Blueprint & Live Site Gallery, a little larger, instead of the raw web address."
+    "MDF and IDF symbols count as closets even with nothing written on them, so a plan with one MDF symbol and one IDF symbol builds both.",
+    "Labels with a bare I, like I-C01 or I-AP04, go to the job's IDF.",
+    "A double door counts as one door; only data drops multiply (dual drop is two)."
   ]
 }
