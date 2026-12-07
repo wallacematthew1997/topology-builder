@@ -663,24 +663,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .p2card b{display:block;font-size:13px;font-weight:700;line-height:1.25}
 .p2card span{display:block;margin-top:8px;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--bm);font-weight:600;line-height:1.5}
 /* page 4 */
-.p4kpi{padding:14px 18px 12px}
-.p4kpi .n{font-size:34px}
-.p4cols{display:flex;gap:20px;flex:1;min-height:0;margin-top:4px}
-.p4cols>div{flex:1 1 50%;min-width:0;display:flex;flex-direction:column}
-.p4card{border:1px solid var(--bl);border-radius:6px;padding:14px 16px;background:#fff;margin-bottom:16px}
-.p4card:last-child{margin-bottom:0}
-.p4card .ovsec b{color:var(--bn);letter-spacing:.06em}
+.p4kpi{padding:8px 18px 7px}
+.p4kpi .n{font-size:24px}
+.p4grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr;gap:12px;flex:1;min-height:0;margin-top:12px}
+.p4card{border:1px solid var(--bl);border-top:3px solid var(--bp);border-radius:6px;padding:14px 18px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.p4t{font-size:15px;font-weight:700;color:var(--bn)}
+.p4s{font-size:11.5px;font-style:italic;color:var(--bm);margin:3px 0 9px}
 .p4list{list-style:none;margin:0;padding:0}
-.p4list li{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.4;padding:3px 0;color:#334155}
-.p4list li svg{flex:0 0 16px;margin-top:1px}
-.p4acc{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--bl);border-radius:6px;background:var(--bt);padding:12px 14px;margin-bottom:12px}
-.p4acc svg{flex:0 0 16px;margin-top:2px}
-.p4acc b{display:block;font-size:12.5px;font-weight:700}
-.p4acc span{display:block;font-size:11px;color:var(--bm);margin-top:3px;line-height:1.45}
-.p4photos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px;flex:1;min-height:1.2in}
-.p4photos div{border-radius:6px;overflow:hidden;border:1px solid var(--bl);background:var(--bt)}
+.p4list li{display:flex;gap:8px;align-items:flex-start;font-size:11.2px;line-height:1.4;padding:3px 0;color:#334155}
+.p4list li b{color:var(--bn);font-weight:700}
+.p4list li svg{flex:0 0 14px;width:14px;height:14px;margin-top:1px}
+.p4photos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;flex:1;min-height:.7in;margin-top:8px}
+.p4photos div{border-radius:5px;overflow:hidden;border:1px solid var(--bl);background:var(--bt);min-height:0}
 .p4photos img{width:100%;height:100%;object-fit:cover;display:block}
-.p4callout{margin-top:16px;border-left:4px solid var(--bp);background:var(--bt);border-radius:0 6px 6px 0;padding:12px 16px;font-size:13px;font-weight:600;color:var(--bn)}
+.p4callout{margin-top:12px;border-left:4px solid var(--bp);background:var(--bt);border-radius:0 6px 6px 0;padding:11px 16px;font-size:13px;color:var(--bn)}
+.p4callout b{font-weight:700}
+.p4callout i{color:var(--bm);font-weight:500}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -2601,8 +2599,8 @@ function inspPage(){
      :`<button class="mini" id="coverPick">Choose a photo</button>
        <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the cover uses a Bridge Cable panel.</p>`}`;
   return pageSwitch() + `
-    <p class="pvnote">Page 4 closes the proposal: the closet and endpoint cards come from the drawing, and the closing line uses this project's name.</p>
-    <p class="hint">The deliverables, field accountability text, closing line and field photos are the same on every project, so they live in Settings.</p>
+    <p class="pvnote">Page 4 closes the proposal: the closet and endpoint counts come from the drawing, and the closing banner uses this client's name.</p>
+    <p class="hint">The four cards, closing banner and field photos are the same on every project, so they live in Settings.</p>
     <button class="mini" id="p4settings" style="width:100%;margin-top:6px">Edit page 4 content in Settings</button>`;
 }
 /* Show page 1 or 2 as it will print, scaled to fit where the drawing sits. */
@@ -4434,14 +4432,13 @@ function renderSettings(){
     </div>
     <div class="sec">Page 4: Execution, Closeout &amp; Standards</div>
     ${(()=>{ const c=p4Content(); return `
-    <div class="row2">${c.deliverables.map((d,i)=>`<div class="fld"><label>Deliverable 0${i+1}</label>
-      <input data-p4d="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px">
-      <textarea data-p4d="${i}" data-p4f="b" style="min-height:96px" placeholder="One line per item">${esc(d.b.join('\n'))}</textarea></div>`).join('')}</div>
-    <div class="row2">${c.acc.map((x,i)=>`<div class="fld"><label>Accountability ${i+1}</label>
-      <input data-p4a="${i}" data-p4f="t" value="${esc(x.t)}" style="font-weight:600;margin-bottom:6px">
-      <textarea data-p4a="${i}" data-p4f="s" style="min-height:56px">${esc(x.s)}</textarea></div>`).join('')}</div>
-    <div class="fld"><label>Closing line <span style="font-weight:400;color:var(--u-faint)">([Project Name] fills in)</span></label>
-      <input data-p4c="1" value="${esc(c.callout)}"></div>
+    <p class="hint" style="margin:0 0 8px">One bullet per line. Wrap the bold lead in **double stars**. {clientName} fills in with the client, or the project when there is no client.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">${c.cards.map((d,i)=>`<div class="fld"><label>Card ${i+1}${i===0?' (with field photos)':''}</label>
+      <input data-p4k="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px" placeholder="Title">
+      <input data-p4k="${i}" data-p4f="s" value="${esc(d.s)}" style="font-style:italic;margin-bottom:6px" placeholder="Subhead">
+      <textarea data-p4k="${i}" data-p4f="b" style="min-height:120px" placeholder="One line per bullet">${esc(d.b.join('\n'))}</textarea></div>`).join('')}</div>
+    <div class="row2"><div class="fld"><label>Closing banner, bold</label><input data-p4c="callHead" value="${esc(c.callHead)}"></div>
+      <div class="fld"><label>Closing banner, italic</label><input data-p4c="callSub" value="${esc(c.callSub)}"></div></div>
     <div class="fld"><label>Field proof photos (up to 3)</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap">${c.photos.map((src,i)=>`<div style="position:relative"><img src="${src}" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--u-line);display:block">
         <button class="mini danger" data-p4x="${i}" style="position:absolute;top:4px;right:4px;padding:2px 7px">&times;</button></div>`).join('')}
@@ -4475,10 +4472,9 @@ function renderSettings(){
   b.querySelectorAll('[data-colhex]').forEach(i=>i.oninput=()=>setCol(i.dataset.colhex, i.value.trim().startsWith('#')?i.value.trim():'#'+i.value.trim()));
   b.querySelector('#colReset').onclick=()=>{ defs.colors=Object.assign({},LOOK0); saveDefs(); applyLook(); render(); renderPagePreview(); renderSettings() };
   const p4save=c=>{ defs.p4=c; saveDefs(); renderPagePreview() };
-  b.querySelectorAll('[data-p4d]').forEach(i=>i.oninput=()=>{ const c=p4Content(); const d=c.deliverables[+i.dataset.p4d];
-    if(i.dataset.p4f==='t') d.t=i.value; else d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); p4save(c) });
-  b.querySelectorAll('[data-p4a]').forEach(i=>i.oninput=()=>{ const c=p4Content(); c.acc[+i.dataset.p4a][i.dataset.p4f]=i.value; p4save(c) });
-  b.querySelectorAll('[data-p4c]').forEach(i=>i.oninput=()=>{ const c=p4Content(); c.callout=i.value; p4save(c) });
+  b.querySelectorAll('[data-p4k]').forEach(i=>i.oninput=()=>{ const c=p4Content(); const d=c.cards[+i.dataset.p4k];
+    if(i.dataset.p4f==='b') d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); else d[i.dataset.p4f]=i.value; p4save(c) });
+  b.querySelectorAll('[data-p4c]').forEach(i=>i.oninput=()=>{ const c=p4Content(); c[i.dataset.p4c]=i.value; p4save(c) });
   b.querySelectorAll('[data-p4x]').forEach(x=>x.onclick=()=>{ const c=p4Content(); c.photos.splice(+x.dataset.p4x,1); p4save(c); renderSettings() });
   const pa=b.querySelector('#p4add'); if(pa) pa.onclick=()=>pickImage('proof');
   b.querySelectorAll('[data-dp]').forEach(i=>i.onchange=()=>{ defs.pages=Object.assign({},defs.pages,{[i.dataset.dp]:i.checked}); saveDefs() });
@@ -4538,26 +4534,38 @@ function ovIncluded(){
   return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='topology' || topoReady()));
 }
 const P4_0={
-  deliverables:[
-    {t:'Cabling Certifications', b:['Every run tested and certified to TIA-568 Cat6','Fluke test results delivered as a printable report','Fiber backbone OTDR / loss results included','Pass/fail documented per port']},
-    {t:'As-Builts & Records', b:['Marked-up as-built drawings with device locations','Labeled patch schedule matching your convention','Final rack elevations']}
+  cards:[
+    {t:'Live Picture Updates', s:'No need to be on site—see real progress from anywhere.', photos:true, b:[
+      '**Weekly CompanyCam Reports** sent straight to your inbox every week of the install',
+      '**Daily Tagged Jobsite Photos** covering closets, above-deck pathways, and mounted hardware',
+      '**Visual Quality Control** verifying neat cable dressing and labeling before closeout']},
+    {t:'Complete Closeout Report', s:'Every run tested, certified, and documented before handover.', b:[
+      '**100% Fluke Certified & Tested** — every Cat6 run verified to TIA-568 with printable pass/fail reports',
+      '**Fiber Backbone OTDR / Loss Results** included for every single-mode uplink',
+      '**Labeled Patch Schedules & Rack Elevations** matching your exact naming convention']},
+    {t:'Marked-Up As-Built Maps', s:'Precision engineering drawings your IT team can rely on for years.', b:[
+      '**Detailed Floorplan Mapping** showing exact camera angles, AP coverage, and closet locations',
+      '**System Riser Topology** documenting how every MDF, IDF, and endpoint connects',
+      '**Final As-Built Drawings** updated with field adjustments and delivered at closeout']},
+    {t:'100% W-2 In-House Crew', s:'Zero subcontractors—full accountability from rough-in to aiming.', b:[
+      '**Background-Checked Bridge Cable Employees** on site every day of the project',
+      '**Dedicated Project Manager** coordinating directly with your on-site lead',
+      '**Camera Aiming & Commissioning** verified live so every angle is dialed in right']}
   ],
-  acc:[
-    {t:'100% W-2 In-House Technicians', s:'Background-checked Bridge Cable employees, never third-party subcontractors.'},
-    {t:'Weekly CompanyCam Updates', s:'Photos of the actual installed work, no need to be on site.'}
-  ],
-  callout:"Let's build [Project Name] right. Your long-term low-voltage partner for builds, expansions, and service.",
+  callHead:"Let's build {clientName} right.",
+  callSub:'— We want to be your low-voltage partner on future builds, expansions, and service.',
   photos:[]
 };
 function p4Content(){
   const d=defs.p4||{};
-  return {
-    deliverables:(d.deliverables&&d.deliverables.length===2?d.deliverables:P4_0.deliverables).map(x=>({t:x.t||'', b:(x.b||[]).slice()})),
-    acc:(d.acc&&d.acc.length===2?d.acc:P4_0.acc).map(x=>({t:x.t||'', s:x.s||''})),
-    callout: d.callout!==undefined ? d.callout : P4_0.callout,
-    photos:(d.photos||[]).slice(0,3)
-  };
+  const cards=(d.cards&&d.cards.length===4?d.cards:P4_0.cards).map((x,i)=>({t:x.t||'', s:x.s||'', b:(x.b||[]).slice(), photos:i===0}));
+  return { cards,
+    callHead: d.callHead!==undefined ? d.callHead : P4_0.callHead,
+    callSub:  d.callSub!==undefined  ? d.callSub  : P4_0.callSub,
+    photos:(d.photos||[]).slice(0,3) };
 }
+/* **bold lead** inside a bullet */
+function p4md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>') }
 /* The riser for the PDF: devices with no cable to anything are left off, and the
    frame fits what remains. */
 function topoSvg(inner){
@@ -4699,21 +4707,20 @@ function overviewSections(m, drawSvg, legend, tb){
     {n:endpoints, l:endpoints===1?'Total Endpoint':'Total Endpoints'}, {n:doors, l:doors===1?'Controlled Door':'Controlled Doors'}
   ].filter(k=>k.keep || k.n>0);
   const tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--bp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  const dcard=(d,i)=>`<div class="p4card"><div class="ovsec" style="margin:0 0 8px">Deliverable ${String(i+1).padStart(2,'0')} · <b>${esc(d.t)}</b></div>
-      <ul class="p4list">${d.b.filter(Boolean).map(x=>`<li>${tick}<span>${esc(x)}</span></li>`).join('')}</ul></div>`;
   const photos=(p4.photos||[]).filter(Boolean).slice(0,3);
-  const closing=String(p4.callout||'').replace(/\[Project Name\]|\{project\}/gi, m.project||'this project');
+  const who=m.client||m.project||'this project';
+  const fill=t=>String(t||'').replace(/\{clientName\}|\{client\}|\[Client Name\]|\[Project Name\]|\{project\}/gi, who);
+  const card=c=>`<div class="p4card">
+      <div class="p4t">${esc(c.t)}</div>${c.s?`<div class="p4s">${esc(c.s)}</div>`:''}
+      <ul class="p4list">${c.b.filter(Boolean).map(x=>`<li>${tick}<span>${p4md(x)}</span></li>`).join('')}</ul>
+      ${c.photos&&photos.length?`<div class="p4photos" style="--n:${photos.length}">${photos.map(src=>`<div><img src="${src}" alt=""></div>`).join('')}</div>`:''}
+    </div>`;
+  const ch=fill(p4.callHead), cs=fill(p4.callSub);
   const close = `<section class="psheet ov"><div class="ovframe">
     ${head('Execution, Closeout & Standards','Why '+co)}
-    <div class="ovtiles" style="--n:${kpi.length};margin-top:16px">${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
-    <div class="p4cols">
-      <div class="p4left"><div class="ovsec">Closeout &amp; deliverables</div>${p4.deliverables.map(dcard).join('')}</div>
-      <div class="p4right"><div class="ovsec">Field accountability &amp; visual QC</div>
-        ${p4.acc.filter(a=>a.t||a.s).map(a=>`<div class="p4acc">${tick}<div><b>${esc(a.t)}</b><span>${esc(a.s)}</span></div></div>`).join('')}
-        ${photos.length?`<div class="p4photos" style="--n:${photos.length}">${photos.map(src=>`<div><img src="${src}" alt=""></div>`).join('')}</div>`:''}
-      </div>
-    </div>
-    ${closing?`<div class="p4callout">${esc(closing)}</div>`:''}
+    <div class="ovtiles" style="--n:${kpi.length};margin-top:14px">${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
+    <div class="p4grid">${p4.cards.map(card).join('')}</div>
+    ${(ch||cs)?`<div class="p4callout">${ch?`<b>${esc(ch)}</b>`:''}${cs?` <i>${esc(cs)}</i>`:''}</div>`:''}
     ${foot('closeout')}
   </div></section>`;
 
@@ -6555,7 +6562,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.28.0';
+const APP_VERSION='1.28.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6563,6 +6570,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.28.1', d:'2026-12-07', notes:[
+    "Why Bridge Cable page rebuilt as four cards: Live Picture Updates (with the field photo strip), Complete Closeout Report, Marked-Up As-Built Maps, and 100% W-2 In-House Crew.",
+    "Closing banner reads Let's build {clientName} right, with the client's name filled in, then the partner line in italics.",
+    "Settings edits each card's title, subhead and bullets. Wrap a bullet's bold lead in **double stars**."
+  ]},
   {v:'1.28.0', d:'2026-12-07', notes:[
     "New four page overview: Cover, Site Plan with a Scope of Work strip, Network Topology, and Why Bridge Cable.",
     "Site Plan page: the map fills the top, and the strip below lists what gets built (closets, Cat6, wireless, cameras, access control) based on what is on the drawing.",

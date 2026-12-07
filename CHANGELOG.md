@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.28.1
+
+2026-12-07
+
+* Why Bridge Cable page rebuilt as four cards: Live Picture Updates (with the field photo strip), Complete Closeout Report, Marked-Up As-Built Maps, and 100% W-2 In-House Crew.
+* Closing banner reads Let's build {clientName} right, with the client's name filled in, then the partner line in italics.
+* Settings edits each card's title, subhead and bullets. Wrap a bullet's bold lead in **double stars**.
+
 ## v1.28.0
 
 2026-12-07

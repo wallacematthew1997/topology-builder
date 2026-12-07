@@ -1,12 +1,10 @@
 {
-  "version": "1.28.0",
+  "version": "1.28.1",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "New four page overview: Cover, Site Plan with a Scope of Work strip, Network Topology, and Why Bridge Cable.",
-    "Site Plan page: the map fills the top, and the strip below lists what gets built (closets, Cat6, wireless, cameras, access control) based on what is on the drawing.",
-    "Topology page prints only when closets are connected, and leaves off devices with no closet so the riser reads clean.",
-    "Why Bridge Cable page: closet, endpoint and door cards, two deliverable cards, field accountability, up to 3 field photos, and a closing line with the project name. Edit it once in Settings.",
-    "Crop and zoom on every cover photo and site plan upload. The cover locks to the hero shape; the map can fit the map area, keep its own shape, or be cropped free. Adjust crop reopens the original anytime."
+    "Why Bridge Cable page rebuilt as four cards: Live Picture Updates (with the field photo strip), Complete Closeout Report, Marked-Up As-Built Maps, and 100% W-2 In-House Crew.",
+    "Closing banner reads Let's build {clientName} right, with the client's name filled in, then the partner line in italics.",
+    "Settings edits each card's title, subhead and bullets. Wrap a bullet's bold lead in **double stars**."
   ]
 }
