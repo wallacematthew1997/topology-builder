@@ -982,7 +982,7 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
 <div class="toast" id="toast"></div>
 <div id="printRoot"></div>
 <input type="file" id="fileIn" accept="application/json,.json,.csv,text/csv,.txt,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">
-<input type="file" id="imgIn" accept="image/*" style="display:none">
+<input type="file" id="imgIn" accept="image/*,.svg,image/svg+xml" style="display:none">
 
 <script>
 /* =========================================================
@@ -4980,6 +4980,18 @@ function loadState(obj){
    ========================================================= */
 /* Photos get resized before they go anywhere near storage. */
 function readImage(file, maxW){
+  /* SVG logos stay vector, so they print sharp at any size. */
+  if(/svg/i.test(file.type||'') || /\.svg$/i.test(file.name||'')) return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error('read'));
+    fr.onload=()=>{
+      let t=String(fr.result||'');
+      if(!/<svg[\s>]/i.test(t)) return rej(new Error('not svg'));
+      t=t.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+="[^"]*"/gi,'');
+      res('data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(t))));
+    };
+    fr.readAsText(file);
+  });
   return new Promise((res,rej)=>{
     const fr=new FileReader();
     fr.onerror=()=>rej(new Error('read'));
@@ -6117,7 +6129,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.22.0';
+const APP_VERSION='1.22.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6125,6 +6137,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.22.1', d:'2026-12-07', notes:[
+    "Logos can be SVG files. They stay vector, so they print sharp at any size."
+  ]},
   {v:'1.22.0', d:'2026-12-07', notes:[
     "Settings has a Global Brand & Visual Standards section: company details plus a color palette (primary blue, dark navy, surface tint, Fiber SM and Cat6 cable colors) that the PDF and the drawing follow.",
     "Inter across the whole PDF, topology boxes included, built into the app so it prints the same offline. Labels are uppercase with 0.1em tracking.",
