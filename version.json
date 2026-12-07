@@ -1,10 +1,8 @@
 {
-  "version": "1.28.1",
+  "version": "1.28.2",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Why Bridge Cable page rebuilt as four cards: Live Picture Updates (with the field photo strip), Complete Closeout Report, Marked-Up As-Built Maps, and 100% W-2 In-House Crew.",
-    "Closing banner reads Let's build {clientName} right, with the client's name filled in, then the partner line in italics.",
-    "Settings edits each card's title, subhead and bullets. Wrap a bullet's bold lead in **double stars**."
+    "Page 4: the endpoint count card now reads Devices and Data Locations."
   ]
 }
