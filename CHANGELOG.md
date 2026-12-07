@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.12.3
+
+2026-12-06
+
+* The update panel in the Windows app says Windows app and shows where updates come from.
+
 ## v1.12.2
 
 2026-12-04

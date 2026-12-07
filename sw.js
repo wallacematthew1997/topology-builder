@@ -1,6 +1,6 @@
 /* Riser Builder offline worker.
    Bump CACHE on every release so old files never linger. */
-const VERSION = '1.12.2';
+const VERSION = '1.12.3';
 const CACHE   = 'riser-' + VERSION;
 
 const SHELL = [

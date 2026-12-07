@@ -1,9 +1,8 @@
 {
-  "version": "1.12.2",
-  "date": "2026-12-04",
+  "version": "1.12.3",
+  "date": "2026-12-06",
   "file": "index.html",
   "notes": [
-    "PDF pages print on white again.",
-    "Bluebeam import runs fiber as a trunk off the MDF that drops into the top of each IDF, so no closet looks chained through another."
+    "The update panel in the Windows app says Windows app and shows where updates come from."
   ]
 }
