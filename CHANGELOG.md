@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.17.0
+
+2026-12-07
+
+* Import asks about names it does not know. They are highlighted at the top, and Build waits until you pick a category or Skip. Your pick is remembered for every future file.
+* More common names map on their own: Exterior Camera, Interior Camera, Dome, Turret, 180, 360 and multisensor become cameras; WAP and WiFi become access points; Dual Drop counts as two.
+* IDF and MDF markups read as closets, and fiber or uplink markups as backbone runs, instead of being skipped.
+
 ## v1.16.0
 
 2026-12-07

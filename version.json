@@ -1,10 +1,10 @@
 {
-  "version": "1.16.0",
+  "version": "1.17.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Backbone is read from the file, never assumed. Markups named like Fiber MDF to IDF01 or DMARC Fiber to MDF draw that exact run with its length, so daisy chains stay chains. Closets with no named feed are left unconnected and called out, with an option to home run them to the MDF.",
-    "Every device gets its own cable line off the closet, with its tag beside its own run, so nothing overlaps.",
-    "Cable defaults: Cat6 to APs, cameras, drops and paging speakers. Composite to card readers, doors, strikes, REX and push to exit."
+    "Import asks about names it does not know. They are highlighted at the top, and Build waits until you pick a category or Skip. Your pick is remembered for every future file.",
+    "More common names map on their own: Exterior Camera, Interior Camera, Dome, Turret, 180, 360 and multisensor become cameras; WAP and WiFi become access points; Dual Drop counts as two.",
+    "IDF and MDF markups read as closets, and fiber or uplink markups as backbone runs, instead of being skipped."
   ]
 }
