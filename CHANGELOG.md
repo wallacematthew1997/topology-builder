@@ -2,6 +2,15 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.24.0
+
+2026-12-07
+
+* Page order is now 1 Cover, 2 Summary, 3 Map, 4 Topology.
+* Page 2 ends with The Bridge Cable Standard: 100% W-2 in-house technicians, Fluke certified and tested, and the live CompanyCam photo portal. Edit or hide it in Settings.
+* A spaced hyphen in a project or client name prints as a proper dash, for example Metropolitan — Penns Grove Warehouse. The cover title is a little smaller in a wider column, so long names fit on one line.
+* A map page with only a CompanyCam link shows a clean link card.
+
 ## v1.23.0
 
 2026-12-07

@@ -1,8 +1,11 @@
 {
-  "version": "1.23.0",
+  "version": "1.24.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Windows app: the toolbar is the title bar. Drag it to move the window, double click it to maximize, and minimize, maximize and close sit in the top right corner. Needs the new installer once."
+    "Page order is now 1 Cover, 2 Summary, 3 Map, 4 Topology.",
+    "Page 2 ends with The Bridge Cable Standard: 100% W-2 in-house technicians, Fluke certified and tested, and the live CompanyCam photo portal. Edit or hide it in Settings.",
+    "A spaced hyphen in a project or client name prints as a proper dash, for example Metropolitan \u2014 Penns Grove Warehouse. The cover title is a little smaller in a wider column, so long names fit on one line.",
+    "A map page with only a CompanyCam link shows a clean link card."
   ]
 }
