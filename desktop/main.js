@@ -97,7 +97,7 @@ ipcMain.handle('kv:del', async (_e, k) => {
   return true;
 });
 
-ipcMain.handle('desk:info', () => ({ version: app.getVersion(), docs: DOCS }));
+ipcMain.handle('desk:info', () => ({ version: app.getVersion(), docs: DOCS, overlay: true }));
 ipcMain.handle('desk:openFolder', () => { mkdirp(DOCS); return shell.openPath(DOCS); });
 
 ipcMain.handle('desk:getJSON', async (_e, url) => {
@@ -160,6 +160,10 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     show: false,
     autoHideMenuBar: true,
+    /* The app's own toolbar is the title bar: drag it to move the window,
+       Windows draws minimize, maximize and close in the top right. */
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#FFFFFF', symbolColor: '#1F2328', height: 54 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

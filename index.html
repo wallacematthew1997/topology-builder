@@ -809,6 +809,9 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
 ::-webkit-scrollbar-track{background:transparent}
 .pal-search{flex:1 1 100%;min-width:0;margin-right:2px}
 .fld input::placeholder,.fld textarea::placeholder,.unit input::placeholder{color:#B4BBC4}
+/* Windows app: the toolbar doubles as the title bar */
+body.wco .bar{-webkit-app-region:drag;user-select:none;padding-right:calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 150px)) + 12px)}
+body.wco .bar button,body.wco .bar input,body.wco .bar label,body.wco .bar select,body.wco .bar .menu,body.wco .bar a,body.wco .bar .zoomctl{-webkit-app-region:no-drag}
 @media (max-width:1250px){ .bname,.vsep{display:none} .bar-find{width:100px} }
 @media (max-width:1050px){ .findwrap{display:none} #btnPrint span{display:none} }
 @media print{ .bar,.pal,.insp{display:none!important} html,body{background:#fff!important} }
@@ -6129,7 +6132,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.22.1';
+const APP_VERSION='1.23.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6137,6 +6140,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.23.0', d:'2026-12-07', notes:[
+    "Windows app: the toolbar is the title bar. Drag it to move the window, double click it to maximize, and minimize, maximize and close sit in the top right corner. Needs the new installer once."
+  ]},
   {v:'1.22.1', d:'2026-12-07', notes:[
     "Logos can be SVG files. They stay vector, so they print sharp at any size."
   ]},
@@ -6500,6 +6506,7 @@ let deskInfo={};
   (async()=>{
     if(DESK){
       try{ deskInfo=await DESK.info()||{} }catch{}
+      if(deskInfo.overlay) document.body.classList.add('wco');
       document.getElementById('btnFolder').style.display='';
     }
     bkLoad();

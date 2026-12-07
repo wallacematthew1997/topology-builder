@@ -1,8 +1,8 @@
 {
-  "version": "1.22.1",
+  "version": "1.23.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Logos can be SVG files. They stay vector, so they print sharp at any size."
+    "Windows app: the toolbar is the title bar. Drag it to move the window, double click it to maximize, and minimize, maximize and close sit in the top right corner. Needs the new installer once."
   ]
 }
