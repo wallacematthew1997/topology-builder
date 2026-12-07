@@ -1,9 +1,10 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Bluebeam import reads Excel files saved from the Markups List, not just CSV.",
-    "Drop in the wrong file, like a drawing exported to Excel, and the app says what it is and walks you through exporting the Markups List instead."
+    "Import picks everything automatically. Columns are chosen for you and tucked away, and any equipment list works, not just Bluebeam: drop in a Logitech room guide, a parts list, or a quote export.",
+    "Mounts, couplers, adapters, software and services are skipped. Mics, video bars, touch panels and extenders land as the right AV devices.",
+    "Lists without closets home everything to the MDF, and a room name carries down to the rows under it."
   ]
 }

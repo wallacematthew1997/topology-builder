@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.14.0
+
+2026-12-07
+
+* Import picks everything automatically. Columns are chosen for you and tucked away, and any equipment list works, not just Bluebeam: drop in a Logitech room guide, a parts list, or a quote export.
+* Mounts, couplers, adapters, software and services are skipped. Mics, video bars, touch panels and extenders land as the right AV devices.
+* Lists without closets home everything to the MDF, and a room name carries down to the rows under it.
+
 ## v1.13.0
 
 2026-12-07

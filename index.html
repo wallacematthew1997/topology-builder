@@ -556,6 +556,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bbchip b{font-weight:600}
 .bbopts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;margin-top:4px}
 .bbopts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bbcols{margin:0 0 4px}
+.bbcols summary{cursor:pointer;font-size:12px;font-weight:600;padding:4px 0}
+.bbcols summary span{font-weight:400;color:var(--u-muted);margin-left:6px}
+.bbcols[open] summary{margin-bottom:8px}
 .bbwarn{font-size:11.5px;color:var(--red);margin-top:6px;line-height:1.5}
 @media (max-width:700px){ .bbgrid{grid-template-columns:repeat(2,1fr)} }
 
@@ -861,7 +865,7 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
 <div class="ovl" id="iovl">
   <div class="mcard bbcard">
     <div class="mhead">
-      <b>Import from Bluebeam</b>
+      <b>Import devices</b>
       <span class="bbfile" id="bbfile"></span>
       <span style="flex:1"></span>
       <button class="xbtn" id="bbclose" aria-label="Close">&times;</button>
@@ -4992,7 +4996,10 @@ function bbFind(headers, exact, partial){
 
 /* Order matters: the first match wins, so the narrow words sit above the broad ones. */
 const BB_GUESS=[
+  [/\bmount\b|bracket|coupler|adapter|\bkit\b|licen[cs]e|software|services?\b|warranty|subscription|shipping|freight|labor|\btax\b/, BB_SKIP],
+  [/\bmic\b|microphone|mic pod|ceiling array/, 'mic'],
   [/\bptz\b/, 'ptz'],
+  [/video ?bar|conference camera|webcam|meetup|rally bar/, 'cam'],
   [/camera|\bcam\b|dome|bullet|turret|fisheye|\blpr\b/, 'cam'],
   [/\brex\b|request to exit/, 'rex'],
   [/contact/, 'dc'],
@@ -5008,6 +5015,11 @@ const BB_GUESS=[
   [/siren|strobe/, 'sir'],
   [/speaker|paging|\bhorn\b/, 'spk'],
   [/access (control )?panel|\bacp\b|door controller/, 'acp'],
+  [/meeting controller|touch ?panel|\btap\b|room scheduler|control (station|panel|processor)/, 'ctl'],
+  [/\bextend(er)?\b|\bhdmi\b|scaler|converter|balun|wireless present/, 'cvt'],
+  [/amplifier|\bamp\b/, 'amp'],
+  [/mixer|\bdsp\b/, 'mix'],
+  [/encoder|decoder/, 'enc'],
   [/alarm panel|burg|intrusion panel/, 'alm'],
   [/keypad/, 'kp'],
   [/motion|\bpir\b/, 'md'],
@@ -5073,8 +5085,38 @@ async function bbStoreSaved(){
   try{ await store.set(BBMAPKEY, JSON.stringify(bbSaved)) }catch{}
 }
 
+const BB_HEADWORDS=/^(subject|product( name)?|product category|category|item|description|device( type)?|name|part( number| #| no\.?)?|model|sku|qty|quantity|count|room( name)?|location|area|space|closet|manufacturer|mfr|brand|type|notes?|comments?)$/;
 function bbHeaderRow(rows){
-  return rows.slice(0,15).findIndex(r=>r.some(c=>String(c).trim().toLowerCase()==='subject'));
+  const top=rows.slice(0,25);
+  const s=top.findIndex(r=>r.some(c=>String(c).trim().toLowerCase()==='subject'));
+  if(s>=0) return s;
+  /* Any list of equipment: the first row where two or more cells read like headings */
+  return top.findIndex(r=>r.filter(c=>BB_HEADWORDS.test(String(c).trim().toLowerCase())).length>=2);
+}
+/* Pick every column on its own: names, category, part number, quantity, room, closet. */
+function bbAutoCols(headers, rows){
+  const cols={
+    type:   bbFind(headers,['subject','device type','device','product name','item name','item','description','product','name'],['product name','description','subject']),
+    cat:    bbFind(headers,['product category','category','type','device category'],['category']),
+    closet: bbFind(headers,['closet','homes to','home run','idf','space'],['space','closet']),
+    model:  bbFind(headers,['model','part number','part #','part no','part','sku','model number'],['part number','model','sku']),
+    qty:    (()=>{ const i=bbFind(headers,['count','quantity','qty'],['quantity','qty']); return i>=0 ? i : bbFind(headers,['measurement'],['measurement']) })(),
+    len:    bbFind(headers,['length','measurement'],['length','measurement']),
+    note:   bbFind(headers,['comments','comment','notes','note'],['comment']),
+    room:   bbFind(headers,['page label','room name','room','location','area','floor'],['page label','room','location'])
+  };
+  if(cols.cat===cols.type) cols.cat=-1;
+  /* If the name column is mostly blank, use whichever column names the most devices. */
+  const filled=i=>rows.filter(r=>String(r[i]||'').trim()).length;
+  if(cols.type<0 || filled(cols.type) < rows.length/3){
+    let best=-1, score=0;
+    headers.forEach((_,i)=>{
+      const n=rows.filter(r=>{ const k=bbGuess(String(r[i]||'')); return k!==BB_SKIP && k!==BB_RUN }).length;
+      if(n>score){ score=n; best=i }
+    });
+    if(best>=0) cols.type=best;
+  }
+  return cols;
 }
 async function bbOpen(name, text){ return bbOpenRows(name, bbParse(text)) }
 async function bbOpenRows(name, rows){
@@ -5085,15 +5127,7 @@ async function bbOpenRows(name, rows){
   await bbLoadSaved();
   bb={
     name, headers, rows:data,
-    cols:{
-      type:   bbFind(headers,['device type','device','subject'],['subject']),
-      closet: bbFind(headers,['closet','homes to','home run','idf','space'],['space','closet']),
-      model:  bbFind(headers,['model','part number','part','sku'],['model']),
-      qty:    (()=>{ const i=bbFind(headers,['count','quantity','qty'],[]); return i>=0 ? i : bbFind(headers,['measurement'],['measurement']) })(),
-      len:    bbFind(headers,['length','measurement'],['length','measurement']),
-      note:   bbFind(headers,['comments','comment','notes'],['comment']),
-      room:   bbFind(headers,['page label','room','floor'],['page label'])
-    },
+    cols: bbAutoCols(headers, data),
     map:{},
     mode: S.nodes.length ? 'add' : 'new',
     group: true
@@ -5109,24 +5143,35 @@ function bbTypeKey(r){ return bbCell(r, bb.cols.type) }
 
 /* Distinct markup types in the file, with a guess for each one not yet mapped. */
 function bbRemap(){
-  const seen={};
+  const seen={}, hint={};
   for(const r of bb.rows){
     const t=bbTypeKey(r); if(!t) continue;
     seen[t]=(seen[t]||0)+1;
+    if(!(t in hint)) hint[t]=bbCell(r, bb.cols.cat);
   }
   const map={};
-  for(const t of Object.keys(seen)) map[t]= bb.map[t] || bbGuess(t);
+  for(const t of Object.keys(seen)){
+    if(bb.map[t]){ map[t]=bb.map[t]; continue }
+    const lt=t.toLowerCase();
+    if(bbSaved[lt] || !hint[t]){ map[t]=bbGuess(t); continue }
+    /* An accessory or service is skipped whatever its category says; otherwise
+       the name decides, and the category helps when the name alone does not. */
+    const own=bbGuess(t), both=bbGuess(hint[t]+' '+t);
+    map[t] = both===BB_SKIP ? BB_SKIP : own!==BB_SKIP ? own : both;
+  }
   bb.map=map; bb.types=seen;
 }
 
 /* What the file turns into, without touching the drawing. */
 function bbPlan(){
   const recs=[], runs={}, closets=new Map();
-  let unassigned=0, devices=0, measuredRuns=0;
+  let unassigned=0, devices=0, measuredRuns=0, lastRoom='';
+  const MDFC={type:'mdf', num:1, key:'M', name:'MDF'};
   for(const r of bb.rows){
+    const rm=bbCell(r, bb.cols.room); if(rm) lastRoom=rm;
     const t=bbTypeKey(r); if(!t) continue;
     const kind=bb.map[t]; if(!kind || kind===BB_SKIP) continue;
-    const c=bbCloset(bbCell(r, bb.cols.closet));
+    const c= bb.cols.closet<0 ? MDFC : bbCloset(bbCell(r, bb.cols.closet));
     if(kind===BB_RUN){
       const ft=bbFeet(bbCell(r, bb.cols.len));
       if(ft>0){ const k=c?c.key:''; runs[k]=(runs[k]||0)+ft; measuredRuns++ }
@@ -5137,7 +5182,7 @@ function bbPlan(){
     else unassigned+=qty;
     devices+=qty;
     recs.push({kind, closet:c?c.key:'', qty, raw:t,
-               model:bbCell(r, bb.cols.model), note:bbCell(r, bb.cols.note), room:bbCell(r, bb.cols.room)});
+               model:bbCell(r, bb.cols.model), note:bbCell(r, bb.cols.note), room:rm||lastRoom});
   }
   /* Closets that did not say which IDF they are get the next numbers up. */
   const usedIdf=new Set([...closets.values()].filter(c=>c.type==='idf'&&c.num).map(c=>c.num));
@@ -5158,7 +5203,7 @@ function bbPlan(){
 function bbKindOptions(sel){
   const fams={};
   DEV.filter(d=>d.f!=='infra').forEach(d=>{ (fams[d.f]=fams[d.f]||[]).push(d) });
-  let o=`<option value="${BB_SKIP}"${sel===BB_SKIP?' selected':''}>Skip this markup</option>`
+  let o=`<option value="${BB_SKIP}"${sel===BB_SKIP?' selected':''}>Skip</option>`
        +`<option value="${BB_RUN}"${sel===BB_RUN?' selected':''}>Cable run, add up the footage</option>`;
   for(const [f,list] of Object.entries(fams)){
     o+=`<optgroup label="${esc(FAM[f].label)}">`+list.map(d=>
@@ -5191,14 +5236,16 @@ function bbRender(){
   }).join('');
   const noClosetCol=bb.cols.closet<0;
   const warn = noClosetCol
-    ? `<div class="bbwarn">No closet column picked, so everything lands on the MDF. In Bluebeam, draw a Space around the area each IDF serves and the Space column fills in on its own.</div>`
+    ? `<p class="hint" style="margin-top:6px">No closets in this file, so everything homes to the MDF. For a Bluebeam takeoff, draw a Space around the area each IDF serves.</p>`
     : p.unassigned
       ? `<div class="bbwarn">${p.unassigned} device${p.unassigned===1?' is':'s are'} not inside any Space. They are placed off to the side, not cabled, so you can drag a cable to the right closet.</div>`
       : '';
   document.getElementById('bbbody').innerHTML=`
-    <div class="sec" style="margin-top:0">Columns</div>
+    <details class="bbcols"${bb.showCols?' open':''}>
+    <summary>Columns <span>picked automatically, change if needed</span></summary>
     <div class="bbgrid">
       ${bbColSelect('type','Device type','')}
+      ${bbColSelect('cat','Category',1)}
       ${bbColSelect('closet','Closet it homes to',1)}
       ${bbColSelect('model','Model',1)}
       ${bbColSelect('qty','Count',1)}
@@ -5206,10 +5253,11 @@ function bbRender(){
       ${bbColSelect('note','Notes',1)}
       ${bbColSelect('room','Location',1)}
     </div>
-    <div class="sec">Markup types</div>
-    ${types.length?`<table class="tbl bbtbl"><thead><tr><th>In Bluebeam</th><th class="n">Rows</th><th>Becomes</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
+    </details>
+    <div class="sec">What was found</div>
+    ${types.length?`<table class="tbl bbtbl"><thead><tr><th>In the file</th><th class="n">Rows</th><th>Becomes</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
       :`<p class="hint">The device type column is empty on every row. Pick the column that names the device.</p>`}
-    <p class="hint" style="margin-top:6px">Your choices are remembered, so the next takeoff marked up the same way maps itself.</p>
+    <p class="hint" style="margin-top:6px">Your choices are remembered, so the next file with the same names maps itself.</p>
     <div class="sec">Closets</div>
     ${chips?`<div class="bbchips">${chips}</div>`:`<p class="hint">${noClosetCol?'':'No closets found yet.'}</p>`}
     ${warn}
@@ -5220,12 +5268,13 @@ function bbRender(){
       <label><input type="checkbox" id="bbgroup"${bb.group?' checked':''}> One box per kind per closet, with a count</label>
     </div>`;
   const fpt=p.measuredRuns?` · ${Math.round(Object.values(p.runs).reduce((a,b)=>a+b,0))} ft measured`:'';
-  document.getElementById('bbsum').textContent=`${bb.rows.length} markups · ${p.devices} devices · ${p.closets.size} closet${p.closets.size===1?'':'s'}${fpt}`;
+  document.getElementById('bbsum').textContent=`${bb.rows.length} rows · ${p.devices} devices · ${p.closets.size} closet${p.closets.size===1?'':'s'}${fpt}`;
   document.getElementById('bbgo').disabled=!p.devices;
 
   document.querySelectorAll('[data-bbcol]').forEach(s=>s.onchange=()=>{
     bb.cols[s.dataset.bbcol]=parseInt(s.value,10);
-    if(s.dataset.bbcol==='type') bbRemap();
+    bb.showCols=true;
+    if(s.dataset.bbcol==='type' || s.dataset.bbcol==='cat'){ bb.map={}; bbRemap() }
     bbRender();
   });
   document.querySelectorAll('[data-bbtype]').forEach(s=>s.onchange=()=>{ bb.map[s.dataset.bbtype]=s.value; bbRender() });
@@ -5247,7 +5296,7 @@ function bbHelp(name, why){
     ? 'This Markups List has no markups in it yet.'
     : why==='xlsx'
       ? 'This Excel file looks like the drawing itself turned into a spreadsheet (title block text, dimensions), not the list of your markups.'
-      : 'This file has no Subject column, so it is not a Bluebeam Markups List export.';
+      : 'This file does not have a header row that names devices, so it is not a Markups List or an equipment list.';
   document.getElementById('bbbody').innerHTML=`
     <p style="font-size:13.5px;margin:0 0 12px">${esc(what)}</p>
     <div class="sec" style="margin-top:0">Get the right file from Bluebeam</div>
@@ -5383,7 +5432,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.13.0';
+const APP_VERSION='1.14.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5391,6 +5440,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.14.0', d:'2026-12-07', notes:[
+    "Import picks everything automatically. Columns are chosen for you and tucked away, and any equipment list works, not just Bluebeam: drop in a Logitech room guide, a parts list, or a quote export.",
+    "Mounts, couplers, adapters, software and services are skipped. Mics, video bars, touch panels and extenders land as the right AV devices.",
+    "Lists without closets home everything to the MDF, and a room name carries down to the rows under it."
+  ]},
   {v:'1.13.0', d:'2026-12-07', notes:[
     "Bluebeam import reads Excel files saved from the Markups List, not just CSV.",
     "Drop in the wrong file, like a drawing exported to Excel, and the app says what it is and walks you through exporting the Markups List instead."
