@@ -1,9 +1,10 @@
 {
-  "version": "1.18.0",
+  "version": "1.19.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Export PDF makes a 3 page Project Infrastructure Overview to go with your proposal: a branded cover with your project photo, a summary page counted straight from the drawing (IDFs, drops, cameras, access points, systems included, backbone architecture), and the network topology.",
-    "New projects use the overview by default. The older client set and field set are still in the Sheet tab."
+    "The right panel's Item tab is now Page. Switch between page 1 Cover, 2 Summary, 3 Topology and 4 Map, see that page as it will print, and edit it right there. Rack and Cover tabs are hidden.",
+    "New page 4, Network Map: your marked up map image plus a clickable CompanyCam link. Left out on its own until it has an image or a link.",
+    "Each page has an Include box, so any page can be left out per project, and page numbers adjust."
   ]
 }

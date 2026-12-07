@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.19.0
+
+2026-12-07
+
+* The right panel's Item tab is now Page. Switch between page 1 Cover, 2 Summary, 3 Topology and 4 Map, see that page as it will print, and edit it right there. Rack and Cover tabs are hidden.
+* New page 4, Network Map: your marked up map image plus a clickable CompanyCam link. Left out on its own until it has an image or a link.
+* Each page has an Include box, so any page can be left out per project, and page numbers adjust.
+
 ## v1.18.0
 
 2026-12-07

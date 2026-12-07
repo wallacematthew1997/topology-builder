@@ -541,6 +541,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;border-bottom:1.5px solid #12222C;padding-bottom:5px}
 
 
+
+/* ---------- Page switcher and live page preview ---------- */
+.pgsw{display:flex;gap:4px;padding:3px;background:var(--u-bg);border-radius:var(--u-r);margin-bottom:14px}
+.pgsw button{flex:1;border:0;background:none;border-radius:var(--u-r-sm);padding:7px 4px;font-size:12px;color:var(--u-muted);cursor:pointer;line-height:1.2}
+.pgsw button b{display:block;font-size:15px;color:var(--u-text);font-weight:700}
+.pgsw button[aria-pressed="true"]{background:var(--u-panel);box-shadow:var(--u-shadow);color:var(--u-text);font-weight:600}
+.pgsw button:hover{color:var(--u-text)}
+.pvlayer{position:absolute;inset:0;background:#E9ECF0;z-index:6;overflow:hidden}
+.pvlayer[hidden]{display:none}
+.pvpage{position:absolute;left:0;top:0;width:11in;height:8.5in;padding:.34in;box-sizing:border-box;background:#fff;
+  box-shadow:0 10px 30px rgba(16,24,40,.18),0 2px 6px rgba(16,24,40,.08);transform-origin:0 0;border-radius:2px}
+.pvnote{font-size:12px;color:var(--u-muted);line-height:1.5;margin:4px 0 12px}
+
+.ovmap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:14px;overflow:hidden;border:1px solid #E6EBEF;border-radius:4px;background:#FAFBFC}
+.ovmap img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ovmapnone{font-size:12px;color:#7A8792}
+.ovlink{margin-top:9px;font-size:10.5px;color:#33444F;word-break:break-all}
+.ovlink a{color:#0058D6;font-weight:600}
+.pgsw button.off{opacity:.45}
+.pgsw button.off b{text-decoration:line-through}
+.pginc{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:-4px 0 14px;cursor:pointer}
 /* ---------- Infrastructure overview: cover, summary, topology ---------- */
 .ov{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(--sans);color:#12222C}
 .ov .ovframe{height:7.3in;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
@@ -828,14 +849,15 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
         <div>Or drop a Bluebeam markups CSV here to build the riser from your takeoff.</div>
       </div>
       <div class="stamp" id="stamp" title="Edit sheet details"></div>
+      <div class="pvlayer" id="pvlayer" hidden><div class="pvpage ov" id="pvpage"></div></div>
     </div>
 
     <aside class="insp">
       <div class="tabs" role="tablist">
-        <button class="tab" id="tabDevice" role="tab" aria-selected="true">Item</button>
+        <button class="tab" id="tabDevice" role="tab" aria-selected="true">Page</button>
         <button class="tab" id="tabSheet" role="tab" aria-selected="false">Sheet</button>
-        <button class="tab" id="tabRack" role="tab" aria-selected="false">Rack</button>
-        <button class="tab" id="tabCover" role="tab" aria-selected="false">Cover</button>
+        <button class="tab" id="tabRack" role="tab" aria-selected="false" hidden>Rack</button>
+        <button class="tab" id="tabCover" role="tab" aria-selected="false" hidden>Cover</button>
         <button class="tab" id="tabSched" role="tab" aria-selected="false">List</button>
       </div>
       <div class="tabbody" id="tabbody"></div>
@@ -1039,7 +1061,8 @@ const blank = () => ({
     version:'1.0', summary:'', coverImg:'', mapImg:'', mapLink:'', mapCaption:''
   },
   nodes:[], links:[], groups:[],
-  settings:{ tagStyle:'plain', snap:true, pad:2, cableSheet:false, deliverable:'overview', route:'step' },
+  settings:{ tagStyle:'plain', snap:true, pad:2, cableSheet:false, deliverable:'overview', route:'step',
+             pages:{cover:true, summary:true, topology:true, map:true} },
   view:{x:60,y:60,k:1}
 });
 let brand = { name:'Bridge Cable', site:'', phone:'', logo:'' };
@@ -2388,16 +2411,95 @@ document.getElementById('tabRack').onclick  =()=>{
 document.getElementById('tabSched').onclick =()=>showTab('sched');
 document.getElementById('stamp').onclick=()=>showTab('sheet');
 
+/* The Page tab: pick page 1, 2 or 3 of the overview and edit it. */
+let pageView=3;
+function pageOn(n){ const pg=S.settings.pages||{}; return pg[OV_PAGES[n-1][0]]!==false }
+function pageSwitch(){
+  const b=(n,l)=>`<button data-pg="${n}" aria-pressed="${pageView===n}" class="${pageOn(n)?'':'off'}" title="${pageOn(n)?'':'Left out of the PDF'}"><b>${n}</b>${l}</button>`;
+  const k=OV_PAGES[pageView-1][0];
+  return `<div class="pgsw" role="group" aria-label="Page">${OV_PAGES.map((p,i)=>b(i+1,p[1])).join('')}</div>
+    <label class="pginc"><input type="checkbox" id="pgInc" ${pageOn(pageView)?'checked':''}> Include this page in the PDF</label>`;
+}
+function inspPage(){
+  const m=S.meta;
+  if(pageView===3) return pageSwitch() + inspDevice();
+  if(pageView===4) return pageSwitch() + `
+    <div class="fld"><label>Page title</label><input data-m="mapCaption" value="${esc(m.mapCaption||'')}" placeholder="Network Map"></div>
+    <div class="sec">Map image</div>
+    ${m.mapImg?`<img class="imgprev" src="${m.mapImg}" alt="Network map">
+      <div class="row2"><button class="mini" id="mapPick">Replace</button>
+        <button class="mini danger" id="mapClear">Remove</button></div>`
+     :`<button class="mini" id="mapPick">Choose a PNG or JPG</button>
+       <p class="hint" style="margin-top:6px">Export your marked up Bluebeam page as an image.</p>`}
+    <div class="fld" style="margin-top:12px"><label>CompanyCam link</label>
+      <input data-m="mapLink" value="${esc(m.mapLink||'')}" placeholder="https://app.companycam.com/..."></div>
+    <p class="hint">Prints as a clickable link under the map.</p>
+    ${!(m.mapImg||m.mapLink)?'<p class="hint" style="color:var(--u-warn)">Until there is an image or a link, this page is left out of the PDF.</p>':''}`;
+  if(pageView===1) return pageSwitch() + `
+    <div class="fld"><label>Project name</label><input data-m="project" value="${esc(m.project||'')}" placeholder="Metro Warehouse"></div>
+    <div class="fld"><label>Client</label><input data-m="client" value="${esc(m.client||'')}"></div>
+    <div class="fld"><label>Project location</label><input data-m="site" value="${esc(m.site||'')}" placeholder="603 Route 130, East Windsor, NJ"></div>
+    <div class="row2">
+      <div class="fld"><label>Prepared by</label><input data-m="drawnBy" value="${esc(m.drawnBy||'')}"></div>
+      <div class="fld"><label>Version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1.0"></div>
+    </div>
+    <div class="fld"><label>Date</label><input data-m="date" value="${esc(m.date||'')}"></div>
+    <div class="sec">Project photo</div>
+    ${m.coverImg?`<img class="imgprev" src="${m.coverImg}" alt="Cover photo">
+      <div class="row2"><button class="mini" id="coverPick">Replace</button>
+        <button class="mini danger" id="coverClear">Remove</button></div>`
+     :`<button class="mini" id="coverPick">Choose a photo</button>
+       <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the cover uses a Bridge Cable panel.</p>`}`;
+  return pageSwitch() + `
+    <p class="pvnote">The counts, systems and backbone on this page come from the drawing, so they update as you build.</p>
+    <div class="fld"><label>Summary paragraph <span style="font-weight:400;color:var(--u-faint)">(optional)</span></label>
+      <textarea data-m="summary" style="min-height:140px" placeholder="Bridge Cable will furnish and install the network, wireless, camera and paging infrastructure for the facility, with fiber from the MDF to eleven IDFs.">${esc(m.summary||'')}</textarea></div>`;
+}
+/* Show page 1 or 2 as it will print, scaled to fit where the drawing sits. */
+function renderPagePreview(){
+  const layer=document.getElementById('pvlayer'), page=document.getElementById('pvpage');
+  const on = activeTab==='device' && pageView!==3;
+  layer.hidden=!on;
+  if(!on) return;
+  const tpl=document.createElement('template');
+  const want=OV_PAGES[pageView-1][0];
+  const s=overviewSections(S.meta,'','','').find(x=>x.key===want);
+  tpl.innerHTML=s?s.html:'';
+  const sec=tpl.content.querySelector('section');
+  page.innerHTML = sec ? sec.innerHTML : '';
+  fitPagePreview();
+}
+function fitPagePreview(){
+  const layer=document.getElementById('pvlayer'), page=document.getElementById('pvpage');
+  if(!layer || layer.hidden) return;
+  const W0=page.offsetWidth, H0=page.offsetHeight, w=layer.clientWidth, hh=layer.clientHeight;
+  const k=Math.min((w-56)/W0, (hh-56)/H0);
+  page.style.transform=`translate(${Math.round((w-W0*k)/2)}px,${Math.round((hh-H0*k)/2)}px) scale(${k})`;
+}
+window.addEventListener('resize', fitPagePreview);
+
 function renderInspector(){
   for(const [id,name] of [['tabDevice','device'],['tabSheet','sheet'],['tabRack','rack'],['tabCover','cover'],['tabSched','sched']])
     document.getElementById(id).setAttribute('aria-selected', String(activeTab===name));
   document.querySelector('.insp').classList.toggle('wide', activeTab==='rack');
   const el=document.getElementById('tabbody');
-  el.innerHTML = activeTab==='device' ? inspDevice()
+  if(activeTab==='device' && (sel || multi.length>1)) pageView=3;
+  el.innerHTML = activeTab==='device' ? inspPage()
                : activeTab==='sheet'  ? inspSheet()
                : activeTab==='rack'   ? inspRack()
                : activeTab==='cover'  ? inspCover() : inspSched();
   wireInspector();
+  const inc=el.querySelector('#pgInc');
+  if(inc) inc.onchange=()=>{
+    S.settings.pages=Object.assign({cover:true, summary:true, topology:true, map:true}, S.settings.pages||{});
+    S.settings.pages[OV_PAGES[pageView-1][0]]=inc.checked; touch(); renderInspector();
+  };
+  el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{
+    pageView=+b.dataset.pg;
+    if(pageView!==3 && (sel||multi.length)){ sel=null; multi=[]; render() }
+    renderInspector();
+  });
+  renderPagePreview();
 }
 
 function alignMulti(mode){
@@ -2574,8 +2676,8 @@ function inspDevice(){
       <button class="mini" id="mpaste">Paste</button>
       <button class="mini danger" id="del">Delete device</button>
     </div>
-    ${isRack(n)? `<div class="sec">Rack</div>
-      <button class="mini" id="gorack" style="width:100%">Open rack builder${rackOf(n).items.length? ' ('+rackOf(n).items.length+' items)' : ''}</button>` : ''}
+    ${isRack(n)? `<div class="sec" style="display:none">Rack</div>
+      <button class="mini" id="gorack" style="width:100%;display:none">Open rack builder${rackOf(n).items.length? ' ('+rackOf(n).items.length+' items)' : ''}</button>` : ''}
     ${accEditor(n)}
     ${qtyOf(n)>1?`<div class="sec">Install list</div>
       <div class="fld"><label>How this prints</label><select data-n="expand">
@@ -3108,7 +3210,7 @@ function wireInspector(){
     inp.oninput=set; inp.onchange=set;
   });
   body.querySelectorAll('[data-m]').forEach(inp=>{
-    inp.oninput=()=>{ S.meta[inp.dataset.m]=inp.value; touch(); renderStamp();
+    inp.oninput=()=>{ S.meta[inp.dataset.m]=inp.value; touch(); renderStamp(); renderPagePreview();
       if(inp.dataset.m==='project') document.getElementById('projName').value=inp.value; };
   });
   body.querySelectorAll('[data-s]').forEach(inp=>{
@@ -4128,12 +4230,23 @@ async function saveBrand(){
    Infrastructure overview: three pages that travel with the proposal.
    Everything on the summary is counted from the drawing itself.
    ========================================================= */
+const OV_PAGES=[['cover','Cover'],['summary','Summary'],['topology','Topology'],['map','Map']];
+function ovIncluded(){
+  const pg=Object.assign({cover:true, summary:true, topology:true, map:true}, S.settings.pages||{});
+  return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='map' || S.meta.mapImg || S.meta.mapLink));
+}
 function overviewPages(m, drawSvg, legend, tb){
+  const inc=ovIncluded();
+  return overviewSections(m, drawSvg, legend, tb).filter(s=>inc.includes(s.key)).map(s=>s.html).join('');
+}
+function overviewSections(m, drawSvg, legend, tb){
+  const inc=ovIncluded(), total=inc.length;
+  const pnum=k=>inc.indexOf(k)+1;
   const sumQ=ks=>S.nodes.filter(n=>ks.includes(n.type)).reduce((a,n)=>a+qtyOf(n),0);
   const idfs=S.nodes.filter(n=>n.type==='idf').length, mdfs=S.nodes.filter(n=>n.type==='mdf').length;
   const devices=totalDevices() - idfs - mdfs - S.nodes.filter(n=>n.type==='dm').length;
   const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
-  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(brand.name||m.drawnBy||'Bridge Cable')}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')} &nbsp; Page ${n} of 3</span></div>`;
+  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(brand.name||m.drawnBy||'Bridge Cable')}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')}${pnum(n)?` &nbsp; Page ${pnum(n)} of ${total}`:''}</span></div>`;
 
   /* Page 1: cover */
   const cover = `<section class="psheet ov"><div class="ovframe ovcover">
@@ -4222,7 +4335,7 @@ function overviewPages(m, drawSvg, legend, tb){
         <div class="ovchain">${steps || '<div class="ovstep">To be confirmed</div>'}</div>
         <div class="ovnote">${notes.map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
     </div>
-    ${foot(2)}
+    ${foot('summary')}
   </div></section>`;
 
   /* Page 3: topology, the drawing with its title block */
@@ -4230,9 +4343,18 @@ function overviewPages(m, drawSvg, legend, tb){
       <div class="phead"><div class="ptitle">Network Topology</div></div>
       ${legend}
       <div class="pdraw">${drawSvg}</div>
-      ${tb.replace('<span class="k">Sheet</span>Drawing','<span class="k">Page</span>3 of 3')}
+      ${tb.replace('<span class="k">Sheet</span>Drawing', pnum('topology')?`<span class="k">Page</span>${pnum('topology')} of ${total}`:'<span class="k">Sheet</span>Topology')}
     </div></section>`;
-  return cover + summary + topo;
+
+  /* Page 4: the marked up network map, with the link to the full detail */
+  const map = `<section class="psheet ov"><div class="ovframe">
+    <div class="ovhead"><div class="ovh1"><small>Site Plan</small>${esc(m.mapCaption||'Network Map')}</div>
+      <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;\u00b7&nbsp; '+esc(m.site):''}</div></div>
+    <div class="ovmap">${m.mapImg?`<img src="${m.mapImg}" alt="Network map">`:'<div class="ovmapnone">Add the marked up map image in the Page tab</div>'}</div>
+    ${m.mapLink?`<div class="ovlink">Full detail drawing and site photos: <a href="${esc(m.mapLink)}">${esc(m.mapLink)}</a></div>`:''}
+    ${foot('map')}
+  </div></section>`;
+  return [{key:'cover',html:cover},{key:'summary',html:summary},{key:'topology',html:topo},{key:'map',html:map}];
 }
 function brandBlock(){
   if(!(brand.logo||brand.name||brand.site||brand.phone)) return '';
@@ -4680,6 +4802,7 @@ function loadState(obj){
   S=Object.assign(blank(), obj);
   S.groups=obj.groups||[];
   S.settings=Object.assign({tagStyle:'plain',snap:true,pad:2,cableSheet:false,deliverable:'full',route:'step'}, obj.settings||{});
+  S.settings.pages=Object.assign({cover:true, summary:true, topology:true, map:true}, S.settings.pages||{});
   S.meta=Object.assign(blank().meta, obj.meta||{});
   view=Object.assign({x:60,y:60,k:1}, obj.view||{});
   sel=null; dirty=false;
@@ -4718,7 +4841,7 @@ document.getElementById('imgIn').onchange=async e=>{
     if(imgTarget==='logo'){
       brand.logo=await readImage(f, 600); await saveBrand();
     } else {
-      S.meta[imgTarget]=await readImage(f, imgTarget==='mapImg'?1800:1600); touch();
+      S.meta[imgTarget]=await readImage(f, imgTarget==='mapImg'?2600:1600); touch();
     }
     renderInspector(); toast('Image added');
   }catch{ toast('Could not read that image.') }
@@ -5819,7 +5942,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.18.0';
+const APP_VERSION='1.19.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5827,6 +5950,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.19.0', d:'2026-12-07', notes:[
+    "The right panel's Item tab is now Page. Switch between page 1 Cover, 2 Summary, 3 Topology and 4 Map, see that page as it will print, and edit it right there. Rack and Cover tabs are hidden.",
+    "New page 4, Network Map: your marked up map image plus a clickable CompanyCam link. Left out on its own until it has an image or a link.",
+    "Each page has an Include box, so any page can be left out per project, and page numbers adjust."
+  ]},
   {v:'1.18.0', d:'2026-12-07', notes:[
     "Export PDF makes a 3 page Project Infrastructure Overview to go with your proposal: a branded cover with your project photo, a summary page counted straight from the drawing (IDFs, drops, cameras, access points, systems included, backbone architecture), and the network topology.",
     "New projects use the overview by default. The older client set and field set are still in the Sheet tab."
