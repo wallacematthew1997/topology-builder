@@ -2,6 +2,16 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.27.0
+
+2026-12-07
+
+* Cover without a photo: a dark slate architectural grid with a blue glow and an ENTERPRISE INFRASTRUCTURE, DATA, SECURITY, FIBER badge.
+* Page 2 reads naturally at any count: 1 IDF Location, 1 run, 1 distributed closet, 1 device.
+* Reference only markups are left out: a REF or Ignore layer, a Reference status, or REF or [REF] at the front of the name.
+* Door symbols alone are map context. Controlled doors are counted from card readers, then strikes; name a symbol Access Door to count it directly.
+* Import remembers only the categories you pick by hand, so improvements to automatic matching reach your old files.
+
 ## v1.26.1
 
 2026-12-07

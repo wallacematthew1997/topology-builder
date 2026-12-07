@@ -572,6 +572,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ovhero.blank{background-color:var(--bn);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;display:flex;align-items:flex-end;padding:0 20px 20px}
 .ovhero.blank .ovmark{color:#fff;font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;opacity:.9}
 .ovbar{height:6px;background:var(--bp);flex:0 0 6px}
+.hero-fallback{position:relative;width:100%;height:310px;flex:0 0 310px;border-radius:10px 10px 0 0;border-bottom:4px solid var(--bp);
+  background:linear-gradient(135deg,var(--bn) 0%,#1E293B 60%,#0B3B8C 100%);overflow:hidden;display:flex;align-items:flex-end;padding:24px 28px;box-sizing:border-box}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px}
+.hero-glow{position:absolute;right:-80px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(0,102,255,.35) 0%,rgba(0,102,255,0) 65%)}
+.hero-badge{position:relative;color:rgba(255,255,255,.75);font-size:11px;font-weight:700;letter-spacing:.14em}
 .ovcbody{flex:1;display:flex;gap:20px;padding:20px 0 0;min-height:0}
 .ovcleft{flex:0 0 65%;display:flex;flex-direction:column;min-width:0}
 .ovco{display:flex;align-items:center;gap:16px}
@@ -4488,9 +4493,9 @@ function overviewSections(m, drawSvg, legend, tb){
 
   /* Page 1: cover */
   const cover = `<section class="psheet ov"><div class="ovframe ovcover">
-    ${m.coverImg ? `<div class="ovhero"><img src="${m.coverImg}" alt=""></div>`
-                 : `<div class="ovhero blank"><div class="ovmark">${esc(curBrand().name||m.drawnBy||'Bridge Cable')}</div></div>`}
-    <div class="ovbar"></div>
+    ${m.coverImg ? `<div class="ovhero"><img src="${m.coverImg}" alt=""></div><div class="ovbar"></div>`
+                 : `<div class="hero-fallback"><div class="hero-grid"></div><div class="hero-glow"></div>
+                      <div class="hero-badge">${esc(defs.heroBadge||'ENTERPRISE INFRASTRUCTURE \u2022 DATA \u2022 SECURITY \u2022 FIBER')}</div></div>`}
     <div class="ovcbody">
       <div class="ovcleft">
         <div class="ovkick"><b>${esc(curBrand().name||m.drawnBy||'Bridge Cable')}</b></div>
@@ -4532,7 +4537,8 @@ function overviewSections(m, drawSvg, legend, tb){
   if(cams||nvr) sys.push(['Video Surveillance', [cams?plural(cams,'camera'):'', nvr?plural(nvr,'recorder'):''].filter(Boolean).join(', ')]);
   const spk=sumQ(['spk','ispk']), amp=sumQ(['amp','mix']);
   if(spk||amp) sys.push(['Paging & Audio', [spk?plural(spk,'speaker'):'', amp?plural(amp,'amplifier'):''].filter(Boolean).join(', ')]);
-  const doors=Math.max(sumQ(['rdr']), sumQ(['door']), sumQ(['strike']));
+  /* A controlled door is one with hardware on it: reader first, then strike. */
+  const doors=sumQ(['rdr']) || sumQ(['strike']) || sumQ(['door']);
   if(doors||sumQ(['acp'])) sys.push(['Access Control', doors?plural(doors,'controlled door'):'Access panel']);
   const alarm=sumQ(['alm','kp','md','dc','gb','sir']);
   if(alarm) sys.push(['Intrusion Detection', plural(alarm,'device')]);
@@ -4552,9 +4558,9 @@ function overviewSections(m, drawSvg, legend, tb){
   const steps=[
     hasDm ? `<div class="ovstep">Demarc<small>Service entrance</small></div>` : '',
     mdfs ? `<div class="ovstep">MDF<small>Main closet</small></div>` : '',
-    media && idfs ? `<div class="ovstep">${media}<small>${plural(closetLinks.length,'run')}</small></div>` : '',
-    idfs ? `<div class="ovstep">${plural(idfs,'IDF')}<small>Distributed closets</small></div>` : '',
-    devices>0 ? `<div class="ovstep">${devices} devices<small>Endpoints</small></div>` : ''
+    media && idfs ? `<div class="ovstep">${media}<small>${plural(fiberRuns.length||closetLinks.length,'run')}</small></div>` : '',
+    idfs ? `<div class="ovstep">${plural(idfs,'IDF')}<small>${idfs===1?'Distributed closet':'Distributed closets'}</small></div>` : '',
+    devices>0 ? `<div class="ovstep">${plural(devices,'device')}<small>${devices===1?'Endpoint':'Endpoints'}</small></div>` : ''
   ].filter(Boolean).join('<span class="ovarrow">→</span>');
   const notes=[];
   if(chained) notes.push('IDFs are linked closet to closet from the MDF.');
@@ -5583,6 +5589,8 @@ function bbFind(headers, exact, partial){
 
 /* Order matters: the first match wins, so the narrow words sit above the broad ones. */
 const BB_GUESS=[
+  [/^\s*[\[(]?\s*ref\b|\breference only\b|\bexisting to remain\b|\(ref\)/, BB_SKIP],
+  [/\b(controlled|access|acs|card ?access|active) door\b/, 'door'],
   [/\b(mdf|idf\s?-?\d*|i\d+|dmarc|demarc|mpoe)\b.*\bto\b.*\b(mdf|idf\s?-?\d*|i\d+)\b|uplink|backbone|trunk|tie ?line|riser cable|\bfiber\b|\bfibre\b|\bos2\b|\bom[34]\b/, BB_LINK],
   [/^(idf|mdf|mer|bdf|tr|telecom room|telecom closet|data closet|network closet|server room|comm(s|unications)? room|closet|head ?end)(\s?-?\s?\d+)?$/, BB_CLOSET],
   [/\bmount\b|bracket|coupler|adapter|\bkit\b|licen[cs]e|software|services?\b|warranty|subscription|shipping|freight|labor|\btax\b/, BB_SKIP],
@@ -5612,7 +5620,7 @@ const BB_GUESS=[
   [/alarm panel|burg|intrusion panel/, 'alm'],
   [/keypad/, 'kp'],
   [/motion|\bpir\b/, 'md'],
-  [/\bdoor\b/, 'door'],
+  [/\bdoor\b/, BB_SKIP],                /* a door symbol alone is map context; readers and strikes are the scope */
   [/\bnvr\b|recorder/, 'nvr'],
   [/monitor|\btv\b|display|screen/, 'mon'],
   [/projector/, 'prj'],
@@ -5670,6 +5678,17 @@ function bbCountOf(raw){
 
 async function bbLoadSaved(){
   try{ bbSaved=JSON.parse((await store.get(BBMAPKEY)).value)||{} }catch{ bbSaved={} }
+  /* Once: earlier versions stored every automatic guess too. Drop those that match
+     today's guess, and door symbols, so new rules apply; keep real hand picks. */
+  if(!bbSaved.__v2){
+    const keep={};
+    for(const [t,k] of Object.entries(bbSaved)){
+      if(t.startsWith('__') || k==='door') continue;
+      const s=bbSaved; bbSaved={}; const auto=bbGuess(t); bbSaved=s;
+      if(auto!==k) keep[t]=k;
+    }
+    bbSaved=Object.assign(keep,{__v2:1}); bbStoreSaved();
+  }
 }
 async function bbStoreSaved(){
   try{ await store.set(BBMAPKEY, JSON.stringify(bbSaved)) }catch{}
@@ -5693,7 +5712,10 @@ function bbAutoCols(headers, rows){
     qty:    (()=>{ const i=bbFind(headers,['count','quantity','qty','total runs'],['quantity','qty']); return i>=0 ? i : bbFind(headers,['measurement'],['measurement']) })(),
     len:    bbFind(headers,['length','measurement'],['length','measurement']),
     note:   bbFind(headers,['comments','comment','notes','note'],['comment']),
-    room:   bbFind(headers,['page label','room name','room','location','area','floor'],['page label','room','location'])
+    room:   bbFind(headers,['page label','room name','room','location','area','floor'],['page label','room','location']),
+    layer:  bbFind(headers,['layer'],[]),
+    status: bbFind(headers,['status'],[]),
+    label:  bbFind(headers,['label'],[])
   };
   if(cols.cat===cols.type) cols.cat=-1;
   /* If the name column is mostly blank, use whichever column names the most devices. */
@@ -5823,6 +5845,13 @@ function bbBackbone(){
   }
   return {links, loose, looseName};
 }
+/* Context only markups: a REF layer, a Reference status, or REF at the front of the name. */
+function bbIsRef(r){
+  const layer=bbCell(r, bb.cols.layer).toLowerCase(), status=bbCell(r, bb.cols.status).toLowerCase();
+  const name=(bbTypeKey(r)+' '+bbCell(r, bb.cols.label)).trim().toLowerCase();
+  return /\bref\b|reference|ignore/.test(layer) || /^reference|^ref\b|ignore/.test(status)
+      || /^\s*[\[(]?\s*ref\b/.test(name) || /^\s*[\[(]?\s*ref\b/.test(bbCell(r, bb.cols.label).toLowerCase());
+}
 const bbNat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 
 /* What the file turns into, without touching the drawing. */
@@ -5836,9 +5865,11 @@ function bbPlan(){
   if(labels.length<3) labels=[];
   const labelKinds=new Set(labels.map(l=>l.kind));
   const planCount={}, planNames={};
+  let refSkipped=0;
   for(const r of bb.rows){
     const rm=bbCell(r, bb.cols.room); if(rm) lastRoom=rm;
     const t=bbTypeKey(r); if(!t) continue;
+    if(bbIsRef(r)){ refSkipped++; continue }
     const kind=bb.map[t];
     if(kind===BB_CLOSET){
       const c=bbCloset(t+' '+bbCell(r, bb.cols.note));
@@ -5896,6 +5927,7 @@ function bbPlan(){
     if(e.type!=='dm' && !closets.has(e.key)) closets.set(e.key, {...e, count:0});
   }
   if(bb.homeRun===undefined) bb.homeRun = !bb.backbone.links.length;
+  bb.refSkipped=refSkipped;
   /* Every IDF symbol on the plan is a closet, even with nothing written on it. */
   for(let have=[...closets.values()].filter(c=>c.type==='idf').length, n=1; have<idfMarks; n++){
     const key='I'+String(n).padStart(2,'0');
@@ -5999,6 +6031,7 @@ function bbRender(){
     </div>
     </details>
     <div class="sec">What was found</div>
+    ${bb.refSkipped?`<p class="hint" style="margin:0 0 8px">${bb.refSkipped} reference only markup${bb.refSkipped===1?' is':'s are'} left out (REF layer, Reference status, or REF in the name).</p>`:''}
     ${asking?`<div class="bbask">${asking} name${asking===1?" isn't":"s aren't"} recognized. Choose what ${asking===1?"it is":"each one is"} below, or Skip. Your choice is remembered for next time.</div>`:""}
     ${types.length?`<table class="tbl bbtbl"><thead><tr><th>In the file</th><th class="n">Rows</th><th>Becomes</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
       :`<p class="hint">The device type column is empty on every row. Pick the column that names the device.</p>`}
@@ -6024,7 +6057,7 @@ function bbRender(){
     if(s.dataset.bbcol==='type' || s.dataset.bbcol==='cat'){ bb.map={}; bbRemap() }
     bbRender();
   });
-  document.querySelectorAll('[data-bbtype]').forEach(s=>s.onchange=()=>{ bb.map[s.dataset.bbtype]=s.value; bbRender() });
+  document.querySelectorAll('[data-bbtype]').forEach(s=>s.onchange=()=>{ bb.map[s.dataset.bbtype]=s.value; (bb.picked=bb.picked||new Set()).add(s.dataset.bbtype); bbRender() });
   document.querySelectorAll('input[name="bbmode"]').forEach(r=>r.onchange=()=>{ bb.mode=r.value; bbRender() });
   document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
   const hr=document.getElementById('bbhome'); if(hr) hr.onchange=e=>{ bb.homeRun=e.target.checked; bbRender() };
@@ -6066,7 +6099,8 @@ async function bbBuild(){
   if(!bb) return;
   if(Object.values(bb.map).includes(BB_ASK)){ toast('Pick a category for the names marked in blue first.'); return }
   const p=bbPlan(); if(!p.devices){ toast('Nothing to build. Map at least one markup type to a device.'); return }
-  for(const [t,k] of Object.entries(bb.map)) if(k!==BB_ASK) bbSaved[t.toLowerCase()]=k;
+  /* Remember only what you chose by hand; automatic guesses keep improving with updates. */
+  for(const t of (bb.picked||[])){ const k=bb.map[t]; if(k && k!==BB_ASK) bbSaved[t.toLowerCase()]=k }
   bbStoreSaved();
 
   if(bb.mode==='new'){
@@ -6239,7 +6273,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.26.1';
+const APP_VERSION='1.27.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6247,6 +6281,13 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.27.0', d:'2026-12-07', notes:[
+    "Cover without a photo: a dark slate architectural grid with a blue glow and an ENTERPRISE INFRASTRUCTURE, DATA, SECURITY, FIBER badge.",
+    "Page 2 reads naturally at any count: 1 IDF Location, 1 run, 1 distributed closet, 1 device.",
+    "Reference only markups are left out: a REF or Ignore layer, a Reference status, or REF or [REF] at the front of the name.",
+    "Door symbols alone are map context. Controlled doors are counted from card readers, then strikes; name a symbol Access Door to count it directly.",
+    "Import remembers only the categories you pick by hand, so improvements to automatic matching reach your old files."
+  ]},
   {v:'1.26.1', d:'2026-12-07', notes:[
     "MDF and IDF symbols count as closets even with nothing written on them, so a plan with one MDF symbol and one IDF symbol builds both.",
     "Labels with a bare I, like I-C01 or I-AP04, go to the job's IDF.",

@@ -1,10 +1,12 @@
 {
-  "version": "1.26.1",
+  "version": "1.27.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "MDF and IDF symbols count as closets even with nothing written on them, so a plan with one MDF symbol and one IDF symbol builds both.",
-    "Labels with a bare I, like I-C01 or I-AP04, go to the job's IDF.",
-    "A double door counts as one door; only data drops multiply (dual drop is two)."
+    "Cover without a photo: a dark slate architectural grid with a blue glow and an ENTERPRISE INFRASTRUCTURE, DATA, SECURITY, FIBER badge.",
+    "Page 2 reads naturally at any count: 1 IDF Location, 1 run, 1 distributed closet, 1 device.",
+    "Reference only markups are left out: a REF or Ignore layer, a Reference status, or REF or [REF] at the front of the name.",
+    "Door symbols alone are map context. Controlled doors are counted from card readers, then strikes; name a symbol Access Door to count it directly.",
+    "Import remembers only the categories you pick by hand, so improvements to automatic matching reach your old files."
   ]
 }
