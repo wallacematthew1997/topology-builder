@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.20.0
+
+2026-12-07
+
+* New Settings, from the gear button or File, Settings. Set your company logo, name, phone and website once and they print on every project. New project defaults: prepared by, starting revision, PDF type, which overview pages are on, and standard notes.
+* Any project can use different company details from its Sheet tab, for example a Martel Security job, without touching the defaults.
+* Logos keep their transparent background instead of turning black.
+
 ## v1.19.0
 
 2026-12-07
