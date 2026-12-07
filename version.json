@@ -1,8 +1,9 @@
 {
-  "version": "1.25.0",
+  "version": "1.25.1",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Windows app: a slim title bar across the top, like any Windows program. Drag it to move the window, double click to maximize, with minimize, maximize and X in its right corner. The toolbar below is a normal toolbar again. Needs the new installer once."
+    "Export PDF in a browser opens a short guide first: pick Save as PDF (not Microsoft Print to PDF) so the file keeps its name and every page stays landscape, with the file name ready to copy.",
+    "Pages are set to exactly 11 by 8.5 inches, landscape, on every page."
   ]
 }

@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.25.1
+
+2026-12-07
+
+* Export PDF in a browser opens a short guide first: pick Save as PDF (not Microsoft Print to PDF) so the file keeps its name and every page stays landscape, with the file name ready to copy.
+* Pages are set to exactly 11 by 8.5 inches, landscape, on every page.
+
 ## v1.25.0
 
 2026-12-07

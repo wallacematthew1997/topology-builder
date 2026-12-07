@@ -469,7 +469,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* ---------- print ---------- */
 #printRoot{display:none}
 @media print{
-  @page{size:letter landscape;margin:0}
+  @page{size:11in 8.5in;margin:0}
   html,body{height:auto;overflow:visible;background:#fff}
   .app,.toast{display:none !important}
   #printRoot{display:block}
@@ -968,6 +968,23 @@ body.wco .titlebar{display:flex;align-items:center;gap:8px;height:32px;flex:0 0 
     <div class="phdr" id="phdr"></div>
     <div class="mlist" id="pgrid"></div>
     <div class="mfoot"><span id="pnote"></span></div>
+  </div>
+</div>
+<div class="ovl" id="xovl">
+  <div class="mcard" style="width:520px">
+    <div class="mhead"><b>Export PDF</b><span style="flex:1"></span><button class="xbtn" id="xclose" aria-label="Close">&times;</button></div>
+    <div class="mlist bbbody" style="padding:16px">
+      <p style="margin:0 0 12px;font-size:13px;line-height:1.55">The print window opens next. Two settings there keep the name and the wide pages:</p>
+      <ol style="margin:0 0 14px;padding-left:20px;font-size:13px;line-height:1.8">
+        <li>Destination: <b>Save as PDF</b>, not Microsoft Print to PDF</li>
+        <li>Leave Layout on <b>Landscape</b> and Margins on <b>Default</b></li>
+      </ol>
+      <div class="fld"><label>File name</label>
+        <div style="display:flex;gap:8px"><input id="xname" readonly style="flex:1"><button class="mini" id="xcopy">Copy</button></div></div>
+      <p class="hint" style="margin:6px 0 0">The installed Windows app skips this and saves the PDF in one click.</p>
+      <label class="pginc" style="margin:12px 0 0"><input type="checkbox" id="xskip"> Don't show this again</label>
+    </div>
+    <div class="mfoot"><span style="flex:1"></span><button class="mini" id="xcancel">Cancel</button><button class="btn-go" id="xgo">Open print window</button></div>
   </div>
 </div>
 <div class="ovl" id="sovl">
@@ -5415,10 +5432,31 @@ document.getElementById('btnPrint').onclick=async()=>{
     else if(r && r.error) toast('Could not make the PDF: '+r.error);
     return;
   }
-  /* The browser names the PDF after the page title, so lend it ours while printing. */
+  /* In a browser the print window makes the PDF. Chrome's own Save as PDF keeps our
+     name and the landscape pages; the Windows PDF printer does neither, so say so first. */
+  let skip=false; try{ skip=localStorage.getItem('topo:xskip')==='1' }catch{}
+  if(skip) return browserPrint();
+  document.getElementById('xname').value=pdfName()+'.pdf';
+  document.getElementById('xskip').checked=false;
+  document.getElementById('xovl').classList.add('on');
+};
+function browserPrint(){
   const t0=document.title; document.title=pdfName();
   setTimeout(()=>{ window.print(); setTimeout(()=>{ document.title=t0 }, 500) },60);
-};
+}
+(function(){
+  const ov=document.getElementById('xovl'), close=()=>ov.classList.remove('on');
+  document.getElementById('xclose').onclick=close;
+  document.getElementById('xcancel').onclick=close;
+  document.getElementById('xcopy').onclick=async()=>{
+    const v=document.getElementById('xname').value.replace(/\.pdf$/,'');
+    try{ await navigator.clipboard.writeText(v); toast('Name copied') }catch{ document.getElementById('xname').select() }
+  };
+  document.getElementById('xgo').onclick=()=>{
+    try{ if(document.getElementById('xskip').checked) localStorage.setItem('topo:xskip','1') }catch{}
+    close(); browserPrint();
+  };
+})();
 
 /* =========================================================
    Bluebeam import: a Markups List CSV becomes a riser
@@ -6182,7 +6220,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.25.0';
+const APP_VERSION='1.25.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6190,6 +6228,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.25.1', d:'2026-12-07', notes:[
+    "Export PDF in a browser opens a short guide first: pick Save as PDF (not Microsoft Print to PDF) so the file keeps its name and every page stays landscape, with the file name ready to copy.",
+    "Pages are set to exactly 11 by 8.5 inches, landscape, on every page."
+  ]},
   {v:'1.25.0', d:'2026-12-07', notes:[
     "Windows app: a slim title bar across the top, like any Windows program. Drag it to move the window, double click to maximize, with minimize, maximize and X in its right corner. The toolbar below is a normal toolbar again. Needs the new installer once."
   ]},
