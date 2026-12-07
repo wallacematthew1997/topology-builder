@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.21.0
+
+2026-12-07
+
+* Cover: your logo, company name, phone and website print large at the bottom left.
+* Versions print as whole numbers: Version 1, not 1.0.
+* Summary page reads Locations and Devices with Quick counts and How it connects, keeps every step the same style, and only states what the drawing shows, with no to be confirmed notes.
+
 ## v1.20.0
 
 2026-12-07

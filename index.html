@@ -574,6 +574,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ovbar{height:6px;background:#006FFF;flex:0 0 6px}
 .ovcbody{flex:1;display:flex;gap:.5in;padding:.32in .45in .26in;min-height:0}
 .ovcleft{flex:1;display:flex;flex-direction:column;min-width:0}
+.ovco{display:flex;align-items:center;gap:16px}
+.ovco img{height:64px;max-width:2.4in;object-fit:contain}
+.ovco b{display:block;font-size:17px;font-weight:700;letter-spacing:.02em}
+.ovco span{display:block;font-size:13px;color:#33444F;margin-top:3px}
 .ovkick{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#5A6A73;font-weight:600}
 .ovkick b{color:#006FFF;font-weight:700}
 .ovtitle{font-size:36px;font-weight:700;line-height:1.05;margin-top:10px;letter-spacing:.01em}
@@ -1073,7 +1077,7 @@ const blank = () => ({
   meta:{
     project:'', client:'', site:'', drawnBy:defs.drawnBy||'Bridge Cable',
     date: today(), rev:defs.rev||'A', sheet:'Low voltage riser diagram', notes:defs.notes||'',
-    version:'1.0', summary:'', coverImg:'', mapImg:'', mapLink:'', mapCaption:''
+    version:'1', summary:'', coverImg:'', mapImg:'', mapLink:'', mapCaption:''
   },
   nodes:[], links:[], groups:[],
   settings:{ tagStyle:'plain', snap:true, pad:2, cableSheet:false, deliverable:defs.deliverable||'overview', route:'step',
@@ -2460,7 +2464,7 @@ function inspPage(){
     <div class="fld"><label>Project location</label><input data-m="site" value="${esc(m.site||'')}" placeholder="603 Route 130, East Windsor, NJ"></div>
     <div class="row2">
       <div class="fld"><label>Prepared by</label><input data-m="drawnBy" value="${esc(m.drawnBy||'')}"></div>
-      <div class="fld"><label>Version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1.0"></div>
+      <div class="fld"><label>Version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1"></div>
     </div>
     <div class="fld"><label>Date</label><input data-m="date" value="${esc(m.date||'')}"></div>
     <div class="sec">Project photo</div>
@@ -2990,7 +2994,7 @@ function inspCover(){
   return `<p class="hint" style="margin-bottom:10px">${S.settings.deliverable==='overview'
       ? 'The infrastructure overview prints three pages: this cover, a project summary counted from the drawing, and the topology. Client and location come from the Sheet tab.'
       : 'Front matter for the client set. Page 1 cover, page 2 your marked map, then the drawing and the list.'}</p>
-  <div class="fld"><label>Proposal version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1.0"></div>
+  <div class="fld"><label>Proposal version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1"></div>
   <div class="fld"><label>Summary of work <span style="font-weight:400;color:var(--u-faint)">(optional, opens the summary page)</span></label>
     <textarea data-m="summary" style="min-height:96px" placeholder="Twenty two cameras, eight access points and card access on four doors across the main building and annex.">${esc(m.summary||'')}</textarea></div>
 
@@ -4337,6 +4341,8 @@ function overviewPages(m, drawSvg, legend, tb){
   const inc=ovIncluded();
   return overviewSections(m, drawSvg, legend, tb).filter(s=>inc.includes(s.key)).map(s=>s.html).join('');
 }
+/* 1.0 prints as 1, 2.0 as 2; 1.5 stays 1.5 */
+function verNum(v){ return String(v||'').trim().replace(/\.0+$/,'') }
 function overviewSections(m, drawSvg, legend, tb){
   const inc=ovIncluded(), total=inc.length;
   const pnum=k=>inc.indexOf(k)+1;
@@ -4357,13 +4363,16 @@ function overviewSections(m, drawSvg, legend, tb){
         <div class="ovtitle">${esc(m.project||'Untitled project')}</div>
         <div class="ovdoc">Project Infrastructure Overview</div>
         <div style="flex:1"></div>
-        ${curBrand().logo?`<div>${brandBlock()}</div>`:''}
+        ${(()=>{ const b=curBrand(); if(!(b.logo||b.name||b.phone||b.site)) return '';
+          return `<div class="ovco">${b.logo?`<img src="${b.logo}" alt="">`:''}<div>
+            ${b.name?`<b>${esc(b.name)}</b>`:''}
+            ${(b.phone||b.site)?`<span>${[b.phone,b.site].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ')}</span>`:''}</div></div>` })()}
       </div>
       <div class="ovcright">
         <div class="ovfield"><span class="k">Client</span><span class="v">${esc(m.client||'—')}</span></div>
         <div class="ovfield"><span class="k">Project location</span><span class="v">${esc(m.site||'—')}</span></div>
         <div class="ovfield"><span class="k">Prepared by</span><span class="v">${esc(m.drawnBy||curBrand().name||'Bridge Cable')}</span></div>
-        <div class="ovfield"><span class="k">Date</span><span class="v">${esc(m.date||'')}${m.version?' &nbsp;·&nbsp; v'+esc(m.version):''}</span></div>
+        <div class="ovfield"><span class="k">Date</span><span class="v">${esc(m.date||'')}${m.version?' &nbsp;·&nbsp; Version '+esc(verNum(m.version)):''}</span></div>
       </div>
     </div>
   </div></section>`;
@@ -4408,28 +4417,25 @@ function overviewSections(m, drawSvg, legend, tb){
   const steps=[
     hasDm ? `<div class="ovstep">Demarc<small>Service entrance</small></div>` : '',
     mdfs ? `<div class="ovstep">MDF<small>Main closet</small></div>` : '',
-    media && idfs ? `<div class="ovstep fiber">${media}<small>${plural(closetLinks.length,'run')}</small></div>` : '',
+    media && idfs ? `<div class="ovstep">${media}<small>${plural(closetLinks.length,'run')}</small></div>` : '',
     idfs ? `<div class="ovstep">${plural(idfs,'IDF')}<small>Distributed closets</small></div>` : '',
     devices>0 ? `<div class="ovstep">${devices} devices<small>Endpoints</small></div>` : ''
   ].filter(Boolean).join('<span class="ovarrow">→</span>');
   const notes=[];
-  const runsOut = fromMdf===1 ? 'One backbone run leaves the MDF' : `${fromMdf} backbone runs leave the MDF`;
-  if(chained) notes.push(`IDFs are daisy chained. ${runsOut} and continues closet to closet.`.replace('runs leave the MDF and continues','runs leave the MDF and continue'));
-  else if(fromMdf && !unfed) notes.push('Each IDF is fed directly from the MDF as a home run.');
-  else if(fromMdf) notes.push(`${runsOut}.`);
-  if(unfed) notes.push(`Backbone routing to ${plural(unfed,'IDF')} is to be confirmed.`);
-  if(idfs) notes.push('Each device is cabled back to the closet that serves its area, shown on the next page.');
+  if(chained) notes.push('IDFs are linked closet to closet from the MDF.');
+  else if(fromMdf && !unfed) notes.push('Each IDF is fed directly from the MDF.');
+  if(idfs) notes.push('Every device is cabled back to the closet that serves its area.');
 
   const summary = `<section class="psheet ov"><div class="ovframe">
-    <div class="ovhead"><div class="ovh1"><small>Project Summary</small>Infrastructure at a glance</div>
+    <div class="ovhead"><div class="ovh1"><small>Project Summary</small>Locations and Devices</div>
       <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;·&nbsp; '+esc(m.site):''}</div></div>
     ${m.summary?`<p class="ovintro">${esc(m.summary)}</p>`:''}
-    <div class="ovsec">At a glance</div>
+    <div class="ovsec">Quick counts</div>
     <div class="ovtiles" style="--n:${tiles.length}">${tiles.map(t=>`<div class="ovtile"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
     <div class="ovcols">
       <div><div class="ovsec">Systems included</div>
         <ul class="ovsys">${sys.map(s=>`<li><i></i><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('') || '<li>Systems to be confirmed</li>'}</ul></div>
-      <div><div class="ovsec">Infrastructure architecture</div>
+      <div><div class="ovsec">How it connects</div>
         <div class="ovchain">${steps || '<div class="ovstep">To be confirmed</div>'}</div>
         <div class="ovnote">${notes.map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
     </div>
@@ -5151,7 +5157,7 @@ function buildPrint(){
         <div class="cmeta">
           <div><span class="k">Prepared for</span>${esc(m.client||'\u2014')}</div>
           <div><span class="k">Prepared by</span>${esc(m.drawnBy||'\u2014')}</div>
-          <div><span class="k">Proposal</span>v${esc(m.version||'1.0')}</div>
+          <div><span class="k">Proposal</span>v${esc(verNum(m.version||'1'))}</div>
           <div><span class="k">Date</span>${esc(m.date||'')}</div>
           <div><span class="k">Scope</span>${totalDevices()} devices</div>
           <div style="margin-left:auto">${brandBlock()}</div>
@@ -5162,7 +5168,7 @@ function buildPrint(){
   const mapPage = (!full || !(m.mapImg||m.mapLink)) ? '' : `
     <section class="psheet"><div class="pframe">
       <div class="phead"><div class="ptitle">${esc(m.mapCaption||'Site map')}</div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px">${esc(m.project||'')} &nbsp; v${esc(m.version||'1.0')}</div></div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px">${esc(m.project||'')} &nbsp; v${esc(verNum(m.version||'1'))}</div></div>
       <div class="pmap">${m.mapImg?`<img src="${m.mapImg}" alt="Marked map">`:'<div class="mapnote">Map to follow</div>'}</div>
       ${m.mapLink?`<div class="plink">Full detail drawing:
         <a href="${esc(m.mapLink)}">${esc(m.mapLink)}</a></div>`:''}
@@ -6047,7 +6053,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.20.0';
+const APP_VERSION='1.21.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6055,6 +6061,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.21.0', d:'2026-12-07', notes:[
+    "Cover: your logo, company name, phone and website print large at the bottom left.",
+    "Versions print as whole numbers: Version 1, not 1.0.",
+    "Summary page reads Locations and Devices with Quick counts and How it connects, keeps every step the same style, and only states what the drawing shows, with no to be confirmed notes."
+  ]},
   {v:'1.20.0', d:'2026-12-07', notes:[
     "New Settings, from the gear button or File, Settings. Set your company logo, name, phone and website once and they print on every project. New project defaults: prepared by, starting revision, PDF type, which overview pages are on, and standard notes.",
     "Any project can use different company details from its Sheet tab, for example a Martel Security job, without touching the defaults.",

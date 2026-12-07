@@ -1,10 +1,10 @@
 {
-  "version": "1.20.0",
+  "version": "1.21.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "New Settings, from the gear button or File, Settings. Set your company logo, name, phone and website once and they print on every project. New project defaults: prepared by, starting revision, PDF type, which overview pages are on, and standard notes.",
-    "Any project can use different company details from its Sheet tab, for example a Martel Security job, without touching the defaults.",
-    "Logos keep their transparent background instead of turning black."
+    "Cover: your logo, company name, phone and website print large at the bottom left.",
+    "Versions print as whole numbers: Version 1, not 1.0.",
+    "Summary page reads Locations and Devices with Quick counts and How it connects, keeps every step the same style, and only states what the drawing shows, with no to be confirmed notes."
   ]
 }
