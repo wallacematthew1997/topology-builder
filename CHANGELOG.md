@@ -2,6 +2,15 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.15.0
+
+2026-12-07
+
+* Import reads your closet labels. Text boxes like I6-C01, M-AP1 or I7-D02 place each device in its closet, no Spaces needed, and the boxes show those labels so the riser matches the plan.
+* Devices on the plan without a label are counted and set to the side, and the import says how many per type.
+* Bluebeam summary rows like Bullet Camera (29) are no longer counted twice, and Total Runs counts dual drops as two.
+* Big jobs wrap six closets to a row so the PDF stays readable.
+
 ## v1.14.0
 
 2026-12-07

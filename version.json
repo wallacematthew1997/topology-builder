@@ -1,10 +1,11 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Import picks everything automatically. Columns are chosen for you and tucked away, and any equipment list works, not just Bluebeam: drop in a Logitech room guide, a parts list, or a quote export.",
-    "Mounts, couplers, adapters, software and services are skipped. Mics, video bars, touch panels and extenders land as the right AV devices.",
-    "Lists without closets home everything to the MDF, and a room name carries down to the rows under it."
+    "Import reads your closet labels. Text boxes like I6-C01, M-AP1 or I7-D02 place each device in its closet, no Spaces needed, and the boxes show those labels so the riser matches the plan.",
+    "Devices on the plan without a label are counted and set to the side, and the import says how many per type.",
+    "Bluebeam summary rows like Bullet Camera (29) are no longer counted twice, and Total Runs counts dual drops as two.",
+    "Big jobs wrap six closets to a row so the PDF stays readable."
   ]
 }

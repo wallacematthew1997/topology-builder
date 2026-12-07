@@ -1579,7 +1579,10 @@ function nodeMarkup(n){
          <rect x="0" y="0" width="38" height="17" rx="8.5" fill="${c}"/>
          <text x="19" y="12.4" text-anchor="middle" font-family="${MONO}" font-size="10" font-weight="600" fill="#FFFFFF">\u00d7${q}</text>
        </g>` : '';
-  const rangeTxt = q>1 ? `<text x="${hasTag?60:16}" y="${H/2+12}" font-family="${MONO}" font-size="8.5" fill="${c}">${esc(tagLabel(n))}</text>` : '';
+  /* When the devices carry labels from the plan, show those, so the riser reads like the drawing. */
+  const us=(n.units||[]).slice(0,q), planLbl = q>1 && us.length===q && us[0].label && us[q-1].label ? us[0].label+' to '+String(us[q-1].label).replace(String(us[0].label).split('-')[0]+'-','')
+                 : q===1 && n.label ? n.label : '';
+  const rangeTxt = (q>1 || planLbl) ? `<text x="${hasTag?60:16}" y="${H/2+12}" font-family="${MONO}" font-size="8.5" fill="${c}">${esc(planLbl||tagLabel(n))}</text>` : '';
   return `<g class="node ${on?'sel':''} ${hit?'':'dim'}" data-node="${n.id}" transform="translate(${n.x},${n.y})">
     ${findQ.trim()&&hit?`<rect x="-6" y="-6" width="${W+12}" height="${H+12}" rx="5" fill="none" stroke="#1B4F72" stroke-width="2" stroke-dasharray="4 3"/>`:''}
     ${on?`<rect x="-4" y="-4" width="${W+8}" height="${H+8}" rx="4" fill="none" stroke="#FFD84D" stroke-width="4"/>`:''}
@@ -1591,7 +1594,7 @@ function nodeMarkup(n){
     <g transform="translate(${W-26},${q>1?5:H/2-10})">${glyph(d.g,c)}</g>
     ${badge}
     <text x="${textX}" y="${(sub||q>1)? H/2-2 : H/2+4}" font-family="${SANS}" font-size="12" font-weight="600" fill="#12222C">${esc(clip(name,hasTag?(q>1?14:17):24))}</text>
-    ${q>1 ? rangeTxt : (sub?`<text x="${textX}" y="${H/2+12}" font-family="${MONO}" font-size="8.5" fill="#5A6A73">${esc(clip(sub,hasTag?22:30))}</text>`:'')}
+    ${(q>1 || planLbl) ? rangeTxt : (sub?`<text x="${textX}" y="${H/2+12}" font-family="${MONO}" font-size="8.5" fill="#5A6A73">${esc(clip(sub,hasTag?22:30))}</text>`:'')}
     <circle class="anchor" data-anchor="1" cx="${W/2}" cy="0" r="4.5"/>
     <circle class="anchor" data-anchor="1" cx="${W/2}" cy="${H}" r="4.5"/>
     <circle class="anchor" data-anchor="1" cx="0" cy="${H/2}" r="4.5"/>
@@ -5100,7 +5103,7 @@ function bbAutoCols(headers, rows){
     cat:    bbFind(headers,['product category','category','type','device category'],['category']),
     closet: bbFind(headers,['closet','homes to','home run','idf','space'],['space','closet']),
     model:  bbFind(headers,['model','part number','part #','part no','part','sku','model number'],['part number','model','sku']),
-    qty:    (()=>{ const i=bbFind(headers,['count','quantity','qty'],['quantity','qty']); return i>=0 ? i : bbFind(headers,['measurement'],['measurement']) })(),
+    qty:    (()=>{ const i=bbFind(headers,['count','quantity','qty','total runs'],['quantity','qty']); return i>=0 ? i : bbFind(headers,['measurement'],['measurement']) })(),
     len:    bbFind(headers,['length','measurement'],['length','measurement']),
     note:   bbFind(headers,['comments','comment','notes','note'],['comment']),
     room:   bbFind(headers,['page label','room name','room','location','area','floor'],['page label','room','location'])
@@ -5123,7 +5126,15 @@ async function bbOpenRows(name, rows){
   const hi=bbHeaderRow(rows);
   if(hi<0 || rows.length<hi+2){ bbHelp(name, hi<0 ? 'nolist' : 'empty'); return }
   const headers=rows[hi].map(x=>String(x).trim());
-  const data=rows.slice(hi+1).filter(r=>r.length>1 || (r[0]||'').trim());
+  let data=rows.slice(hi+1).filter(r=>r.length>1 || (r[0]||'').trim());
+  const si=headers.findIndex(x=>x.toLowerCase()==='subject');
+  if(si>=0){
+    const names=new Set(data.map(r=>String(r[si]||'').trim().toLowerCase()));
+    data=data.filter(r=>{
+      const m=/^(.*?)\s*\(\d+\)\s*$/.exec(String(r[si]||''));
+      return !(m && names.has(m[1].trim().toLowerCase()));
+    });
+  }
   await bbLoadSaved();
   bb={
     name, headers, rows:data,
@@ -5162,16 +5173,59 @@ function bbRemap(){
   bb.map=map; bb.types=seen;
 }
 
+/* Closet labels typed beside a symbol: I6-C01, M-AP1, IDF 3-D02, I7-D01I7-D02.
+   The part before the dash is the closet, the letters are the device, the digits its number. */
+const BB_CODE_ALIAS={TV:'mon', WAP:'ap', CAM:'cam', SPK:'spk', SP:'spk', CR:'rdr', R:'rdr', DS:'strike', ES:'strike', DR:'door', PTZ:'ptz', DD:'drop', DROP:'drop'};
+function bbCodeKind(code){
+  if(BB_CODE_ALIAS[code]) return BB_CODE_ALIAS[code];
+  const d=DEV.find(x=>x.f!=='infra' && x.p===code);
+  return d ? d.k : null;
+}
+function bbLabels(){
+  const out=[], seen=new Set();
+  const re=/(?<![A-Z])(MDF|M|IDF\s?\d{1,2}|I\d{1,2})-([A-Z]{1,4})(\d{1,3})(?!\d)/g;
+  for(const r of bb.rows){
+    const t=bbTypeKey(r);
+    if(t && bb.map[t]!==BB_SKIP) continue;            /* labels live on skipped markups */
+    const text=(t+' '+bbCell(r, bb.cols.note)).toUpperCase();
+    for(const m of text.matchAll(re)){
+      const kind=bbCodeKind(m[2]); if(!kind) continue;
+      const cl=m[1].replace(/\s/g,'');
+      const num=/\d+/.exec(cl);
+      const closet = /^M/.test(cl) ? {type:'mdf', num:1, key:'M', name:'MDF'}
+                   : {type:'idf', num:+num[0], key:'I'+String(+num[0]).padStart(2,'0'), name:'IDF'+(+num[0])};
+      const label=m[0].replace(/\s/g,'');
+      if(seen.has(label)) continue;
+      seen.add(label);
+      out.push({closet, kind, label});
+    }
+  }
+  return out;
+}
+const bbNat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+
 /* What the file turns into, without touching the drawing. */
 function bbPlan(){
   const recs=[], runs={}, closets=new Map();
   let unassigned=0, devices=0, measuredRuns=0, lastRoom='';
   const MDFC={type:'mdf', num:1, key:'M', name:'MDF'};
+  /* No closets given in a column: read them from the labels, if the drawing has them. */
+  const noCloset = bb.cols.closet<0 || !bb.rows.some(r=>bbCell(r, bb.cols.closet));
+  let labels = noCloset ? bbLabels() : [];
+  if(labels.length<3) labels=[];
+  const labelKinds=new Set(labels.map(l=>l.kind));
+  const planCount={}, planNames={};
   for(const r of bb.rows){
     const rm=bbCell(r, bb.cols.room); if(rm) lastRoom=rm;
     const t=bbTypeKey(r); if(!t) continue;
     const kind=bb.map[t]; if(!kind || kind===BB_SKIP) continue;
-    const c= bb.cols.closet<0 ? MDFC : bbCloset(bbCell(r, bb.cols.closet));
+    if(labelKinds.has(kind)){
+      const q=Math.max(1, bbCountOf(bbCell(r, bb.cols.qty)) || 1);
+      planCount[kind]=(planCount[kind]||0)+q;
+      (planNames[kind]=planNames[kind]||new Set()).add(t);
+      continue;
+    }
+    const c= labels.length ? null : noCloset ? MDFC : bbCloset(bbCell(r, bb.cols.closet));
     if(kind===BB_RUN){
       const ft=bbFeet(bbCell(r, bb.cols.len));
       if(ft>0){ const k=c?c.key:''; runs[k]=(runs[k]||0)+ft; measuredRuns++ }
@@ -5184,6 +5238,28 @@ function bbPlan(){
     recs.push({kind, closet:c?c.key:'', qty, raw:t,
                model:bbCell(r, bb.cols.model), note:bbCell(r, bb.cols.note), room:rm||lastRoom});
   }
+  /* Labeled devices: one per label, in its closet. Anything on the plan past the
+     labels is set to the side so nothing is lost. */
+  if(labels.length){
+    const nameFor=k=>{ const s=planNames[k]; return s && s.size===1 ? [...s][0] : DEVBY[k].n };
+    const have={};
+    labels.sort((a,b)=>bbNat(a.label,b.label)).forEach(l=>{
+      if(!closets.has(l.closet.key)) closets.set(l.closet.key, {...l.closet, count:0});
+      closets.get(l.closet.key).count++;
+      have[l.kind]=(have[l.kind]||0)+1; devices++;
+      recs.push({kind:l.kind, closet:l.closet.key, qty:1, raw:nameFor(l.kind), model:'', note:'', room:'', label:l.label});
+    });
+    const gaps=[];
+    for(const k of Object.keys(planCount)){
+      const extra=planCount[k]-(have[k]||0);
+      gaps.push({kind:k, name:nameFor(k), plan:planCount[k], labeled:have[k]||0});
+      if(extra>0){
+        unassigned+=extra; devices+=extra;
+        recs.push({kind:k, closet:'', qty:extra, raw:nameFor(k), model:'', note:'On the plan without a closet label', room:''});
+      }
+    }
+    bb.labelInfo={count:labels.length, gaps};
+  } else bb.labelInfo=null;
   /* Closets that did not say which IDF they are get the next numbers up. */
   const usedIdf=new Set([...closets.values()].filter(c=>c.type==='idf'&&c.num).map(c=>c.num));
   if(bb.mode==='add') S.nodes.filter(n=>n.type==='idf').forEach(n=>{ const m=/(\d+)/.exec(n.tag||''); if(m) usedIdf.add(+m[1]) });
@@ -5220,7 +5296,7 @@ function bbColSelect(key, label, optional){
 
 function bbRender(){
   const p=bbPlan();
-  const types=Object.entries(bb.types||{}).sort((a,b)=>b[1]-a[1]);
+  const types=Object.entries(bb.types||{}).sort((a,b)=>((bb.map[a[0]]===BB_SKIP)-(bb.map[b[0]]===BB_SKIP)) || b[1]-a[1]);
   const rowsHtml=types.map(([t,n])=>{
     const k=bb.map[t];
     return `<tr class="${k===BB_SKIP?'off':''}"><td>${esc(t)}</td><td class="n">${n}</td>
@@ -5235,7 +5311,14 @@ function bbRender(){
     return `<span class="bbchip"><b>${esc(label)}</b> ${c.count} device${c.count===1?'':'s'}${ft}${from}</span>`;
   }).join('');
   const noClosetCol=bb.cols.closet<0;
-  const warn = noClosetCol
+  const li=bb.labelInfo;
+  const gapTxt = li ? li.gaps.filter(g=>g.plan!==g.labeled).map(g=>
+      `${esc(g.name)}: ${g.plan} on the plan, ${g.labeled} labeled`+(g.plan>g.labeled?`, so ${g.plan-g.labeled} set to the side`:'')).join('<br>') : '';
+  const warn = li
+    ? `<p class="hint" style="margin-top:6px">Closets read from your text labels (like I6-C01): ${li.count} labels.</p>`
+      + (gapTxt?`<div class="bbwarn">${gapTxt}</div>`:'')
+      + (p.unassigned?`<p class="hint">Devices without a closet label are set to the side, not cabled, so you can drag a cable to the right closet.</p>`:'')
+    : noClosetCol
     ? `<p class="hint" style="margin-top:6px">No closets in this file, so everything homes to the MDF. For a Bluebeam takeoff, draw a Space around the area each IDF serves.</p>`
     : p.unassigned
       ? `<div class="bbwarn">${p.unassigned} device${p.unassigned===1?' is':'s are'} not inside any Space. They are placed off to the side, not cabled, so you can drag a cable to the right closet.</div>`
@@ -5345,25 +5428,6 @@ async function bbBuild(){
   const want=[...p.closets.values()];
   if(!want.some(c=>c.type==='mdf')) want.push({type:'mdf', num:1, key:'M', code:'M', name:'MDF', count:0});
   want.sort((a,b)=>(a.type==='mdf'?-1:b.type==='mdf'?1:0) || a.type.localeCompare(b.type) || (a.num-b.num));
-  const closetNode={};
-  want.forEach((c,i)=>{
-    const tag = c.type==='mdf' ? 'MDF' : c.type==='rack' ? 'RK'+c.num : 'IDF'+c.num;
-    let n = bb.mode==='add' ? S.nodes.find(o=>o.type===c.type && codeOfNode(o)===(c.code||c.key)) : null;
-    if(!n){
-      n=mk(c.type, {tag, x:snap(x0 + i*colW), y:snap(c.type==='mdf' ? y0 : y0 + H + 110)});
-      if(c.name && c.type!=='mdf' && !/^(idf|rack|rk|i|r)\s*-?\s*\d+$/i.test(c.name)) n.room=c.name;
-    }
-    closetNode[c.key]=n;
-  });
-  const mdf=closetNode.M;
-  want.forEach(c=>{
-    const n=closetNode[c.key];
-    /* Fiber leaves the MDF's side and drops into the top of each closet, so no run looks chained through another IDF. */
-    if(n!==mdf && !S.links.some(l=>(l.from===mdf.id&&l.to===n.id)||(l.to===mdf.id&&l.from===n.id))) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
-    const ft=p.runs[c.key];
-    if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
-  });
-
   /* Devices, grouped per closet, kind and model, in catalog order so tags run cleanly. */
   const order=new Map(DEV.map((d,i)=>[d.k,i]));
   const buckets=new Map();
@@ -5377,8 +5441,49 @@ async function bbBuild(){
     const ia=want.findIndex(c=>c.key===a.closet), ib=want.findIndex(c=>c.key===b.closet);
     return ((ia<0?999:ia)-(ib<0?999:ib)) || (order.get(a.kind)-order.get(b.kind)) || a.raw.localeCompare(b.raw) || a.model.localeCompare(b.model);
   });
+  const boxesIn={};
+  ranked.forEach(bk=>{ boxesIn[bk.closet]=(boxesIn[bk.closet]||0)+1 });
+  /* Big jobs wrap: six closets to a row. Each later row is shifted half a column, so
+     its fiber drops down the gaps between the row above instead of through its devices. */
+  const PER=6, rowY=[], shift=Math.round(W/2+75);
+  const posOf=i=>{
+    const row=Math.floor(i/PER), col=i%PER;
+    if(rowY[row]===undefined){
+      if(row===0) rowY[0]=y0 + H + 110;
+      else {
+        let bottom=0;
+        want.slice((row-1)*PER, row*PER).forEach(c=>{
+          const n=closetNode[c.key]; if(!n) return;
+          bottom=Math.max(bottom, n.y + H + 60 + (boxesIn[c.key]||0)*rowGap);
+        });
+        rowY[row]=bottom + 120;
+      }
+    }
+    return { x:x0 + col*colW + (row%2 ? shift : 0), y:rowY[row] };
+  };
+  const closetNode={};
+  want.forEach((c,i)=>{
+    const tag = c.type==='mdf' ? 'MDF' : c.type==='rack' ? 'RK'+c.num : 'IDF'+c.num;
+    let n = bb.mode==='add' ? S.nodes.find(o=>o.type===c.type && codeOfNode(o)===(c.code||c.key)) : null;
+    if(!n){
+      const at=posOf(i);
+      n=mk(c.type, {tag, x:snap(at.x), y:snap(c.type==='mdf' ? y0 : at.y)});
+      if(c.name && c.type!=='mdf' && !/^(idf|rack|rk|i|r)\s*-?\s*\d+$/i.test(c.name)) n.room=c.name;
+    }
+    closetNode[c.key]=n;
+  });
+  const mdf=closetNode.M;
+  want.forEach(c=>{
+    const n=closetNode[c.key];
+    /* Fiber leaves the MDF's side and drops into the top of each closet, so no run looks chained through another IDF. */
+    if(n!==mdf && !S.links.some(l=>(l.from===mdf.id&&l.to===n.id)||(l.to===mdf.id&&l.from===n.id))) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
+    const ft=p.runs[c.key];
+    if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
+  });
+
   const stack={};
   const offCol=want.length;
+  const offX=x0 + Math.min(want.length,PER)*colW + (want.length>PER ? shift : 0);
   for(const bk of ranked){
     const col = bk.closet && closetNode[bk.closet] ? want.findIndex(c=>c.key===bk.closet) : offCol;
     const parent = col<offCol ? closetNode[want[col].key] : null;
@@ -5393,11 +5498,19 @@ async function bbBuild(){
       name: bbBoxName(bk.raw, bk.kind),
       room: rooms.length===1 ? rooms[0] : (rooms.length ? clip(rooms.join(', '),60) : ''),
       notes: qty===1 ? (notes[0]||'') : '',
-      x:snap(parent ? parent.x+40 : x0+offCol*colW), y:snap(top + (i-1)*rowGap)
+      x:snap(parent ? parent.x+40 : offX), y:snap(top + (i-1)*rowGap)
     });
     if(qty>1 && notes.length){
       n.units=[];
       bk.rows.forEach(r=>{ for(let k=0;k<r.qty;k++) n.units.push({label:'', model:'', note:r.note||''}) });
+    }
+    /* Your own labels from the drawing go on the devices, so the riser matches the plan. */
+    if(bk.rows.some(r=>r.label)){
+      if(qty===1) n.label=bk.rows[0].label;
+      else {
+        n.expand=true; n.units=[];
+        bk.rows.forEach(r=>{ for(let k=0;k<r.qty;k++) n.units.push({label:r.label||'', model:'', note:r.note||''}) });
+      }
     }
     if(parent) link(parent, n, qty, SPINE);
   }
@@ -5406,7 +5519,7 @@ async function bbBuild(){
   touch(); clearLocCache(); render(); fit();
   const loose=p.unassigned;
   bbClose();
-  toast(`Built ${p.devices} devices in ${want.length} closet${want.length===1?'':'s'}`+(loose?`, ${loose} not in a Space`:'')+'. Save when it looks right.');
+  toast(`Built ${p.devices} devices in ${want.length} closet${want.length===1?'':'s'}`+(loose?`, ${loose} set to the side without a closet`:'')+'.');
 }
 
 document.getElementById('bbclose').onclick=bbClose;
@@ -5432,7 +5545,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.14.0';
+const APP_VERSION='1.15.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5440,6 +5553,12 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.15.0', d:'2026-12-07', notes:[
+    "Import reads your closet labels. Text boxes like I6-C01, M-AP1 or I7-D02 place each device in its closet, no Spaces needed, and the boxes show those labels so the riser matches the plan.",
+    "Devices on the plan without a label are counted and set to the side, and the import says how many per type.",
+    "Bluebeam summary rows like Bullet Camera (29) are no longer counted twice, and Total Runs counts dual drops as two.",
+    "Big jobs wrap six closets to a row so the PDF stays readable."
+  ]},
   {v:'1.14.0', d:'2026-12-07', notes:[
     "Import picks everything automatically. Columns are chosen for you and tucked away, and any equipment list works, not just Bluebeam: drop in a Logitech room guide, a parts list, or a quote export.",
     "Mounts, couplers, adapters, software and services are skipped. Mics, video bars, touch panels and extenders land as the right AV devices.",
