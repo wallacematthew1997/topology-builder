@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.25.0
+
+2026-12-07
+
+* Windows app: a slim title bar across the top, like any Windows program. Drag it to move the window, double click to maximize, with minimize, maximize and X in its right corner. The toolbar below is a normal toolbar again. Needs the new installer once.
+
 ## v1.24.0
 
 2026-12-07

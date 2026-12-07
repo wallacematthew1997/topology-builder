@@ -160,10 +160,10 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     show: false,
     autoHideMenuBar: true,
-    /* The app's own toolbar is the title bar: drag it to move the window,
-       Windows draws minimize, maximize and close in the top right. */
+    /* A slim title strip across the top: drag it to move the window,
+       Windows draws minimize, maximize and close in its right end. */
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#FFFFFF', symbolColor: '#1F2328', height: 54 },
+    titleBarOverlay: { color: '#0F172A', symbolColor: '#E2E8F0', height: 32 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
