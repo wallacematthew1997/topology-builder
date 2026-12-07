@@ -1,9 +1,9 @@
 {
-  "version": "1.25.1",
+  "version": "1.26.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Export PDF in a browser opens a short guide first: pick Save as PDF (not Microsoft Print to PDF) so the file keeps its name and every page stays landscape, with the file name ready to copy.",
-    "Pages are set to exactly 11 by 8.5 inches, landscape, on every page."
+    "Windows app: the title bar draws its own minimize, maximize and X buttons, so they show on every PC. Needs the new installer once; an older window now shows a New Windows app available button that downloads it.",
+    "Page 3 link reads View High-Res Blueprint & Live Site Gallery, a little larger, instead of the raw web address."
   ]
 }

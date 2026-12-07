@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.26.0
+
+2026-12-07
+
+* Windows app: the title bar draws its own minimize, maximize and X buttons, so they show on every PC. Needs the new installer once; an older window now shows a New Windows app available button that downloads it.
+* Page 3 link reads View High-Res Blueprint & Live Site Gallery, a little larger, instead of the raw web address.
+
 ## v1.25.1
 
 2026-12-07

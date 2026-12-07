@@ -626,8 +626,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ovmap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:16px;overflow:hidden;border:1px solid var(--bl);border-radius:6px;background:var(--bt)}
 .ovmap img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .ovmapnone{font-size:12px;color:var(--bm)}
-.ovlink{margin-top:12px;font-size:10.5px;color:#334155;word-break:break-all}
-.ovlink a{color:var(--bp);font-weight:600}
+.ovlink{margin-top:10px;font-size:12px;color:#475569}
+.ovlink a{color:var(--bp);font-weight:600;text-decoration:none}
 .swatch{display:flex;align-items:center;gap:8px}
 .swatch input[type=color]{width:34px;height:30px;padding:2px;border:1px solid var(--u-line);border-radius:6px;background:#fff;flex:0 0 34px}
 .swatch input[type=text]{font-family:var(--mono);font-size:12px}
@@ -819,18 +819,30 @@ body{font-family:var(--u-font);color:var(--u-text);background:var(--u-bg)}
 /* Windows app: the toolbar doubles as the title bar */
 /* Windows app: a standard title strip on top, the toolbar below it */
 .titlebar{display:none}
-body.wco .titlebar{display:flex;align-items:center;gap:8px;height:32px;flex:0 0 32px;padding:0 12px;background:#0F172A;color:#E2E8F0;
+body.wco .titlebar,body.wcf .titlebar{display:flex;align-items:center;gap:8px;height:32px;flex:0 0 32px;padding:0 12px;background:#0F172A;color:#E2E8F0;
   font-size:12px;-webkit-app-region:drag;user-select:none;padding-right:calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 140px)) + 12px)}
 .titlebar .tbico{width:16px;height:16px;border-radius:4px;background:var(--u-accent);display:flex;align-items:center;justify-content:center;flex:0 0 16px}
 .titlebar b{font-weight:600;color:#fff}
 .titlebar span{color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.wcf .titlebar{display:flex;padding-right:0}
+.tbctl{display:flex;height:32px;margin-left:auto;-webkit-app-region:no-drag}
+.tbctl[hidden]{display:none}
+.tbctl button{width:46px;height:32px;border:0;background:none;color:#E2E8F0;display:flex;align-items:center;justify-content:center;cursor:default}
+.tbctl button:hover{background:rgba(255,255,255,.12)}
+.tbctl button.x:hover{background:#C42B1C;color:#fff}
+.shellnote{height:26px;border-radius:999px;border:1px solid #F5D9A8;background:#FFF7EB;color:#9A5B00;font-size:11.5px;padding:0 10px;cursor:pointer}
 @media (max-width:1250px){ .bname,.vsep{display:none} .bar-find{width:100px} }
 @media (max-width:1050px){ .findwrap{display:none} #btnPrint span{display:none} }
 @media print{ .bar,.pal,.insp{display:none!important} html,body{background:#fff!important} }
 </style>
 
 <div class="app">
-  <div class="titlebar" id="titlebar"><span class="tbico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 7v4M5 15v-2h14v2"/><path d="M12 11v5"/></svg></span><b>Riser Builder</b><span id="tbproj"></span></div>
+  <div class="titlebar" id="titlebar"><span class="tbico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 7v4M5 15v-2h14v2"/><path d="M12 11v5"/></svg></span><b>Riser Builder</b><span id="tbproj"></span><span style="flex:1"></span>
+    <div class="tbctl" id="tbctl" hidden>
+      <button id="tbMin" title="Minimize" aria-label="Minimize"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M0 5.5h10"/></svg></button>
+      <button id="tbMax" title="Maximize" aria-label="Maximize"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9"/></svg></button>
+      <button id="tbClose" class="x" title="Close" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+    </div></div>
   <header class="bar">
     <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 7v4M5 15v-2h14v2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 11v5"/></svg></span><span class="bname">Riser Builder</span><i id="ver"></i></div>
     <span class="vsep"></span>
@@ -4583,10 +4595,10 @@ function overviewSections(m, drawSvg, legend, tb){
     <div class="ovhead"><div class="ovh1"><small>Site Plan</small>${esc(m.mapCaption||'Network Map')}</div>
       <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;\u00b7&nbsp; '+esc(m.site):''}</div></div>
     ${m.mapImg ? `<div class="ovmap"><img src="${m.mapImg}" alt="Network map"></div>
-      ${m.mapLink?`<div class="ovlink">Full detail drawing and site photos: <a href="${esc(m.mapLink)}">${esc(m.mapLink)}</a></div>`:''}`
+      ${m.mapLink?`<div class="ovlink">Full detail drawing and site photos: <a href="${esc(m.mapLink)}">View High-Res Blueprint &amp; Live Site Gallery &rarr;</a></div>`:''}`
     : `<div class="ovmap"><div style="text-align:center;max-width:6in">
         <div class="ovsec" style="margin:0 0 10px">Full detail drawing and site photos</div>
-        <a href="${esc(m.mapLink||'')}" style="font-size:15px;font-weight:600;color:var(--bp);word-break:break-all">${esc(m.mapLink||'')}</a></div></div>`}
+        <a href="${esc(m.mapLink||'')}" style="font-size:16px;font-weight:600;color:var(--bp);text-decoration:none">View High-Res Blueprint &amp; Live Site Gallery &rarr;</a></div></div>`}
     ${foot('map')}
   </div></section>`;
   return [{key:'cover',html:cover},{key:'summary',html:summary},{key:'map',html:map},{key:'topology',html:topo}];
@@ -6220,7 +6232,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.25.1';
+const APP_VERSION='1.26.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6228,6 +6240,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.26.0', d:'2026-12-07', notes:[
+    "Windows app: the title bar draws its own minimize, maximize and X buttons, so they show on every PC. Needs the new installer once; an older window now shows a New Windows app available button that downloads it.",
+    "Page 3 link reads View High-Res Blueprint & Live Site Gallery, a little larger, instead of the raw web address."
+  ]},
   {v:'1.25.1', d:'2026-12-07', notes:[
     "Export PDF in a browser opens a short guide first: pick Save as PDF (not Microsoft Print to PDF) so the file keeps its name and every page stays landscape, with the file name ready to copy.",
     "Pages are set to exactly 11 by 8.5 inches, landscape, on every page."
@@ -6607,7 +6623,27 @@ let deskInfo={};
   (async()=>{
     if(DESK){
       try{ deskInfo=await DESK.info()||{} }catch{}
-      if(deskInfo.overlay) document.body.classList.add('wco');
+      if(deskInfo.frame==='custom' && DESK.winMin){
+        /* Our own title bar: minimize, maximize and close drawn by the page */
+        document.body.classList.add('wcf');
+        const ctl=document.getElementById('tbctl'); ctl.hidden=false;
+        document.getElementById('tbMin').onclick=()=>DESK.winMin();
+        document.getElementById('tbMax').onclick=()=>DESK.winMax();
+        document.getElementById('tbClose').onclick=()=>DESK.winClose();
+        const setMax=v=>{ const b=document.getElementById('tbMax'); b.title=v?'Restore':'Maximize';
+          b.innerHTML=v?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><rect x=".5" y="2.5" width="7" height="7"/><path d="M2.5 2.5V.5h7v7h-2"/></svg>'
+                       :'<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9"/></svg>' };
+        if(DESK.onMax) DESK.onMax(setMax);
+        if(DESK.isMax) DESK.isMax().then(setMax).catch(()=>{});
+        document.getElementById('titlebar').ondblclick=e=>{ if(!e.target.closest('.tbctl')) DESK.winMax() };
+      } else {
+        if(deskInfo.overlay) document.body.classList.add('wco');
+        /* The window itself is out of date: point to the new installer. */
+        const n=document.createElement('button'); n.className='shellnote';
+        n.textContent='New Windows app available'; n.title='Download and run the new installer to get the latest window and title bar';
+        n.onclick=()=>window.open('https://github.com/wallacematthew1997/topology-builder/releases/latest/download/Riser-Builder-Setup.exe');
+        const vb=document.getElementById('btnUpdate'); vb.parentNode.insertBefore(n, vb);
+      }
       titleText();
       document.getElementById('btnFolder').style.display='';
     }

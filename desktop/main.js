@@ -97,7 +97,11 @@ ipcMain.handle('kv:del', async (_e, k) => {
   return true;
 });
 
-ipcMain.handle('desk:info', () => ({ version: app.getVersion(), docs: DOCS, overlay: true }));
+ipcMain.handle('desk:info', () => ({ version: app.getVersion(), docs: DOCS, frame: 'custom' }));
+ipcMain.on('win:min', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.minimize(); });
+ipcMain.on('win:max', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.isMaximized() ? w.unmaximize() : w.maximize(); });
+ipcMain.on('win:close', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.close(); });
+ipcMain.handle('win:isMax', e => { const w = BrowserWindow.fromWebContents(e.sender); return !!(w && w.isMaximized()); });
 ipcMain.handle('desk:openFolder', () => { mkdirp(DOCS); return shell.openPath(DOCS); });
 
 ipcMain.handle('desk:getJSON', async (_e, url) => {
@@ -160,10 +164,10 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     show: false,
     autoHideMenuBar: true,
-    /* A slim title strip across the top: drag it to move the window,
-       Windows draws minimize, maximize and close in its right end. */
-    titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0F172A', symbolColor: '#E2E8F0', height: 32 },
+    /* No Windows frame: the page draws its own title bar with minimize,
+       maximize and close, so it looks the same on every PC. */
+    frame: false,
+    thickFrame: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -173,6 +177,8 @@ function createWindow() {
     }
   });
   if (st.maximized) win.maximize();
+  const sendMax = () => { if (win && !win.isDestroyed()) win.webContents.send('win:max', win.isMaximized()); };
+  win.on('maximize', sendMax); win.on('unmaximize', sendMax);
   win.once('ready-to-show', () => win.show());
   win.loadFile(entryFile());
 

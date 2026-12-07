@@ -11,5 +11,10 @@ contextBridge.exposeInMainWorld('desktop', {
   installUpdate: v => ipcRenderer.invoke('desk:installUpdate', v),
   savePDF: name => ipcRenderer.invoke('desk:savePDF', name),
   onFlush: fn => ipcRenderer.on('desk:flush', () => fn()),
-  flushed: () => ipcRenderer.send('desk:flushed')
+  flushed: () => ipcRenderer.send('desk:flushed'),
+  winMin: () => ipcRenderer.send('win:min'),
+  winMax: () => ipcRenderer.send('win:max'),
+  winClose: () => ipcRenderer.send('win:close'),
+  isMax: () => ipcRenderer.invoke('win:isMax'),
+  onMax: fn => ipcRenderer.on('win:max', (_e, v) => fn(v))
 });
