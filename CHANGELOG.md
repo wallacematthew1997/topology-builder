@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.30.0
+
+2026-12-07
+
+* Kickoff deck details: Archivo headings, JetBrains Mono labels, two tone titles with the last word in blue, Section 02 eyebrows and 02 / 04 page counters.
+* Cards are square with navy outlines, numbered 01 to 04 on page 4.
+* No cover photo now gives a full navy cover like the kickoff deck, with the details along the bottom.
+
 ## v1.29.0
 
 2026-12-07

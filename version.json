@@ -1,9 +1,10 @@
 {
-  "version": "1.29.0",
+  "version": "1.30.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "PDF colors now follow the DP3 kickoff deck: cream pages, deep navy, kickoff blue, mauve highlight cards, tan rules, and a navy closing banner.",
-    "Settings has Kickoff deck and Classic white palette buttons, plus swatches for page background, card highlight, lines, and the accent on navy."
+    "Kickoff deck details: Archivo headings, JetBrains Mono labels, two tone titles with the last word in blue, Section 02 eyebrows and 02 / 04 page counters.",
+    "Cards are square with navy outlines, numbered 01 to 04 on page 4.",
+    "No cover photo now gives a full navy cover like the kickoff deck, with the details along the bottom."
   ]
 }
