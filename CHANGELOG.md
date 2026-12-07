@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.16.0
+
+2026-12-07
+
+* Backbone is read from the file, never assumed. Markups named like Fiber MDF to IDF01 or DMARC Fiber to MDF draw that exact run with its length, so daisy chains stay chains. Closets with no named feed are left unconnected and called out, with an option to home run them to the MDF.
+* Every device gets its own cable line off the closet, with its tag beside its own run, so nothing overlaps.
+* Cable defaults: Cat6 to APs, cameras, drops and paging speakers. Composite to card readers, doors, strikes, REX and push to exit.
+
 ## v1.15.0
 
 2026-12-07

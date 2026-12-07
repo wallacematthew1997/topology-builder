@@ -1545,6 +1545,8 @@ function renderLinks(){
     const lq=linkQty(l);
     const lbl = (lq>1? lq+'x ':'') + m.label + (l.label? ' '+l.label : '');
     const tw = lbl.length*5.6+8;
+    if(l.tagAt==='turn' && g.p && g.q && Math.abs(g.p.x-g.q.x)>1) g.mid={x:g.p.x - tw/2 - 4, y:g.q.y - 10};
+    if(l.tagAt==='drop' && g.p && g.q && Math.abs(g.p.y-g.q.y)>40) g.mid={x:g.q.x, y:g.p.y+30};
     out += `<g data-link="${l.id}">
       ${on?`<path class="link" d="${g.d}" stroke="#FFD84D" stroke-width="${m.w+5}" stroke-linejoin="round"/>`:''}
       <path class="link" d="${g.d}" stroke="${m.color}" stroke-width="${m.w}" ${m.dash?`stroke-dasharray="${m.dash}"`:''} stroke-linejoin="round"/>
@@ -2178,14 +2180,14 @@ function guessMedia(aId,bId){
   const has=(...k)=>k.some(x=>t.includes(x));
   if(has('mdf','idf') && t.includes('mdf') && t.includes('idf')) return 'smf';
   if(has('fe')) return 'smf';
-  if(has('rdr','push')) return 's224';
+  /* Door hardware: one composite cable to the door, conductors sorted out later. */
+  if(has('rdr','push','door','strike','rex')) return 'comp';
   if(has('mic')) return 'xlr';
   if(has('prj','ctl')) return 'hdmi';
   if(has('enc','vsw','cvt')) return 'sdi';
   if(has('mix')) return 'xlr';
-  if(has('spk','ispk')) return 's182';
-  if(has('strike','sir','ps')) return 's182';
-  if(has('door')) return 's224';
+  if(has('spk','ispk')) return 'cat6';      /* IP paging speakers run on Cat6 */
+  if(has('sir','ps')) return 's182';
   if(has('dc','gb','md','kp')) return 's224';
   if(has('wb')) return 'rf';
   return 'cat6';
@@ -5202,6 +5204,40 @@ function bbLabels(){
   }
   return out;
 }
+/* Backbone runs are only drawn where the file names both ends, e.g. a markup called
+   "Fiber MDF to IDF01" or an Uplink with "IDF01 to IDF02" in its comment. Nothing is assumed. */
+const BB_END='(DMARC|DEMARC|MPOE|ISP|MDF|MER|BDF|IDF\\s?-?\\s?\\d{1,2}|I\\d{1,2}|TR\\s?-?\\d{1,2})';
+const BB_FILL='(?:\\s+(?:FIBER|FIBRE|CAT ?6A?|SM|MM|OS2|OM[34]|SINGLE ?MODE|MULTI ?MODE|UPLINK|BACKBONE|LINK|RUN|COPPER|CABLE|\\d+ ?STRAND))*';
+const BB_LINKRE=new RegExp('(?<![A-Z0-9])'+BB_END+BB_FILL+'\\s*(?:TO|->|→|>|<->|↔)\\s*'+BB_END+'(?![A-Z0-9])','g');
+function bbEnd(raw){
+  const t=raw.toUpperCase().replace(/\s|-/g,'');
+  if(/^(DMARC|DEMARC|MPOE|ISP)$/.test(t)) return {type:'dm', num:1, key:'DM', name:'Demarc'};
+  if(/^(MDF|MER|BDF)$/.test(t)) return {type:'mdf', num:1, key:'M', name:'MDF'};
+  const n=+(/\d+/.exec(t)||[0])[0];
+  return {type:'idf', num:n, key:'I'+String(n).padStart(2,'0'), name:'IDF'+n};
+}
+function bbBackbone(){
+  const links=[], seen=new Set(); let loose=0, looseName='';
+  for(const r of bb.rows){
+    const t=bbTypeKey(r), note=bbCell(r, bb.cols.note);
+    const text=(t+' '+note).toUpperCase();
+    let found=false;
+    for(const m of text.matchAll(BB_LINKRE)){
+      const a=bbEnd(m[1]), b=bbEnd(m[2]);
+      if(a.key===b.key) continue;
+      found=true;
+      const id=a.key+'>'+b.key; if(seen.has(id)) continue; seen.add(id);
+      const media = /MULTI ?MODE|\bMM\b|OM[34]/.test(text) ? 'mmf'
+                  : /FIBER|FIBRE|\bSM\b|SINGLE ?MODE|OS2/.test(text) ? 'smf'
+                  : /CAT ?6A/.test(text) ? 'cat6a' : /CAT ?6|COPPER/.test(text) ? 'cat6' : '';
+      const ft = bbFeet(bbCell(r, bb.cols.len)) || (/\d\s*('|’|FT)/.test(note.toUpperCase()) ? bbFeet(note.replace(/[’‘]/g,"'").replace(/[”“]/g,'"')) : 0);
+      links.push({a, b, media, ft});
+    }
+    /* A backbone markup that does not say where it goes */
+    if(!found && /\b(UPLINK|BACKBONE|TIE ?LINE|RISER CABLE|INTERBUILDING|TRUNK)\b/.test(t.toUpperCase())){ loose++; looseName=t }
+  }
+  return {links, loose, looseName};
+}
 const bbNat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 
 /* What the file turns into, without touching the drawing. */
@@ -5260,6 +5296,12 @@ function bbPlan(){
     }
     bb.labelInfo={count:labels.length, gaps};
   } else bb.labelInfo=null;
+  /* Backbone named in the file */
+  bb.backbone=bbBackbone();
+  for(const l of bb.backbone.links) for(const e of [l.a,l.b]){
+    if(e.type!=='dm' && !closets.has(e.key)) closets.set(e.key, {...e, count:0});
+  }
+  if(bb.homeRun===undefined) bb.homeRun = !bb.backbone.links.length;
   /* Closets that did not say which IDF they are get the next numbers up. */
   const usedIdf=new Set([...closets.values()].filter(c=>c.type==='idf'&&c.num).map(c=>c.num));
   if(bb.mode==='add') S.nodes.filter(n=>n.type==='idf').forEach(n=>{ const m=/(\d+)/.exec(n.tag||''); if(m) usedIdf.add(+m[1]) });
@@ -5276,6 +5318,21 @@ function bbPlan(){
   return {recs, runs, closets, unassigned, devices, measuredRuns};
 }
 
+function bbBackboneHtml(){
+  const bk=bb.backbone||{links:[],loose:0};
+  const nm=e=>e.type==='dm'?'Demarc':e.type==='mdf'?'MDF':'IDF'+e.num;
+  const list=bk.links.map(l=>esc(nm(l.a)+' to '+nm(l.b))+(l.ft?' ('+Math.round(l.ft)+' ft)':'')).join(', ');
+  const fed=new Set(bk.links.flatMap(l=>[l.a.key,l.b.key]));
+  const p=bbPlan();
+  const unfed=[...p.closets.values()].filter(c=>c.type!=='mdf' && !fed.has(c.key)).sort((a,b)=>a.num-b.num).map(c=>'IDF'+c.num);
+  let out='<div class="sec">Backbone</div>';
+  out += list ? `<p class="hint" style="margin:0 0 6px">From the file: ${list}.</p>`
+              : `<p class="hint" style="margin:0 0 6px">The file does not name any closet to closet runs.</p>`;
+  if(unfed.length) out += `<div class="bbwarn">No feed named for ${esc(unfed.join(', '))}. ${bb.homeRun?'Drawn as home runs to the MDF, as you asked below.':'Left unconnected, so nothing is assumed.'}</div>`;
+  if(bk.loose) out += `<div class="bbwarn">${bk.loose} ${esc(bk.looseName)} markup${bk.loose===1?' does':'s do'} not say which closets ${bk.loose===1?'it connects':'they connect'}. In Bluebeam, type the two ends in each one's Comment, like IDF01 to IDF02, and they draw themselves.</div>`;
+  if(unfed.length) out += `<label class="bbopts" style="margin-top:6px"><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bbhome"${bb.homeRun?' checked':''}> Home run closets with no feed to the MDF</span></label>`;
+  return out;
+}
 function bbKindOptions(sel){
   const fams={};
   DEV.filter(d=>d.f!=='infra').forEach(d=>{ (fams[d.f]=fams[d.f]||[]).push(d) });
@@ -5344,6 +5401,7 @@ function bbRender(){
     <div class="sec">Closets</div>
     ${chips?`<div class="bbchips">${chips}</div>`:`<p class="hint">${noClosetCol?'':'No closets found yet.'}</p>`}
     ${warn}
+    ${bbBackboneHtml()}
     <div class="sec">Options</div>
     <div class="bbopts">
       <label><input type="radio" name="bbmode" value="new"${bb.mode==='new'?' checked':''}> Start a new project</label>
@@ -5363,6 +5421,7 @@ function bbRender(){
   document.querySelectorAll('[data-bbtype]').forEach(s=>s.onchange=()=>{ bb.map[s.dataset.bbtype]=s.value; bbRender() });
   document.querySelectorAll('input[name="bbmode"]').forEach(r=>r.onchange=()=>{ bb.mode=r.value; bbRender() });
   document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
+  const hr=document.getElementById('bbhome'); if(hr) hr.onchange=e=>{ bb.homeRun=e.target.checked; bbRender() };
 }
 
 /* Keep the name you used in Bluebeam unless it is just the plain device name. */
@@ -5421,8 +5480,10 @@ async function bbBuild(){
     S.nodes.push(n); return n;
   };
   const link=(a,b,qty,ends)=>S.links.push({id:uid(), from:a.id, to:b.id, media:guessMedia(a.id,b.id), qty:qty||1, label:'', ...(ends||{})});
-  /* Devices hang off a spine down the left of the closet column, each teed in from the side. */
-  const SPINE={fromSide:'bottom', fromOff:-(W/2-16), toSide:'left', toOff:0};
+  /* Devices hang off the closet in their own lanes: the top box takes the lane nearest
+     the boxes and each lower one steps left, so no two runs share a line or cross.
+     The cable tag sits beside its own run, just above where it turns into its box. */
+  const laneOf=(i,n)=>{ const gap=Math.min(7, 26/Math.max(1,n-1)); return -(W/2-14) + (n-i)*gap };
 
   /* Closets: the MDF heads the sheet, IDFs and racks sit in a row under it. */
   const want=[...p.closets.values()];
@@ -5473,10 +5534,36 @@ async function bbBuild(){
     closetNode[c.key]=n;
   });
   const mdf=closetNode.M;
+  const joined=(a,b)=>S.links.some(l=>(l.from===a.id&&l.to===b.id)||(l.to===a.id&&l.from===b.id));
+  const fed=new Set(), outN={};
+  /* The backbone exactly as the file names it: chains stay chains, home runs stay home runs. */
+  for(const bl of (bb.backbone&&bb.backbone.links)||[]){
+    const node=e=>{
+      if(e.type!=='dm') return closetNode[e.key];
+      if(!closetNode.DM){
+        closetNode.DM = (bb.mode==='add' && S.nodes.find(o=>o.type==='dm'))
+          || mk('dm', {tag:'DM', x:snap(mdf.x - W - 90), y:snap(mdf.y)});
+      }
+      return closetNode.DM;
+    };
+    const a=node(bl.a), b=node(bl.b); if(!a||!b) continue;
+    fed.add(bl.a.key); fed.add(bl.b.key);
+    if(joined(a,b)) continue;
+    const sameRow=Math.abs(a.y-b.y)<4;
+    const ends = sameRow ? (a.x<b.x ? {fromSide:'right',fromOff:0,toSide:'left',toOff:0} : {fromSide:'left',fromOff:0,toSide:'right',toOff:0})
+               : b.y>a.y ? {fromSide:'right',fromOff:0,toSide:'top',toOff:0,tagAt:'drop'} : {fromSide:'top',fromOff:0,toSide:'right',toOff:0};
+    /* Several runs leaving one side of a closet each get their own start point. */
+    const sk=a.id+ends.fromSide; outN[sk]=(outN[sk]||0)+1;
+    const k=outN[sk]-1; ends.fromOff = k ? (k%2 ? 1 : -1)*Math.ceil(k/2)*12 : 0;
+    link(a,b,1,ends);
+    const L=S.links[S.links.length-1];
+    if(bl.media) L.media=bl.media;
+    if(bl.ft) L.label=Math.round(bl.ft)+' ft';
+  }
   want.forEach(c=>{
     const n=closetNode[c.key];
-    /* Fiber leaves the MDF's side and drops into the top of each closet, so no run looks chained through another IDF. */
-    if(n!==mdf && !S.links.some(l=>(l.from===mdf.id&&l.to===n.id)||(l.to===mdf.id&&l.from===n.id))) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
+    /* Only when asked: a home run from the MDF to any closet the file gives no feed for. */
+    if(n!==mdf && !fed.has(c.key) && bb.homeRun && !joined(mdf,n)) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
     const ft=p.runs[c.key];
     if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
   });
@@ -5512,7 +5599,7 @@ async function bbBuild(){
         bk.rows.forEach(r=>{ for(let k=0;k<r.qty;k++) n.units.push({label:r.label||'', model:'', note:r.note||''}) });
       }
     }
-    if(parent) link(parent, n, qty, SPINE);
+    if(parent) link(parent, n, qty, {fromSide:'bottom', fromOff:laneOf(i, boxesIn[bk.closet]||1), toSide:'left', toOff:0, tagAt:'turn'});
   }
 
   sel=null; multi=[];
@@ -5545,7 +5632,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.15.0';
+const APP_VERSION='1.16.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5553,6 +5640,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.16.0', d:'2026-12-07', notes:[
+    "Backbone is read from the file, never assumed. Markups named like Fiber MDF to IDF01 or DMARC Fiber to MDF draw that exact run with its length, so daisy chains stay chains. Closets with no named feed are left unconnected and called out, with an option to home run them to the MDF.",
+    "Every device gets its own cable line off the closet, with its tag beside its own run, so nothing overlaps.",
+    "Cable defaults: Cat6 to APs, cameras, drops and paging speakers. Composite to card readers, doors, strikes, REX and push to exit."
+  ]},
   {v:'1.15.0', d:'2026-12-07', notes:[
     "Import reads your closet labels. Text boxes like I6-C01, M-AP1 or I7-D02 place each device in its closet, no Spaces needed, and the boxes show those labels so the riser matches the plan.",
     "Devices on the plan without a label are counted and set to the side, and the import says how many per type.",

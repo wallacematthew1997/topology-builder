@@ -1,11 +1,10 @@
 {
-  "version": "1.15.0",
+  "version": "1.16.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Import reads your closet labels. Text boxes like I6-C01, M-AP1 or I7-D02 place each device in its closet, no Spaces needed, and the boxes show those labels so the riser matches the plan.",
-    "Devices on the plan without a label are counted and set to the side, and the import says how many per type.",
-    "Bluebeam summary rows like Bullet Camera (29) are no longer counted twice, and Total Runs counts dual drops as two.",
-    "Big jobs wrap six closets to a row so the PDF stays readable."
+    "Backbone is read from the file, never assumed. Markups named like Fiber MDF to IDF01 or DMARC Fiber to MDF draw that exact run with its length, so daisy chains stay chains. Closets with no named feed are left unconnected and called out, with an option to home run them to the MDF.",
+    "Every device gets its own cable line off the closet, with its tag beside its own run, so nothing overlaps.",
+    "Cable defaults: Cat6 to APs, cameras, drops and paging speakers. Composite to card readers, doors, strikes, REX and push to exit."
   ]
 }
