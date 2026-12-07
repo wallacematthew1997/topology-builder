@@ -1,10 +1,9 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "date": "2026-12-07",
   "file": "index.html",
   "notes": [
-    "Import asks about names it does not know. They are highlighted at the top, and Build waits until you pick a category or Skip. Your pick is remembered for every future file.",
-    "More common names map on their own: Exterior Camera, Interior Camera, Dome, Turret, 180, 360 and multisensor become cameras; WAP and WiFi become access points; Dual Drop counts as two.",
-    "IDF and MDF markups read as closets, and fiber or uplink markups as backbone runs, instead of being skipped."
+    "Export PDF makes a 3 page Project Infrastructure Overview to go with your proposal: a branded cover with your project photo, a summary page counted straight from the drawing (IDFs, drops, cameras, access points, systems included, backbone architecture), and the network topology.",
+    "New projects use the overview by default. The older client set and field set are still in the Sheet tab."
   ]
 }

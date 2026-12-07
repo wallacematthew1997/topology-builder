@@ -540,6 +540,52 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ptable td{padding:var(--rowpad,3px 5px);border-bottom:.5px solid #C9D2CD}
 .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;border-bottom:1.5px solid #12222C;padding-bottom:5px}
 
+
+/* ---------- Infrastructure overview: cover, summary, topology ---------- */
+.ov{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(--sans);color:#12222C}
+.ov .ovframe{height:7.3in;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.ovcover{border:0}
+.ovhero{height:4.35in;flex:0 0 4.35in;position:relative;overflow:hidden;background:#12222C}
+.ovhero img{width:100%;height:100%;object-fit:cover;display:block}
+.ovhero.blank{background:#12222C;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;display:flex;align-items:flex-end;padding:0 .45in .4in}
+.ovhero.blank .ovmark{color:#fff;font-size:15px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;opacity:.9}
+.ovbar{height:6px;background:#006FFF;flex:0 0 6px}
+.ovcbody{flex:1;display:flex;gap:.5in;padding:.32in .45in .26in;min-height:0}
+.ovcleft{flex:1;display:flex;flex-direction:column;min-width:0}
+.ovkick{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#5A6A73;font-weight:600}
+.ovkick b{color:#006FFF;font-weight:700}
+.ovtitle{font-size:36px;font-weight:700;line-height:1.05;margin-top:10px;letter-spacing:.01em}
+.ovdoc{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#5A6A73;margin-top:9px;font-weight:600}
+.ovcright{width:2.7in;flex:0 0 2.7in;border-left:1.2px solid #D5DCE2;padding-left:.3in;display:flex;flex-direction:column;gap:11px;justify-content:center}
+.ovfield .k{display:block;font-size:7.5px;letter-spacing:.2em;text-transform:uppercase;color:#7A8792;font-weight:600;margin-bottom:2px}
+.ovfield .v{font-size:12.5px;font-weight:600}
+.ovhead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1.5px solid #12222C;padding-bottom:10px}
+.ovh1{font-size:26px;font-weight:700;letter-spacing:.01em}
+.ovh1 small{display:block;font-size:8.5px;letter-spacing:.26em;text-transform:uppercase;color:#006FFF;font-weight:700;margin-bottom:4px}
+.ovproj{font-size:10px;color:#5A6A73;text-align:right;line-height:1.5}
+.ovintro{font-size:11.5px;line-height:1.55;color:#33444F;margin:12px 0 0;max-width:8.6in}
+.ovsec{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#5A6A73;font-weight:700;margin:26px 0 12px}
+.ovtiles{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px}
+.ovtile{border:1px solid #D5DCE2;border-top:5px solid #006FFF;border-radius:4px;padding:20px 20px 18px;background:#F7F9FB}
+.ovtile .n{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ovtile .l{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#5A6A73;font-weight:600;margin-top:10px}
+.ovcols{display:flex;gap:.4in;flex:1;min-height:0}
+.ovcols>div{flex:1;min-width:0}
+.ovsys{list-style:none;margin:0;padding:0}
+.ovsys li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid #E6EBEF;font-size:13px}
+.ovsys li:last-child{border-bottom:0}
+.ovsys li i{width:8px;height:8px;border-radius:2px;background:#006FFF;flex:0 0 8px;transform:translateY(-1px)}
+.ovsys li b{font-weight:700;flex:0 0 auto}
+.ovsys li span{color:#5A6A73;margin-left:auto;font-size:11.5px;text-align:right}
+.ovchain{display:flex;align-items:center;flex-wrap:wrap;gap:8px 7px}
+.ovstep{border:1.2px solid #12222C;border-radius:4px;padding:11px 14px;font-size:12.5px;font-weight:700;background:#fff;text-align:center;line-height:1.2}
+.ovstep small{display:block;font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;color:#7A8792;font-weight:600;margin-top:2px}
+.ovstep.fiber{border-color:#C08A00;color:#8A6300;background:#FFF8E6}
+.ovarrow{color:#9AA6B0;font-size:14px}
+.ovnote{font-size:12px;line-height:1.6;color:#33444F;margin-top:16px}
+.ovnote p{margin:0 0 6px}
+.ovfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #D5DCE2;padding-top:6px;margin-top:10px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#7A8792;font-weight:600}
+.ovfoot b{color:#12222C}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -993,7 +1039,7 @@ const blank = () => ({
     version:'1.0', summary:'', coverImg:'', mapImg:'', mapLink:'', mapCaption:''
   },
   nodes:[], links:[], groups:[],
-  settings:{ tagStyle:'plain', snap:true, pad:2, cableSheet:false, deliverable:'full', route:'step' },
+  settings:{ tagStyle:'plain', snap:true, pad:2, cableSheet:false, deliverable:'overview', route:'step' },
   view:{x:60,y:60,k:1}
 });
 let brand = { name:'Bridge Cable', site:'', phone:'', logo:'' };
@@ -2820,9 +2866,11 @@ function unitEditor(n){
 
 function inspCover(){
   const m=S.meta;
-  return `<p class="hint" style="margin-bottom:10px">Front matter for the client set. Page 1 cover, page 2 your marked map, then the drawing and the list.</p>
+  return `<p class="hint" style="margin-bottom:10px">${S.settings.deliverable==='overview'
+      ? 'The infrastructure overview prints three pages: this cover, a project summary counted from the drawing, and the topology. Client and location come from the Sheet tab.'
+      : 'Front matter for the client set. Page 1 cover, page 2 your marked map, then the drawing and the list.'}</p>
   <div class="fld"><label>Proposal version</label><input data-m="version" value="${esc(m.version||'')}" placeholder="1.0"></div>
-  <div class="fld"><label>Summary of work</label>
+  <div class="fld"><label>Summary of work <span style="font-weight:400;color:var(--u-faint)">(optional, opens the summary page)</span></label>
     <textarea data-m="summary" style="min-height:96px" placeholder="Twenty two cameras, eight access points and card access on four doors across the main building and annex.">${esc(m.summary||'')}</textarea></div>
 
   <div class="sec">Cover photo</div>
@@ -2873,7 +2921,8 @@ function inspCover(){
 
   <div class="sec">What prints</div>
   <div class="fld"><select data-s="deliverable">
-    <option value="full" ${S.settings.deliverable!=='tech'?'selected':''}>Client set: cover, map, drawing, list</option>
+    <option value="overview" ${S.settings.deliverable==='overview'?'selected':''}>Infrastructure overview: cover, summary, topology (3 pages)</option>
+    <option value="full" ${S.settings.deliverable==='full'?'selected':''}>Client set: cover, map, drawing, list</option>
     <option value="tech" ${S.settings.deliverable==='tech'?'selected':''}>Field set: drawing and list only</option>
   </select></div>`;
 }
@@ -4074,6 +4123,117 @@ async function loadBrand(){
 async function saveBrand(){
   try{ await store.set(BRANDKEY, JSON.stringify(brand)) }catch{}
 }
+
+/* =========================================================
+   Infrastructure overview: three pages that travel with the proposal.
+   Everything on the summary is counted from the drawing itself.
+   ========================================================= */
+function overviewPages(m, drawSvg, legend, tb){
+  const sumQ=ks=>S.nodes.filter(n=>ks.includes(n.type)).reduce((a,n)=>a+qtyOf(n),0);
+  const idfs=S.nodes.filter(n=>n.type==='idf').length, mdfs=S.nodes.filter(n=>n.type==='mdf').length;
+  const devices=totalDevices() - idfs - mdfs - S.nodes.filter(n=>n.type==='dm').length;
+  const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
+  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(brand.name||m.drawnBy||'Bridge Cable')}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')} &nbsp; Page ${n} of 3</span></div>`;
+
+  /* Page 1: cover */
+  const cover = `<section class="psheet ov"><div class="ovframe ovcover">
+    ${m.coverImg ? `<div class="ovhero"><img src="${m.coverImg}" alt=""></div>`
+                 : `<div class="ovhero blank"><div class="ovmark">${esc(brand.name||m.drawnBy||'Bridge Cable')}</div></div>`}
+    <div class="ovbar"></div>
+    <div class="ovcbody">
+      <div class="ovcleft">
+        <div class="ovkick"><b>${esc(brand.name||m.drawnBy||'Bridge Cable')}</b></div>
+        <div class="ovtitle">${esc(m.project||'Untitled project')}</div>
+        <div class="ovdoc">Project Infrastructure Overview</div>
+        <div style="flex:1"></div>
+        ${brand.logo?`<div>${brandBlock()}</div>`:''}
+      </div>
+      <div class="ovcright">
+        <div class="ovfield"><span class="k">Client</span><span class="v">${esc(m.client||'—')}</span></div>
+        <div class="ovfield"><span class="k">Project location</span><span class="v">${esc(m.site||'—')}</span></div>
+        <div class="ovfield"><span class="k">Prepared by</span><span class="v">${esc(m.drawnBy||brand.name||'Bridge Cable')}</span></div>
+        <div class="ovfield"><span class="k">Date</span><span class="v">${esc(m.date||'')}${m.version?' &nbsp;·&nbsp; v'+esc(m.version):''}</span></div>
+      </div>
+    </div>
+  </div></section>`;
+
+  /* Page 2: summary */
+  const closetTile = idfs ? {n:idfs, l:idfs===1?'IDF Location':'IDF Locations'} : {n:mdfs+idfs, l:'Network Closets'};
+  const pool=[
+    {k:['drop'], l:'Data Drops'}, {k:['cam','ptz'], l:'Cameras'}, {k:['ap'], l:'Access Points'},
+    {k:['spk','ispk'], l:'Paging Speakers'}, {k:['rdr'], l:'Access Controlled Doors'},
+    {k:['mon','prj'], l:'Displays'}, {k:['wap'], l:'Wireless Bridges'}, {k:['mic','ctl','cvt','enc','vsw','mix'], l:'AV Devices'}
+  ].map(t=>({n:sumQ(t.k), l:t.l})).filter(t=>t.n>0).slice(0,3);
+  const tiles=[closetTile, ...pool];
+
+  const isCloset=n=>n && ['mdf','idf'].includes(n.type);
+  const fiberRuns=S.links.filter(l=>['smf','mmf'].includes(l.media) && isCloset(ent(l.from)) && isCloset(ent(l.to)));
+  const sys=[];
+  const drops=sumQ(['drop']);
+  if(mdfs||idfs||drops) sys.push(['Network & Fiber', [mdfs?'MDF':'', idfs?plural(idfs,'IDF'):'', fiberRuns.length?plural(fiberRuns.length,'fiber run'):'', drops?plural(drops,'data drop'):''].filter(Boolean).join(', ')]);
+  const aps=sumQ(['ap']), wb=sumQ(['wap']);
+  if(aps||wb) sys.push(['Wireless Connectivity', [aps?plural(aps,'access point'):'', wb?plural(wb,'wireless bridge'):''].filter(Boolean).join(', ')]);
+  const cams=sumQ(['cam','ptz']), nvr=sumQ(['nvr']);
+  if(cams||nvr) sys.push(['Video Surveillance', [cams?plural(cams,'camera'):'', nvr?plural(nvr,'recorder'):''].filter(Boolean).join(', ')]);
+  const spk=sumQ(['spk','ispk']), amp=sumQ(['amp','mix']);
+  if(spk||amp) sys.push(['Paging & Audio', [spk?plural(spk,'speaker'):'', amp?plural(amp,'amplifier'):''].filter(Boolean).join(', ')]);
+  const doors=Math.max(sumQ(['rdr']), sumQ(['door']), sumQ(['strike']));
+  if(doors||sumQ(['acp'])) sys.push(['Access Control', doors?plural(doors,'controlled door'):'Access panel']);
+  const alarm=sumQ(['alm','kp','md','dc','gb','sir']);
+  if(alarm) sys.push(['Intrusion Detection', plural(alarm,'device')]);
+  const av=sumQ(['mon','prj','mic','ctl','cvt','enc','vsw','int']);
+  if(av) sys.push(['Audio Visual & Communications', plural(av,'device')]);
+  const pwr=sumQ(['ups','pdu','ps']);
+  if(pwr) sys.push(['Power Protection', plural(pwr,'unit')]);
+
+  /* Architecture: read from how the closets are actually cabled */
+  const hasDm=S.nodes.some(n=>n.type==='dm');
+  const closetLinks=S.links.filter(l=>isCloset(ent(l.from)) && isCloset(ent(l.to)));
+  const fromMdf=closetLinks.filter(l=>[ent(l.from),ent(l.to)].some(n=>n.type==='mdf')).length;
+  const chained=closetLinks.filter(l=>ent(l.from).type==='idf' && ent(l.to).type==='idf').length;
+  const fedIds=new Set(closetLinks.flatMap(l=>[l.from,l.to]));
+  const unfed=S.nodes.filter(n=>n.type==='idf' && !fedIds.has(n.id)).length;
+  const media=fiberRuns.length ? 'Fiber backbone' : closetLinks.length ? 'Backbone' : '';
+  const steps=[
+    hasDm ? `<div class="ovstep">Demarc<small>Service entrance</small></div>` : '',
+    mdfs ? `<div class="ovstep">MDF<small>Main closet</small></div>` : '',
+    media && idfs ? `<div class="ovstep fiber">${media}<small>${plural(closetLinks.length,'run')}</small></div>` : '',
+    idfs ? `<div class="ovstep">${plural(idfs,'IDF')}<small>Distributed closets</small></div>` : '',
+    devices>0 ? `<div class="ovstep">${devices} devices<small>Endpoints</small></div>` : ''
+  ].filter(Boolean).join('<span class="ovarrow">→</span>');
+  const notes=[];
+  const runsOut = fromMdf===1 ? 'One backbone run leaves the MDF' : `${fromMdf} backbone runs leave the MDF`;
+  if(chained) notes.push(`IDFs are daisy chained. ${runsOut} and continues closet to closet.`.replace('runs leave the MDF and continues','runs leave the MDF and continue'));
+  else if(fromMdf && !unfed) notes.push('Each IDF is fed directly from the MDF as a home run.');
+  else if(fromMdf) notes.push(`${runsOut}.`);
+  if(unfed) notes.push(`Backbone routing to ${plural(unfed,'IDF')} is to be confirmed.`);
+  if(idfs) notes.push('Each device is cabled back to the closet that serves its area, shown on the next page.');
+
+  const summary = `<section class="psheet ov"><div class="ovframe">
+    <div class="ovhead"><div class="ovh1"><small>Project Summary</small>Infrastructure at a glance</div>
+      <div class="ovproj">${esc(m.project||'')}<br>${esc(m.client||'')}${m.site?' &nbsp;·&nbsp; '+esc(m.site):''}</div></div>
+    ${m.summary?`<p class="ovintro">${esc(m.summary)}</p>`:''}
+    <div class="ovsec">At a glance</div>
+    <div class="ovtiles" style="--n:${tiles.length}">${tiles.map(t=>`<div class="ovtile"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
+    <div class="ovcols">
+      <div><div class="ovsec">Systems included</div>
+        <ul class="ovsys">${sys.map(s=>`<li><i></i><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('') || '<li>Systems to be confirmed</li>'}</ul></div>
+      <div><div class="ovsec">Infrastructure architecture</div>
+        <div class="ovchain">${steps || '<div class="ovstep">To be confirmed</div>'}</div>
+        <div class="ovnote">${notes.map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
+    </div>
+    ${foot(2)}
+  </div></section>`;
+
+  /* Page 3: topology, the drawing with its title block */
+  const topo = `<section class="psheet"><div class="pframe">
+      <div class="phead"><div class="ptitle">Network Topology</div></div>
+      ${legend}
+      <div class="pdraw">${drawSvg}</div>
+      ${tb.replace('<span class="k">Sheet</span>Drawing','<span class="k">Page</span>3 of 3')}
+    </div></section>`;
+  return cover + summary + topo;
+}
 function brandBlock(){
   if(!(brand.logo||brand.name||brand.site||brand.phone)) return '';
   return `<div class="pbrand">
@@ -4745,6 +4905,10 @@ function buildPrint(){
       <div class="tbbrand">${brandBlock()}</div>
     </div>`;
 
+  if(S.settings.deliverable==='overview'){
+    document.getElementById('printRoot').innerHTML = overviewPages(m, drawSvg, legend, tb);
+    return;
+  }
   const full = S.settings.deliverable!=='tech';
   const cover = !full ? '' : `
     <section class="psheet"><div class="pframe pcover">
@@ -5655,7 +5819,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.17.0';
+const APP_VERSION='1.18.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -5663,6 +5827,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.18.0', d:'2026-12-07', notes:[
+    "Export PDF makes a 3 page Project Infrastructure Overview to go with your proposal: a branded cover with your project photo, a summary page counted straight from the drawing (IDFs, drops, cameras, access points, systems included, backbone architecture), and the network topology.",
+    "New projects use the overview by default. The older client set and field set are still in the Sheet tab."
+  ]},
   {v:'1.17.0', d:'2026-12-07', notes:[
     "Import asks about names it does not know. They are highlighted at the top, and Build waits until you pick a category or Skip. Your pick is remembered for every future file.",
     "More common names map on their own: Exterior Camera, Interior Camera, Dome, Turret, 180, 360 and multisensor become cameras; WAP and WiFi become access points; Dual Drop counts as two.",

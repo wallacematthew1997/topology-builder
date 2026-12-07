@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.18.0
+
+2026-12-07
+
+* Export PDF makes a 3 page Project Infrastructure Overview to go with your proposal: a branded cover with your project photo, a summary page counted straight from the drawing (IDFs, drops, cameras, access points, systems included, backbone architecture), and the network topology.
+* New projects use the overview by default. The older client set and field set are still in the Sheet tab.
+
 ## v1.17.0
 
 2026-12-07
