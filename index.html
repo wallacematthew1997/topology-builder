@@ -708,11 +708,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dkbrand{display:flex;align-items:center;gap:12px}
 .dkbrand img{height:34px;max-width:1.8in;object-fit:contain;background:var(--bpaper);padding:6px 9px}
 .dkbrand b{font-family:var(--hf);font-size:15px;color:#fff;letter-spacing:0;text-transform:none;font-weight:600}
-.dkmid{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
-.dkeye{font-family:var(--mf);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ba);margin-bottom:18px}
-.dkt{font-size:64px;line-height:1.02;color:#fff;max-width:9in;text-wrap:balance}
+.dkmid{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 0}
+.dkeye{font-family:var(--mf);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ba);margin-bottom:12px}
+.dkphoto{flex:0 0 3.4in;margin-top:.22in;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.2);
+  background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.01));display:flex;align-items:flex-end;padding:16px 18px;box-sizing:border-box}
+.dkphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dkphoto span{font-family:var(--mf);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.dkt{font-size:46px;line-height:1.02;color:#fff;max-width:9in;text-wrap:balance}
 .dkt .hl{color:var(--ba)}
-.dksub{font-size:15px;color:rgba(255,255,255,.75);margin-top:16px}
+.dksub{font-size:14px;color:rgba(255,255,255,.75);margin-top:10px}
 .dkfields{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
 .dkfields .k{display:block;font-family:var(--mf);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px}
 .dkfields .v{font-family:var(--mf);font-size:11.5px;color:#fff}
@@ -2639,11 +2643,12 @@ function inspPage(){
       <div class="row3"><button class="mini" id="coverCrop">Adjust crop</button><button class="mini" id="coverPick">Replace</button>
         <button class="mini danger" id="coverClear">Remove</button></div>`
      :`<button class="mini" id="coverPick">Choose a photo</button>
-       <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the cover uses a Bridge Cable panel.</p>`}`;
+       <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the photo spot shows a plain navy panel.</p>`}`;
   return pageSwitch() + `
     <p class="pvnote">Page 4 closes the proposal: the closet and endpoint counts come from the drawing, and the closing banner uses this client's name.</p>
-    <p class="hint">The four cards, closing banner and field photos are the same on every project, so they live in Settings.</p>
-    <button class="mini" id="p4settings" style="width:100%;margin-top:6px">Edit page 4 content in Settings</button>`;
+    <label class="pginc" style="margin:4px 0 6px"><input type="checkbox" id="p4own"${m.p4?' checked':''}> Custom wording for this project only</label>
+    <p class="hint" style="margin:0 0 10px">${m.p4?'Edits below stay on this project. Uncheck to go back to the company wording.':'Edits below change the company wording, used on every project that has no custom wording.'}</p>
+    <div id="p4ed">${p4Editor(p4Content(m.p4?'proj':'defs'), 1)}</div>`;
 }
 /* Show page 1 or 2 as it will print, scaled to fit where the drawing sits. */
 function renderPagePreview(){
@@ -2681,7 +2686,12 @@ function renderInspector(){
                : activeTab==='rack'   ? inspRack()
                : activeTab==='cover'  ? inspCover() : inspSched();
   wireInspector();
-  const p4s=el.querySelector('#p4settings'); if(p4s) p4s.onclick=openSettings;
+  const p4e=el.querySelector('#p4ed'); if(p4e) p4Bind(p4e, S.meta.p4?'proj':'defs');
+  const p4o=el.querySelector('#p4own'); if(p4o) p4o.onchange=()=>{
+    if(p4o.checked) S.meta.p4=p4Content('defs');
+    else if(confirm('Drop this project\'s custom page 4 wording and use the company wording?')) delete S.meta.p4;
+    else { p4o.checked=true; return }
+    touch(); renderInspector(); renderPagePreview() };
   const inc=el.querySelector('#pgInc');
   if(inc) inc.onchange=()=>{
     S.settings.pages=pagesOn();
@@ -4476,19 +4486,7 @@ function renderSettings(){
       <span style="display:flex;gap:6px"><button class="mini" data-look="kickoff">Kickoff deck</button><button class="mini" data-look="classic">Classic white</button></span>
     </div>
     <div class="sec">Page 4: Execution, Closeout &amp; Standards</div>
-    ${(()=>{ const c=p4Content(); return `
-    <p class="hint" style="margin:0 0 8px">One bullet per line. Wrap the bold lead in **double stars**. {clientName} fills in with the client, or the project when there is no client.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">${c.cards.map((d,i)=>`<div class="fld"><label>Card ${i+1}${i===0?' (with field photos)':''}</label>
-      <input data-p4k="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px" placeholder="Title">
-      <input data-p4k="${i}" data-p4f="s" value="${esc(d.s)}" style="font-style:italic;margin-bottom:6px" placeholder="Subhead">
-      <textarea data-p4k="${i}" data-p4f="b" style="min-height:120px" placeholder="One line per bullet">${esc(d.b.join('\n'))}</textarea></div>`).join('')}</div>
-    <div class="row2"><div class="fld"><label>Closing banner, bold</label><input data-p4c="callHead" value="${esc(c.callHead)}"></div>
-      <div class="fld"><label>Closing banner, italic</label><input data-p4c="callSub" value="${esc(c.callSub)}"></div></div>
-    <div class="fld"><label>Field proof photos (up to 3)</label>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">${c.photos.map((src,i)=>`<div style="position:relative"><img src="${src}" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--u-line);display:block">
-        <button class="mini danger" data-p4x="${i}" style="position:absolute;top:4px;right:4px;padding:2px 7px">&times;</button></div>`).join('')}
-        ${c.photos.length<3?`<button class="mini" id="p4add" style="width:120px;height:80px;border-style:dashed">Add photo</button>`:''}</div>
-      <p class="hint" style="margin-top:6px">Technician testing a rack, a dressed patch panel, a clean pathway.</p></div>` })()}
+    ${p4Editor(p4Content('defs'), 2)}
     <div class="sec">New project defaults</div>
     <div class="row2">
       <div class="fld"><label>Prepared by</label><input data-d="drawnBy" value="${esc(defs.drawnBy||'')}"></div>
@@ -4516,12 +4514,7 @@ function renderSettings(){
   b.querySelectorAll('[data-col]').forEach(i=>i.oninput=()=>setCol(i.dataset.col, i.value));
   b.querySelectorAll('[data-colhex]').forEach(i=>i.oninput=()=>setCol(i.dataset.colhex, i.value.trim().startsWith('#')?i.value.trim():'#'+i.value.trim()));
   b.querySelectorAll('[data-look]').forEach(x=>x.onclick=()=>{ defs.colors=Object.assign({},LOOKS[x.dataset.look]); saveDefs(); applyLook(); render(); renderPagePreview(); renderSettings() });
-  const p4save=c=>{ defs.p4=c; saveDefs(); renderPagePreview() };
-  b.querySelectorAll('[data-p4k]').forEach(i=>i.oninput=()=>{ const c=p4Content(); const d=c.cards[+i.dataset.p4k];
-    if(i.dataset.p4f==='b') d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); else d[i.dataset.p4f]=i.value; p4save(c) });
-  b.querySelectorAll('[data-p4c]').forEach(i=>i.oninput=()=>{ const c=p4Content(); c[i.dataset.p4c]=i.value; p4save(c) });
-  b.querySelectorAll('[data-p4x]').forEach(x=>x.onclick=()=>{ const c=p4Content(); c.photos.splice(+x.dataset.p4x,1); p4save(c); renderSettings() });
-  const pa=b.querySelector('#p4add'); if(pa) pa.onclick=()=>pickImage('proof');
+  p4Bind(b, 'defs');
   b.querySelectorAll('[data-dp]').forEach(i=>i.onchange=()=>{ defs.pages=Object.assign({},defs.pages,{[i.dataset.dp]:i.checked}); saveDefs() });
   b.querySelector('#setLogo').onclick=()=>pickImage('logo');
   const x=b.querySelector('#setLogoX'); if(x) x.onclick=()=>{ brand.logo=''; saveBrand(); renderSettings(); renderPagePreview() };
@@ -4602,13 +4595,43 @@ const P4_0={
   callSub:'— We want to be your low-voltage partner on future builds, expansions, and service.',
   photos:[]
 };
-function p4Content(){
-  const d=defs.p4||{};
+/* src 'defs' is the company default; otherwise this project's own wording when it has one. */
+function p4Content(src){
+  const d=(src==='defs' ? defs.p4 : (S.meta.p4 || defs.p4)) || {};
   const cards=(d.cards&&d.cards.length===4?d.cards:P4_0.cards).map((x,i)=>({t:x.t||'', s:x.s||'', b:(x.b||[]).slice(), photos:i===0}));
   return { cards,
     callHead: d.callHead!==undefined ? d.callHead : P4_0.callHead,
     callSub:  d.callSub!==undefined  ? d.callSub  : P4_0.callSub,
     photos:(d.photos||[]).slice(0,3) };
+}
+/* One editor for page 4, used in Settings (company default) and on the Page tab. */
+let p4Where='defs';
+function p4Editor(c, cols){
+  return `<p class="hint" style="margin:0 0 8px">One bullet per line. Wrap the bold lead in **double stars**. {clientName} fills in with the client, or the project when there is no client.</p>
+    <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px 12px">${c.cards.map((d,i)=>`<div class="fld"><label>Card ${i+1}${i===0?' (with field photos)':''}</label>
+      <input data-p4k="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px" placeholder="Title">
+      <input data-p4k="${i}" data-p4f="s" value="${esc(d.s)}" style="font-style:italic;margin-bottom:6px" placeholder="Subhead">
+      <textarea data-p4k="${i}" data-p4f="b" style="min-height:110px" placeholder="One line per bullet">${esc(d.b.join('\n'))}</textarea></div>`).join('')}</div>
+    <div class="fld"><label>Closing banner, bold</label><input data-p4c="callHead" value="${esc(c.callHead)}"></div>
+    <div class="fld"><label>Closing banner, italic</label><input data-p4c="callSub" value="${esc(c.callSub)}"></div>
+    <div class="fld"><label>Field proof photos (up to 3)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${c.photos.map((src,i)=>`<div style="position:relative"><img src="${src}" style="width:96px;height:66px;object-fit:cover;border-radius:4px;border:1px solid var(--u-line);display:block">
+        <button class="mini danger" data-p4x="${i}" style="position:absolute;top:3px;right:3px;padding:1px 6px">&times;</button></div>`).join('')}
+        ${c.photos.length<3?`<button class="mini" data-p4add style="width:96px;height:66px;border-style:dashed">Add photo</button>`:''}</div>
+      <p class="hint" style="margin-top:6px">Technician testing a rack, a dressed patch panel, a clean pathway.</p></div>`;
+}
+function p4Store(where, c){
+  if(where==='proj'){ S.meta.p4=c; touch() } else { defs.p4=c; saveDefs() }
+  renderPagePreview();
+}
+function p4Bind(root, where){
+  const get=()=>p4Content(where==='proj'?'proj':'defs');
+  root.querySelectorAll('[data-p4k]').forEach(i=>i.oninput=()=>{ const c=get(); const d=c.cards[+i.dataset.p4k];
+    if(i.dataset.p4f==='b') d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); else d[i.dataset.p4f]=i.value; p4Store(where,c) });
+  root.querySelectorAll('[data-p4c]').forEach(i=>i.oninput=()=>{ const c=get(); c[i.dataset.p4c]=i.value; p4Store(where,c) });
+  root.querySelectorAll('[data-p4x]').forEach(x=>x.onclick=()=>{ const c=get(); c.photos.splice(+x.dataset.p4x,1); p4Store(where,c);
+    where==='proj'?renderInspector():renderSettings() });
+  root.querySelectorAll('[data-p4add]').forEach(x=>x.onclick=()=>{ p4Where=where; pickImage('proof') });
 }
 /* **bold lead** inside a bullet */
 function p4md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>') }
@@ -4673,9 +4696,11 @@ function overviewSections(m, drawSvg, legend, tb){
 
   /* Page 1: cover. No photo gives the navy kickoff cover. */
   const b0=curBrand();
-  const dark = `<section class="psheet ov ovdark"><div class="ovframe">
+  const cover = `<section class="psheet ov ovdark"><div class="ovframe">
     <div class="dktop"><div class="dkbrand">${b0.logo?`<img src="${b0.logo}" alt="">`:''}<b>${esc(co)}</b></div>
       <span>${esc([m.project, m.site].filter(Boolean).join(' · '))}</span></div>
+    <div class="dkphoto">${m.coverImg?`<img src="${m.coverImg}" alt="">`
+      :`<span>${esc(defs.heroBadge||'Enterprise infrastructure · Data · Security · Fiber')}</span>`}</div>
     <div class="dkmid"><div class="dkeye">Project Infrastructure Overview</div>
       <div class="dkt">${tt(m.project||'Untitled project')}</div>
       ${m.client?`<div class="dksub">Prepared for ${esc(m.client)}</div>`:''}</div>
@@ -4684,30 +4709,6 @@ function overviewSections(m, drawSvg, legend, tb){
       <div><span class="k">Prepared for</span><span class="v">${esc(m.client||'—')}</span></div>
       <div><span class="k">Location</span><span class="v">${esc(m.site||'—')}</span></div>
       <div><span class="k">Date</span><span class="v">${esc(m.date||'')}${m.version?' · v'+esc(verNum(m.version)):''}</span></div>
-    </div>
-  </div></section>`;
-  const cover = !m.coverImg ? dark : `<section class="psheet ov"><div class="ovframe ovcover">
-    ${m.coverImg ? `<div class="ovhero"><img src="${m.coverImg}" alt=""></div><div class="ovbar"></div>`
-                 : `<div class="hero-fallback"><div class="hero-grid"></div><div class="hero-glow"></div>
-                      <div class="hero-badge">${esc(defs.heroBadge||'ENTERPRISE INFRASTRUCTURE • DATA • SECURITY • FIBER')}</div></div>`}
-    <div class="ovcbody">
-      <div class="ovcleft">
-        <div class="ovkick"><b>${esc(co)}</b></div>
-        <div class="ovtitle">${tt(m.project||'Untitled project')}</div>
-        <div class="ovdoc">Project Infrastructure Overview</div>
-        <div style="flex:1"></div>
-        ${(()=>{ const b=curBrand(); if(!(b.logo||b.name||b.phone||b.site)) return '';
-          return `<div class="ovco">${b.logo?`<img src="${b.logo}" alt="">`:''}<div>
-            ${b.name?`<b>${esc(b.name)}</b>`:''}
-            ${(b.phone||b.site)?`<span>${[b.phone,b.site].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ')}</span>`:''}</div></div>` })()}
-      </div>
-      <div class="ovcright">
-        <div class="ovfield"><span class="k">Project</span><span class="v">${esc(m.project||'Untitled project')}</span></div>
-        <div class="ovfield"><span class="k">Client</span><span class="v">${esc(m.client||'—')}</span></div>
-        <div class="ovfield"><span class="k">Project location</span><span class="v">${esc(m.site||'—')}</span></div>
-        <div class="ovfield"><span class="k">Prepared by</span><span class="v">${esc(m.drawnBy||curBrand().name||'Bridge Cable')}</span></div>
-        <div class="ovfield"><span class="k">Date</span><span class="v">${esc(m.date||'')}${m.version?' &nbsp;·&nbsp; Version '+esc(verNum(m.version)):''}</span></div>
-      </div>
     </div>
   </div></section>`;
 
@@ -5290,7 +5291,7 @@ const CROP={
   coverImg:{orig:'coverOrig', crop:'coverCrop', title:'Cover photo', out:3000, shapes:[['hero','Cover shape']]},
   mapImg:  {orig:'mapOrig',   crop:'mapCrop',   title:'Site plan',   out:3000, shapes:[['fit','Fit map area'],['free','Free'],['orig','Whole image']]}
 };
-function heroAspect(){ return 10/4.4 }
+function heroAspect(){ return 10/3.4 }
 /* The map area changes with the scope strip, so measure it from the real page. */
 function mapAspect(){
   try{
@@ -5453,8 +5454,8 @@ document.getElementById('imgIn').onchange=async e=>{
     if(imgTarget==='logo'){
       brand.logo=await readImage(f, 600); await saveBrand(); renderSettings();
     } else if(imgTarget==='proof'){
-      const c=p4Content(); c.photos.push(await readImage(f, 1400)); c.photos=c.photos.slice(0,3);
-      defs.p4=c; await saveDefs(); renderSettings(); renderPagePreview();
+      const c=p4Content(p4Where==='proj'?'proj':'defs'); c.photos.push(await readImage(f, 1400)); c.photos=c.photos.slice(0,3);
+      p4Store(p4Where, c); p4Where==='proj' ? renderInspector() : renderSettings();
     } else if(imgTarget==='ownLogo'){
       S.meta.brandOwn=S.meta.brandOwn||Object.assign({}, brand);
       S.meta.brandOwn.logo=await readImage(f, 600); touch();
@@ -6394,7 +6395,7 @@ function bbRender(){
     ${bbBackboneHtml()}
     <div class="sec">Options</div>
     <div class="bbopts">
-      <label><input type="radio" name="bbmode" value="new"${bb.mode==='new'?' checked':''}> Start a new project</label>
+      <label><input type="radio" name="bbmode" value="new"${bb.mode==='new'?' checked':''}> ${S.nodes.length?'Start a new project':'Build into this project'}</label>
       <label><input type="radio" name="bbmode" value="add"${bb.mode==='add'?' checked':''}${S.nodes.length?'':' disabled'}> Add to this drawing</label>
       <label><input type="checkbox" id="bbgroup"${bb.group?' checked':''}> One box per kind per closet, with a count</label>
     </div>`;
@@ -6455,11 +6456,11 @@ async function bbBuild(){
   for(const t of (bb.picked||[])){ const k=bb.map[t]; if(k && k!==BB_ASK) bbSaved[t.toLowerCase()]=k }
   bbStoreSaved();
 
-  if(bb.mode==='new'){
-    if(dirty && S.nodes.length) await saveProject(true);
+  /* The project keeps its own name. An empty project is filled in place; a new one starts Untitled. */
+  if(bb.mode==='new' && (S.nodes.length || S.groups.length)){
+    if(dirty) await saveProject(true);
     S=blank(); view=S.view;
-    S.meta.project=bb.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
-    document.getElementById('projName').value=S.meta.project;
+    document.getElementById('projName').value=S.meta.project||'';
   } else pushUndo();
 
   const colW=W+110, rowGap=H+24;
@@ -6626,7 +6627,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.30.0';
+const APP_VERSION='1.31.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6634,6 +6635,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.31.0', d:'2026-12-07', notes:[
+    "Cover is always the navy kickoff cover with a photo spot across the top. Without a photo the spot shows a plain navy panel.",
+    "Bluebeam import keeps the project name. An empty project is filled in place; a new project starts Untitled.",
+    "Page 4 wording and field photos are editable right on the Page tab, either company wide or as custom wording for this project only."
+  ]},
   {v:'1.30.0', d:'2026-12-07', notes:[
     "Kickoff deck details: Archivo headings, JetBrains Mono labels, two tone titles with the last word in blue, Section 02 eyebrows and 02 / 04 page counters.",
     "Cards are square with navy outlines, numbered 01 to 04 on page 4.",
