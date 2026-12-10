@@ -2,6 +2,15 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.32.0
+
+2026-12-10
+
+* Import asks where devices with no closet go. Pick a closet for each, set them all at once, or skip and cable them later. The Topology page reminds you which ones are still loose.
+* A project with nothing on it leaves out the Site Plan page, and page 4 hides the count cards when they are all zero.
+* Page numbers show once, at the top (02 / 04).
+* The closing banner uses the project name: Let's build Metro Warehouse right.
+
 ## v1.31.0
 
 2026-12-07

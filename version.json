@@ -1,10 +1,11 @@
 {
-  "version": "1.31.0",
-  "date": "2026-12-07",
+  "version": "1.32.0",
+  "date": "2026-12-10",
   "file": "index.html",
   "notes": [
-    "Cover is always the navy kickoff cover with a photo spot across the top. Without a photo the spot shows a plain navy panel.",
-    "Bluebeam import keeps the project name. An empty project is filled in place; a new project starts Untitled.",
-    "Page 4 wording and field photos are editable right on the Page tab, either company wide or as custom wording for this project only."
+    "Import asks where devices with no closet go. Pick a closet for each, set them all at once, or skip and cable them later. The Topology page reminds you which ones are still loose.",
+    "A project with nothing on it leaves out the Site Plan page, and page 4 hides the count cards when they are all zero.",
+    "Page numbers show once, at the top (02 / 04).",
+    "The closing banner uses the project name: Let's build Metro Warehouse right."
   ]
 }

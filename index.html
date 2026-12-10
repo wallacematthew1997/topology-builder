@@ -2616,6 +2616,9 @@ function inspPage(){
   const m=S.meta;
   if(pgKey()==='topology') return pageSwitch()
     + (topoReady()?'':'<p class="hint" style="margin:-6px 0 12px;color:var(--u-warn)">Until a closet is cabled to something, this page stays out of the PDF.</p>')
+    + (()=>{ const lo=looseDevices(); if(!lo.length) return '';
+        const q=lo.reduce((a,n)=>a+qtyOf(n),0);
+        return `<p class="hint" style="margin:-6px 0 12px;color:var(--u-warn)">${q} device${q===1?' has':'s have'} no closet yet and ${q===1?'is':'are'} left off this page: ${esc([...new Set(lo.map(n=>n.name||DEVBY[n.type].n))].join(', '))}. Drag a cable from a closet to ${q===1?'it':'each'} when you are ready.</p>` })()
     + inspDevice();
   if(pgKey()==='map') return pageSwitch() + `
     <div class="fld"><label>Page title</label><input data-m="mapCaption" value="${esc(m.mapCaption||'')}" placeholder="Network Map"></div>
@@ -2645,7 +2648,7 @@ function inspPage(){
      :`<button class="mini" id="coverPick">Choose a photo</button>
        <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the photo spot shows a plain navy panel.</p>`}`;
   return pageSwitch() + `
-    <p class="pvnote">Page 4 closes the proposal: the closet and endpoint counts come from the drawing, and the closing banner uses this client's name.</p>
+    <p class="pvnote">Page 4 closes the proposal: the closet and endpoint counts come from the drawing, and the closing banner uses this project's name.</p>
     <label class="pginc" style="margin:4px 0 6px"><input type="checkbox" id="p4own"${m.p4?' checked':''}> Custom wording for this project only</label>
     <p class="hint" style="margin:0 0 10px">${m.p4?'Edits below stay on this project. Uncheck to go back to the company wording.':'Edits below change the company wording, used on every project that has no custom wording.'}</p>
     <div id="p4ed">${p4Editor(p4Content(m.p4?'proj':'defs'), 1)}</div>`;
@@ -4568,9 +4571,15 @@ function topoReady(){
   const cl=n=>n && ['mdf','idf'].includes(n.type);
   return S.links.some(l=>cl(ent(l.from)) || cl(ent(l.to)));
 }
+/* Devices that are not closets and have no cable at all. */
+function looseDevices(){
+  return S.nodes.filter(n=>!['mdf','idf'].includes(n.type) && !S.links.some(l=>l.from===n.id||l.to===n.id));
+}
+/* Page 2 prints once there is a map, a link, or anything on the drawing to explain. */
+function mapReady(){ return !!(S.meta.mapImg || S.meta.mapLink || S.nodes.length) }
 function ovIncluded(){
   const pg=pagesOn();
-  return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='topology' || topoReady()));
+  return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='topology' || topoReady()) && (k!=='map' || mapReady()));
 }
 const P4_0={
   cards:[
@@ -4607,7 +4616,7 @@ function p4Content(src){
 /* One editor for page 4, used in Settings (company default) and on the Page tab. */
 let p4Where='defs';
 function p4Editor(c, cols){
-  return `<p class="hint" style="margin:0 0 8px">One bullet per line. Wrap the bold lead in **double stars**. {clientName} fills in with the client, or the project when there is no client.</p>
+  return `<p class="hint" style="margin:0 0 8px">One bullet per line. Wrap the bold lead in **double stars**. {clientName} fills in with the project name.</p>
     <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px 12px">${c.cards.map((d,i)=>`<div class="fld"><label>Card ${i+1}${i===0?' (with field photos)':''}</label>
       <input data-p4k="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px" placeholder="Title">
       <input data-p4k="${i}" data-p4f="s" value="${esc(d.s)}" style="font-style:italic;margin-bottom:6px" placeholder="Subhead">
@@ -4686,7 +4695,7 @@ function overviewSections(m, drawSvg, legend, tb){
   const idfs=S.nodes.filter(n=>n.type==='idf').length, mdfs=S.nodes.filter(n=>n.type==='mdf').length;
   const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
   const co=curBrand().name||m.drawnBy||'Bridge Cable';
-  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')}${pnum(n)?` &nbsp; Page ${pnum(n)} of ${total}`:''}</span></div>`;
+  const foot=(n)=>`<div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Project Infrastructure Overview</span><span>${esc(m.project||'')}</span></div>`;
   /* Two tone: the given ending, or the last word, in the brand blue. */
   const tt=(t,hl)=>{ t=String(t||''); let i=hl && t.endsWith(hl) ? t.length-hl.length : t.trimEnd().lastIndexOf(' ')+1;
     if(i<=0) return esc(t); return esc(t.slice(0,i))+`<span class="hl">${esc(t.slice(i))}</span>` };
@@ -4771,10 +4780,11 @@ function overviewSections(m, drawSvg, legend, tb){
     {n:mdfs, l:'MDF', keep:true}, {n:idfs, l:idfs===1?'IDF Location':'IDF Locations'},
     {n:endpoints, l:'Devices and Data Locations'}, {n:doors, l:doors===1?'Controlled Door':'Controlled Doors'}
   ].filter(k=>k.keep || k.n>0);
+  if(!kpi.some(k=>k.n>0)) kpi.length=0;
   const tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--bp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const photos=(p4.photos||[]).filter(Boolean).slice(0,3);
-  const who=m.client||m.project||'this project';
-  const fill=t=>String(t||'').replace(/\{clientName\}|\{client\}|\[Client Name\]|\[Project Name\]|\{project\}/gi, who);
+  const who=m.project||m.client||'this project';
+  const fill=t=>String(t||'').replace(/\{clientName\}|\{client\}|\{projectName\}|\[Client Name\]|\[Project Name\]|\{project\}/gi, who);
   const card=(c,i)=>`<div class="p4card">
       <div class="p4n">${two(i+1)}</div><div class="p4t">${esc(c.t)}</div>${c.s?`<div class="p4s">${esc(c.s)}</div>`:''}
       <ul class="p4list">${c.b.filter(Boolean).map(x=>`<li>${tick}<span>${p4md(x)}</span></li>`).join('')}</ul>
@@ -4783,7 +4793,7 @@ function overviewSections(m, drawSvg, legend, tb){
   const ch=fill(p4.callHead), cs=fill(p4.callSub);
   const close = `<section class="psheet ov"><div class="ovframe">
     ${head('Execution, Closeout & Standards','Why '+co,'closeout',co)}
-    <div class="ovtiles" style="--n:${kpi.length};margin-top:14px">${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}</div>
+    ${kpi.length?`<div class="ovtiles" style="--n:${kpi.length};margin-top:14px">`:''}${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}${kpi.length?'</div>':''}
     <div class="p4grid">${p4.cards.map(card).join('')}</div>
     ${(ch||cs)?`<div class="p4callout">${ch?`<b>${tt(ch)}</b>`:''}${cs?` <i>${esc(cs)}</i>`:''}</div>`:''}
     ${foot('closeout')}
@@ -6299,9 +6309,31 @@ function bbPlan(){
       c.num=nx; usedIdf.add(nx); c.code='I'+String(nx).padStart(2,'0');
     } else c.code=c.key;
   }
+  /* Devices with no closet: put them where you picked in the import window, or leave them loose. */
+  bb.place=bb.place||{};
+  const loose=new Map();
+  for(const r of recs){
+    if(r.closet) continue;
+    const k=r.kind+'|'+r.raw, to=bb.place[k];
+    const g=loose.get(k) || {k, kind:r.kind, raw:r.raw, qty:0, to:''}; g.qty+=r.qty; loose.set(k, g);
+    if(to && closets.has(to)){ r.closet=to; closets.get(to).count+=r.qty; unassigned-=r.qty; g.to=to }
+  }
+  bb.loose=[...loose.values()];
   return {recs, runs, closets, unassigned, devices, measuredRuns};
 }
 
+function bbLooseHtml(order){
+  const gs=bb.loose||[]; if(!gs.length) return '';
+  const name=c=>c.type==='mdf'?'MDF':c.type==='rack'?'Rack '+c.num:'IDF'+c.num;
+  const opts=sel=>`<option value="">Skip for now</option>`+order.map(c=>`<option value="${esc(c.key)}"${sel===c.key?' selected':''}>${esc(name(c))}</option>`).join('');
+  const total=gs.reduce((a,g)=>a+g.qty,0);
+  return `<div class="sec">No closet on the drawing</div>
+    <p class="hint" style="margin:0 0 8px">${total} device${total===1?' has':'s have'} no closet. Pick where each goes, or skip and cable ${total===1?'it':'them'} later on the drawing.</p>
+    <table class="tbl bbtbl"><thead><tr><th>Device</th><th class="n">Qty</th><th>Goes to</th></tr></thead><tbody>${gs.map(g=>`<tr><td>${esc(bbBoxName(g.raw,g.kind))}</td><td class="n">${g.qty}</td>
+      <td><select data-bbplace="${esc(g.k)}">${opts(g.to)}</select></td></tr>`).join('')}
+      ${gs.length>1?`<tr><td><b>All of them</b></td><td></td><td><select data-bbplaceall><option value="">Choose…</option>${opts('').replace('Skip for now','Skip all')}</select></td></tr>`:''}
+    </tbody></table>`;
+}
 function bbBackboneHtml(){
   const bk=bb.backbone||{links:[],loose:0};
   const nm=e=>e.type==='dm'?'Demarc':e.type==='mdf'?'MDF':'IDF'+e.num;
@@ -6363,12 +6395,10 @@ function bbRender(){
   const warn = li
     ? `<p class="hint" style="margin-top:6px">Closets read from your text labels (like I6-C01): ${li.count} labels.</p>`
       + (gapTxt?`<div class="bbwarn">${gapTxt}</div>`:'')
-      + (p.unassigned?`<p class="hint">Devices without a closet label are set to the side, not cabled, so you can drag a cable to the right closet.</p>`:'')
+
     : noClosetCol
     ? `<p class="hint" style="margin-top:6px">No closets in this file, so everything homes to the MDF. For a Bluebeam takeoff, draw a Space around the area each IDF serves.</p>`
-    : p.unassigned
-      ? `<div class="bbwarn">${p.unassigned} device${p.unassigned===1?' is':'s are'} not inside any Space. They are placed off to the side, not cabled, so you can drag a cable to the right closet.</div>`
-      : '';
+    : '';
   document.getElementById('bbbody').innerHTML=`
     <details class="bbcols"${bb.showCols?' open':''}>
     <summary>Columns <span>picked automatically, change if needed</span></summary>
@@ -6392,6 +6422,7 @@ function bbRender(){
     <div class="sec">Closets</div>
     ${chips?`<div class="bbchips">${chips}</div>`:`<p class="hint">${noClosetCol?'':'No closets found yet.'}</p>`}
     ${warn}
+    ${bbLooseHtml(order)}
     ${bbBackboneHtml()}
     <div class="sec">Options</div>
     <div class="bbopts">
@@ -6412,6 +6443,10 @@ function bbRender(){
   });
   document.querySelectorAll('[data-bbtype]').forEach(s=>s.onchange=()=>{ bb.map[s.dataset.bbtype]=s.value; (bb.picked=bb.picked||new Set()).add(s.dataset.bbtype); bbRender() });
   document.querySelectorAll('input[name="bbmode"]').forEach(r=>r.onchange=()=>{ bb.mode=r.value; bbRender() });
+  document.querySelectorAll('[data-bbplace]').forEach(s=>s.onchange=()=>{ bb.place[s.dataset.bbplace]=s.value; bbRender() });
+  const pall=document.querySelector('[data-bbplaceall]'); if(pall) pall.onchange=()=>{
+    if(pall.selectedIndex===0) return;
+    (bb.loose||[]).forEach(g=>bb.place[g.k]=pall.value); bbRender() };
   document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
   const hr=document.getElementById('bbhome'); if(hr) hr.onchange=e=>{ bb.homeRun=e.target.checked; bbRender() };
 }
@@ -6627,7 +6662,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.31.0';
+const APP_VERSION='1.32.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6635,6 +6670,12 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.32.0', d:'2026-12-10', notes:[
+    "Import asks where devices with no closet go. Pick a closet for each, set them all at once, or skip and cable them later. The Topology page reminds you which ones are still loose.",
+    "A project with nothing on it leaves out the Site Plan page, and page 4 hides the count cards when they are all zero.",
+    "Page numbers show once, at the top (02 / 04).",
+    "The closing banner uses the project name: Let's build Metro Warehouse right."
+  ]},
   {v:'1.31.0', d:'2026-12-07', notes:[
     "Cover is always the navy kickoff cover with a photo spot across the top. Without a photo the spot shows a plain navy panel.",
     "Bluebeam import keeps the project name. An empty project is filled in place; a new project starts Untitled.",
