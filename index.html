@@ -2694,6 +2694,8 @@ function inspPage(){
     <button class="btn-go" id="fieldPdf" style="width:100%;margin-top:6px">Export field sheet PDF</button>
     ${S.settings.deliverable!=='overview'?'<p class="hint" style="color:var(--u-warn)">Switch the deliverable to the infrastructure overview to use this page.</p>':''}`;
   if(pgKey()==='topology') return pageSwitch()
+    + `<button class="btn-go" id="topoImport" style="width:100%;margin:0 0 6px">Import Bluebeam CSV or file</button>
+       <p class="hint" style="margin:0 0 12px">A Bluebeam Markups List (CSV or XLSX) builds the riser. A saved project file opens as is.</p>`
     + (topoReady()?'':'<p class="hint" style="margin:-6px 0 12px;color:var(--u-warn)">Until a closet is cabled to something, this page stays out of the PDF.</p>')
     + (()=>{ const lo=looseDevices(); if(!lo.length) return '';
         const q=lo.reduce((a,n)=>a+qtyOf(n),0);
@@ -2768,6 +2770,7 @@ function renderInspector(){
                : activeTab==='rack'   ? inspRack()
                : activeTab==='cover'  ? inspCover() : inspSched();
   wireInspector();
+  const tim=el.querySelector('#topoImport'); if(tim) tim.onclick=()=>{ const f=document.getElementById('fileIn'); f.value=''; f.click() };
   const fpd=el.querySelector('#fieldPdf'); if(fpd) fpd.onclick=()=>exportPDF(true);
   const p4e=el.querySelector('#p4ed'); if(p4e) p4Bind(p4e, S.meta.p4?'proj':'defs');
   const p4o=el.querySelector('#p4own'); if(p4o) p4o.onchange=()=>{
@@ -6833,7 +6836,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.4';
+const APP_VERSION='1.33.5';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6841,6 +6844,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.5', d:'2026-12-11', notes:[
+    "Page 3 (Topology) has an Import Bluebeam CSV or file button at the top of the right panel."
+  ]},
   {v:'1.33.4', d:'2026-12-11', notes:[
     "Field sheet: the navy card reads Full, and Not for the client is gone from the top right."
   ]},

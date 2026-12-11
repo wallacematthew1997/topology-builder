@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.33.5
+
+2026-12-11
+
+* Page 3 (Topology) has an Import Bluebeam CSV or file button at the top of the right panel.
+
 ## v1.33.4
 
 2026-12-11
