@@ -747,6 +747,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fsnone{margin:0;padding:6px 8px;font-size:9px;color:var(--bm);font-style:italic}
 .fsnotes{padding:4px 8px 8px}
 .fsnotes i{display:block;height:18px;border-bottom:1px solid var(--bl)}
+/* Field sheet totals */
+.fsbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;margin-top:16px;overflow:hidden}
+.fsmx{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bn);font-size:12px;color:#1E293B}
+.fsmx th{background:var(--bn);color:#fff;font-family:var(--mf);font-weight:500;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;padding:8px 8px;text-align:center}
+.fsmx td{padding:7px 8px;border-top:1px solid #E6E8EB;text-align:center;font-family:var(--hf);font-size:15px;font-weight:600;color:var(--bn)}
+.fsmx .cl{text-align:left;width:1%;white-space:nowrap;padding-right:22px}
+.fsmx td.cl b{font-family:var(--hf);font-size:13px}
+.fsmx td.cl small{display:block;font-family:var(--mf);font-size:8px;font-weight:500;color:var(--bm);letter-spacing:.04em}
+.fsmx .ck{width:14px;padding-right:0}
+.fsmx .tt{background:var(--bt)}
+.fsmx th.tt{background:var(--bn)}
+.fsmx .z{color:#CBD5E1;font-weight:400}
+.fsmx tr.warn td{background:#FEF3C7}
+.fsmx tr.warn td.cl b{color:#B45309}
+.fsmx tfoot td{border-top:2px solid var(--bn);background:var(--bt);font-size:16px}
+.fsmx tfoot td.cl{font-family:var(--mf);font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.fsnotesblk{flex:1;min-height:.7in;display:flex;flex-direction:column}
+.fsnotesblk .fsnotes{flex:1;overflow:hidden}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -2643,7 +2661,7 @@ function pageSwitch(){
 function inspPage(){
   const m=S.meta;
   if(pgKey()==='field') return pageSwitch() + `
-    <p class="pvnote">Page 5 is for the crew, not the client. It lists every closet, what it feeds, the labels and the cable, with a box to tick, plus the backbone and anything without a closet.</p>
+    <p class="pvnote">Page 5 is for the crew, not the client. It is a quick totals sheet: one row per closet with how many of each device, a total for the job, anything without a closet, and lines for notes.</p>
     <p class="hint">It is off by default so it never goes out with a proposal. To hand a tech the sheet by itself, use the button below.</p>
     <button class="btn-go" id="fieldPdf" style="width:100%;margin-top:6px">Export field sheet PDF</button>
     ${S.settings.deliverable!=='overview'?'<p class="hint" style="color:var(--u-warn)">Switch the deliverable to the infrastructure overview to use this page.</p>':''}`;
@@ -4712,65 +4730,27 @@ function fieldData(){
 }
 function fieldSheets(m, co){
   const d=fieldData();
-  const sumQ=ks=>S.nodes.filter(n=>ks.includes(n.type)).reduce((a,n)=>a+qtyOf(n),0);
-  const stats=[['Closets',d.blocks.length],['APs',sumQ(['ap'])],['Cameras',sumQ(['cam','ptz'])],['Drops',sumQ(['drop'])],['Readers',sumQ(['rdr'])],['Speakers',sumQ(['spk','ispk'])]].filter(s=>s[1]);
-  const box='<span class="fsbox"></span>';
-  const row=r=>`<tr><td>${box}</td><td><b>${esc(r.name)}</b>${r.model?`<small>${esc(r.model)}</small>`:''}<div class="fslbl">${esc(r.labels.join('  '))}</div></td><td class="q">${r.qty}</td><td>${esc(r.cable)}</td></tr>`;
-  const table=rows=>`<table class="fstbl"><thead><tr><th></th><th>Device / labels</th><th class="q">Qty</th><th>Cable</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
-  const blk=(title,sub,body,cls)=>`<div class="fsblk${cls?' '+cls:''}"><div class="fshd"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${body}</div>`;
-  const parts=[];   /* each part builds from a slice of its rows, so a tall closet can break across columns */
-  if(d.backbone.length) parts.push({rows:d.backbone, make:(rs,cont)=>blk('Backbone'+(cont?' (cont.)':''), d.backbone.length+' run'+(d.backbone.length===1?'':'s'),
-      `<table class="fstbl"><tbody>${rs.map(b=>`<tr><td>${box}</td><td><b>${esc(b.a)} → ${esc(b.b)}</b></td><td>${esc(b.cable)}</td><td class="q">${esc(b.len)}</td></tr>`).join('')}</tbody></table>`)});
-  d.blocks.forEach(b=>parts.push({rows:b.rows.length?b.rows:[null], make:(rs,cont)=>blk(b.title+(cont?' (cont.)':''),
-      [b.room, b.fedBy.length?'Fed from '+b.fedBy.join(', '):''].filter(Boolean).join(' · ')||'No feed drawn',
-      b.rows.length?table(rs):'<p class="fsnone">Nothing cabled to this closet yet.</p>')}));
-  if(d.loose.length) parts.push({rows:d.loose, make:(rs,cont)=>blk('No closet yet'+(cont?' (cont.)':''),'Confirm on site',table(rs),'warn')});
-  parts.push({rows:[null], make:()=>blk('Notes','Field changes, missing items, questions',`<div class="fsnotes">${'<i></i>'.repeat(6)}</div>`)});
-
-  /* Measure for real in a hidden page, then fill three columns per sheet. */
-  const probe=document.createElement('div');
-  probe.className='pvpage ov fsheet'; probe.style.cssText='position:fixed;left:-30000px;top:0;visibility:hidden;width:11in;height:8.5in;padding:.5in;box-sizing:border-box;display:block';
-  lookVars(probe);
-  const frame=first=>`<div class="ovframe"><div class="ovhead"><div class="ovh1"><small>x</small>x</div><div class="ovproj"><span class="ovpg">x</span>x<br>x</div></div>
-    ${first&&stats.length?'<div class="fsstats"><span><b>1</b>x</span></div>':''}<div class="fscols"><div></div><div></div><div></div></div>
-    <div class="ovfoot"><span>x</span><span>x</span></div></div>`;
-  document.body.appendChild(probe);
-  const capOf=first=>{ probe.innerHTML=frame(first); return probe.querySelector('.fscols').clientHeight - 2 };
-  const cap1=capOf(true), capN=capOf(false);
-  const col=probe.querySelector('.fscols>div');
-  const hOf=html=>{ col.innerHTML=html; return col.firstElementChild.offsetHeight };
-  const GAP=9, pages=[[[],[],[]]], fill=[[0,0,0]];
-  let pi=0, ci=0;
-  const cap=()=>pi===0?cap1:capN;
-  const nextCol=()=>{ ci++; if(ci>2){ pages.push([[],[],[]]); fill.push([0,0,0]); pi++; ci=0 } };
-  const room=()=>cap()-(fill[pi][ci]?fill[pi][ci]+GAP:0);
-  for(const pt of parts){
-    let rs=pt.rows.slice(), cont=false, guard=0;
-    while(rs.length && guard++<200){
-      let n=rs.length, html=pt.make(rs,cont), hgt=hOf(html);
-      if(hgt>room()){
-        let lo=0, hi=rs.length;
-        while(lo<hi){ const mid=Math.ceil((lo+hi)/2); if(hOf(pt.make(rs.slice(0,mid),cont))<=room()) lo=mid; else hi=mid-1 }
-        const fresh=!fill[pi][ci];
-        /* Split only when at least two rows fit here; otherwise start the next column. */
-        if(lo>=2 || (fresh && lo>=1)){ n=lo; html=pt.make(rs.slice(0,n),cont); hgt=hOf(html) }
-        else if(!fresh){ nextCol(); continue }
-        else { n=1; html=pt.make(rs.slice(0,1),cont); hgt=hOf(html) }
-      }
-      pages[pi][ci].push(html); fill[pi][ci]+=(fill[pi][ci]?GAP:0)+hgt;
-      rs=rs.slice(n); cont=true;
-      if(rs.length) nextCol();
-    }
-  }
-  probe.remove();
-  const N=pages.length;
-  return pages.map((cols,i)=>({key:'field', html:`<section class="psheet ov fsheet"><div class="ovframe">
+  /* One row per closet, one column per kind of device, totals along the bottom. */
+  const kinds=[...new Set([...d.blocks.flatMap(b=>b.rows), ...d.loose].map(r=>r.n.type))]
+    .sort((a,b)=>DEV.findIndex(x=>x.k===a)-DEV.findIndex(x=>x.k===b));
+  const colName=k=>{ const names=new Set(S.nodes.filter(n=>n.type===k).map(n=>n.name||DEVBY[k].n)); return names.size===1?[...names][0]:DEVBY[k].n };
+  const sumOf=(rows,k)=>rows.filter(r=>r.n.type===k).reduce((a,r)=>a+r.qty,0);
+  const lines=d.blocks.map(b=>({t:b.title, room:b.room, rows:b.rows}));
+  if(d.loose.length) lines.push({t:'No closet yet', room:'Confirm on site', rows:d.loose, warn:true});
+  const all=lines.flatMap(l=>l.rows);
+  const cell=n=>n?String(n):'<span class="z">·</span>';
+  const tbl=`<table class="fsmx"><thead><tr><th class="ck"></th><th class="cl">Closet</th>${kinds.map(k=>`<th>${esc(colName(k))}</th>`).join('')}<th class="tt">Total</th></tr></thead>
+    <tbody>${lines.map(l=>{ const tot=l.rows.reduce((a,r)=>a+r.qty,0);
+      return `<tr${l.warn?' class="warn"':''}><td class="ck"><span class="fsbox"></span></td><td class="cl"><b>${esc(l.t)}</b>${l.room?`<small>${esc(l.room)}</small>`:''}</td>
+        ${kinds.map(k=>`<td>${cell(sumOf(l.rows,k))}</td>`).join('')}<td class="tt">${tot}</td></tr>` }).join('')}</tbody>
+    <tfoot><tr><td class="ck"></td><td class="cl">Total</td>${kinds.map(k=>`<td>${sumOf(all,k)}</td>`).join('')}<td class="tt">${all.reduce((a,r)=>a+r.qty,0)}</td></tr></tfoot></table>`;
+  return [{key:'field', html:`<section class="psheet ov fsheet"><div class="ovframe">
     <div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
-      <div class="ovproj"><span class="ovpg">${N>1?`${i+1} / ${N}`:'Not for the client'}</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}</div></div>
-    ${i===0&&stats.length?`<div class="fsstats">${stats.map(s=>`<span><b>${s[1]}</b>${esc(s[0])}</span>`).join('')}${m.date?`<span class="r">${esc(m.date)}${m.version?' · v'+esc(verNum(m.version)):''}</span>`:''}</div>`:''}
-    <div class="fscols">${cols.map(c=>`<div>${c.join('')}</div>`).join('')}</div>
+      <div class="ovproj"><span class="ovpg">Not for the client</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>
+    <div class="fsbody">${kinds.length?tbl:'<p class="fsnone">Nothing on the drawing yet.</p>'}
+      <div class="fsblk fsnotesblk"><div class="fshd"><b>Notes</b><span>Field changes, missing items, questions</span></div><div class="fsnotes">${'<i></i>'.repeat(24)}</div></div></div>
     <div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Internal field sheet, do not send to the client</span><span>${esc(m.project||'')}</span></div>
-  </div></section>`}));
+  </div></section>`}];
 }
 /* **bold lead** inside a bullet */
 function p4md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>') }
@@ -6804,7 +6784,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.0';
+const APP_VERSION='1.33.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6812,6 +6792,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.1', d:'2026-12-11', notes:[
+    "Field sheet is now a simple totals table: one row per closet, one column per device type, a total for each closet and for the job, a No closet yet row when needed, and lines for notes. No labels or cable details."
+  ]},
   {v:'1.33.0', d:'2026-12-11', notes:[
     "New page 5, Field Sheet: an internal checklist for the crew with every closet, what feeds it, each device with its plan labels, quantity and cable, a box to tick, the backbone runs, anything with no closet, and lines for notes. Long jobs flow onto more sheets.",
     "Page 5 is off by default and is not counted in the client page numbers. Export field sheet PDF on the Page tab makes the sheet by itself for the tech."

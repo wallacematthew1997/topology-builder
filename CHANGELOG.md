@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.33.1
+
+2026-12-11
+
+* Field sheet is now a simple totals table: one row per closet, one column per device type, a total for each closet and for the job, a No closet yet row when needed, and lines for notes. No labels or cable details.
+
 ## v1.33.0
 
 2026-12-11
