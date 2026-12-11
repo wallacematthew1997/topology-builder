@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.33.3
+
+2026-12-11
+
+* Field sheet notes: type notes for the crew on the Page tab (page 5) and they print on the ruled lines, with blank lines left to write on in the field. The notes card always prints, on a new sheet if needed.
+
 ## v1.33.2
 
 2026-12-11

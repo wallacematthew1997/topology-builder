@@ -1,8 +1,8 @@
 {
-  "version": "1.33.2",
+  "version": "1.33.3",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Field sheet is now cards: a navy Whole job card, then one card per closet with its total in big type and how many of each device, an orange No closet yet card when needed, and a notes card. Bigger jobs flow onto a second sheet."
+    "Field sheet notes: type notes for the crew on the Page tab (page 5) and they print on the ruled lines, with blank lines left to write on in the field. The notes card always prints, on a new sheet if needed."
   ]
 }

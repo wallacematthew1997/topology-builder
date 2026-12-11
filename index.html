@@ -789,7 +789,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fscard.warn{border-color:#B45309;background:#FFFBEB}
 .fscard.warn .fsc-t b,.fscard.warn .fsc-n{color:#B45309}
 .fscard.notes{grid-column:span 2}
-.fscard.notes .fsnotes{padding:2px 12px 8px}
+.fscard.notes .fsnotes{padding:2px 12px 8px;overflow:hidden}
+.fscard.notes .fsnotes i{font-style:normal;font-size:11.5px;color:var(--bn);line-height:24px;height:21px;white-space:nowrap;overflow:hidden;font-family:var(--mf)}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -2688,6 +2689,8 @@ function inspPage(){
   if(pgKey()==='field') return pageSwitch() + `
     <p class="pvnote">Page 5 is for the crew, not the client. It is a quick card per closet: how many of each device and a total, a navy card for the whole job, anything without a closet, and lines for notes.</p>
     <p class="hint">It is off by default so it never goes out with a proposal. To hand a tech the sheet by itself, use the button below.</p>
+    <div class="fld" style="margin-top:10px"><label>Notes for the crew</label>
+      <textarea data-m="fieldNotes" style="min-height:140px" placeholder="Gate code, contact on site, ceiling heights, anything the tech should know. Prints on the notes lines; blank lines stay for writing in the field.">${esc(m.fieldNotes||'')}</textarea></div>
     <button class="btn-go" id="fieldPdf" style="width:100%;margin-top:6px">Export field sheet PDF</button>
     ${S.settings.deliverable!=='overview'?'<p class="hint" style="color:var(--u-warn)">Switch the deliverable to the infrastructure overview to use this page.</p>':''}`;
   if(pgKey()==='topology') return pageSwitch()
@@ -4769,7 +4772,14 @@ function fieldSheets(m, co){
   if(all.length) cards.push(card('Whole job', d.blocks.length+(d.blocks.length===1?' closet':' closets'), tally(all), 'job', false));
   d.blocks.forEach(b=>cards.push(card(b.title, b.room, tally(b.rows), '', true)));
   if(d.loose.length) cards.push(card('No closet yet', 'Confirm on site', tally(d.loose), 'warn', true));
-  cards.push(`<div class="fscard notes"><div class="fsc-h"><div class="fsc-t"><b>Notes</b><small>Field changes, missing items, questions</small></div></div><div class="fsnotes">${'<i></i>'.repeat(14)}</div></div>`);
+  /* Notes typed on the Page tab print on the lines; the rest stay blank to write on. */
+  const typed=[];
+  String(m.fieldNotes||'').split(/\n/).forEach(par=>{ let line='';
+    par.split(/\s+/).filter(Boolean).forEach(w=>{ if((line+' '+w).trim().length>78){ typed.push(line); line=w } else line=(line+' '+w).trim() });
+    typed.push(line) });
+  while(typed.length && !typed[typed.length-1]) typed.pop();
+  const nLines=Math.max(14, typed.length+3);
+  cards.push(`<div class="fscard notes"><div class="fsc-h"><div class="fsc-t"><b>Notes</b><small>Field changes, missing items, questions</small></div></div><div class="fsnotes">${Array.from({length:nLines},(_,i)=>`<i>${esc(typed[i]||'')}</i>`).join('')}</div></div>`);
 
   const head=(i,N)=>`<div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
       <div class="ovproj"><span class="ovpg">${N>1?`${i+1} / ${N} · `:''}Not for the client</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>`;
@@ -4784,7 +4794,6 @@ function fieldSheets(m, co){
   for(const c of cards){
     const isNotes=c.includes('fscard notes');
     if(fits([...cur,c])) { cur.push(c); continue }
-    if(isNotes) break;                       /* notes only go where there is room */
     if(cur.length){ pages.push(cur); cur=[c] } else { cur=[c] }
   }
   if(cur.length) pages.push(cur);
@@ -6824,7 +6833,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.2';
+const APP_VERSION='1.33.3';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6832,6 +6841,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.3', d:'2026-12-11', notes:[
+    "Field sheet notes: type notes for the crew on the Page tab (page 5) and they print on the ruled lines, with blank lines left to write on in the field. The notes card always prints, on a new sheet if needed."
+  ]},
   {v:'1.33.2', d:'2026-12-11', notes:[
     "Field sheet is now cards: a navy Whole job card, then one card per closet with its total in big type and how many of each device, an orange No closet yet card when needed, and a notes card. Bigger jobs flow onto a second sheet."
   ]},
