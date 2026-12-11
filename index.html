@@ -1165,7 +1165,7 @@ const DEV = [
 
   {k:'nvr',   n:'NVR / recorder',   p:'NVR', f:'cam',   g:'server'},
   {k:'cam',   n:'Camera',           p:'C',   f:'cam',   g:'camera'},
-  {k:'ptz',   n:'PTZ camera',       p:'PTZ', f:'cam',   g:'camera'},
+  {k:'ptz',   n:'PTZ camera',       p:'PTZ', f:'cam',   g:'dome'},
   {k:'mon',   n:'Monitor',          p:'MON', f:'cam',   g:'monitor'},
   {k:'int',   n:'Intercom',         p:'INT', f:'cam',   g:'speaker'},
   {k:'spk',   n:'Speaker',          p:'S',   f:'cam',   g:'speaker'},
@@ -1680,7 +1680,8 @@ function glyph(g,color){
     case 'panel':   return `<rect x="2" y="5" width="16" height="10" rx="1" ${s}/><path d="M5 10h1M8 10h1M11 10h1M14 10h1" ${s}/>`;
     case 'switch':  return `<rect x="2" y="6" width="16" height="8" rx="1" ${s}/><path d="M6 10h8M11 7.5l3 2.5-3 2.5" ${s}/>`;
     case 'wifi':    return `<path d="M3 8a12 12 0 0 1 14 0M6 11.5a7 7 0 0 1 8 0" ${s}/><circle cx="10" cy="15" r="1.4" fill="${color}" stroke="none"/>`;
-    case 'camera':  return `<path d="M3 7h9l4-2v10l-4-2H3z" ${s}/><circle cx="7.5" cy="10" r="2.2" ${s}/>`;
+    case 'camera':  return `<g transform="translate(0.5 1.2) rotate(18 10 7)"><rect x="2.5" y="4" width="12" height="5.5" rx="1.2" ${s}/><path d="M14.5 5l3-1.2v6.9l-3-1.2" ${s}/><path d="M2 3.2h13" ${s}/></g><path d="M7.2 11v4H3.5M3.5 13v5" ${s}/>`;
+    case 'dome':    return `<path d="M3 5h14" ${s}/><path d="M4.5 7.5h11" ${s}/><path d="M4.5 7.5a5.5 5.5 0 0 0 11 0" ${s}/><circle cx="10" cy="10.3" r="1.7" ${s}/>`;
     case 'server':  return `<rect x="2" y="3" width="16" height="6" rx="1" ${s}/><rect x="2" y="11" width="16" height="6" rx="1" ${s}/><path d="M5 6h.01M5 14h.01" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`;
     case 'shield':  return `<path d="M10 2l6 2v6c0 4-3 6.5-6 8-3-1.5-6-4-6-8V4z" ${s}/>`;
     case 'reader':  return `<rect x="5" y="2" width="10" height="16" rx="1.5" ${s}/><path d="M8 12a3 3 0 0 1 4 0" ${s}/><circle cx="10" cy="7" r="1.3" ${s}/>`;
@@ -6669,7 +6670,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.32.1';
+const APP_VERSION='1.32.2';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6677,6 +6678,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.32.2', d:'2026-12-11', notes:[
+    "Camera icon is now a wall mounted security camera, and PTZ cameras get a dome icon."
+  ]},
   {v:'1.32.1', d:'2026-12-11', notes:[
     "Dual drop labels like I03-D01/02 count as two drops in that closet instead of one, so data coils no longer get split into a phantom loose group.",
     "A backbone run that skips a closet in the same row (IDF2 to IDF4) now goes up and over instead of looking like a chain through IDF3."

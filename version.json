@@ -1,9 +1,8 @@
 {
-  "version": "1.32.1",
+  "version": "1.32.2",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Dual drop labels like I03-D01/02 count as two drops in that closet instead of one, so data coils no longer get split into a phantom loose group.",
-    "A backbone run that skips a closet in the same row (IDF2 to IDF4) now goes up and over instead of looking like a chain through IDF3."
+    "Camera icon is now a wall mounted security camera, and PTZ cameras get a dome icon."
   ]
 }
