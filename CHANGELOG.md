@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.35.0
+
+2026-12-11
+
+* Page 4 default copy lives in Settings and carries over to every project. Edits on a project's Page tab make a one off copy for that project only and never change the defaults. Use the default copy puts a project back on the Settings version.
+
 ## v1.34.0
 
 2026-12-11

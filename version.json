@@ -1,8 +1,8 @@
 {
-  "version": "1.34.0",
+  "version": "1.35.0",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Page 4: every card has its own action shots, up to 3 each. Add them on the Page tab (page 4) or in Settings; they are company defaults, so every project gets them. Photos you already added stay on card 1."
+    "Page 4 default copy lives in Settings and carries over to every project. Edits on a project's Page tab make a one off copy for that project only and never change the defaults. Use the default copy puts a project back on the Settings version."
   ]
 }

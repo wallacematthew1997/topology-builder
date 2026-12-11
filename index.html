@@ -256,6 +256,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .crbar input[type=range]{flex:1;min-width:140px}
 .crbar select{padding:5px 8px;border:1px solid var(--rule);border-radius:3px;font:inherit;font-size:12px;background:var(--panel)}
 .crbar .hint{margin:0}
+.p4src{border:1px solid var(--u-line);border-radius:6px;padding:10px 12px;margin:4px 0 12px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);background:var(--u-panel2,#F7F8FA)}
+.p4src b{color:var(--ink)}
+.p4src.own{border-color:#F59E0B;background:#FFFBEB}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mcard{background:var(--panel);width:640px;max-width:100%;max-height:80vh;display:flex;flex-direction:column;border-radius:3px;box-shadow:0 18px 50px rgba(18,34,44,.35)}
 .mhead{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--rule)}
@@ -2730,9 +2733,10 @@ function inspPage(){
        <p class="hint" style="margin-top:6px">One strong shot of the building works best. Without one, the photo spot shows a plain navy panel.</p>`}`;
   return pageSwitch() + `
     <p class="pvnote">Page 4 closes the proposal: the closet and endpoint counts come from the drawing, and the closing banner uses this project's name.</p>
-    <label class="pginc" style="margin:4px 0 6px"><input type="checkbox" id="p4own"${m.p4?' checked':''}> Custom wording for this project only</label>
-    <p class="hint" style="margin:0 0 10px">${m.p4?'Edits below stay on this project. Uncheck to go back to the company wording.':'Edits below change the company wording, used on every project that has no custom wording.'}</p>
-    <div id="p4ed">${p4Editor(p4Content(m.p4?'proj':'defs'), 1)}</div>`;
+    <div class="p4src ${m.p4?'own':''}">${m.p4
+      ? `<b>Custom for this project.</b> Changes here stay on this project only.<div class="row2" style="margin-top:8px"><button class="mini" id="p4reset">Use the default copy</button><button class="mini" id="p4settings">Edit default copy</button></div>`
+      : `<b>Using the default copy from Settings.</b> Changing anything here makes a one off copy for this project; your defaults stay as they are.<button class="mini" id="p4settings" style="width:100%;margin-top:8px">Edit default copy in Settings</button>`}</div>
+    <div id="p4ed">${p4Editor(p4Content(), 1)}</div>`;
 }
 /* Show page 1 or 2 as it will print, scaled to fit where the drawing sits. */
 function renderPagePreview(){
@@ -2772,12 +2776,14 @@ function renderInspector(){
   wireInspector();
   const tim=el.querySelector('#topoImport'); if(tim) tim.onclick=()=>{ const f=document.getElementById('fileIn'); f.value=''; f.click() };
   const fpd=el.querySelector('#fieldPdf'); if(fpd) fpd.onclick=()=>exportPDF(true);
-  const p4e=el.querySelector('#p4ed'); if(p4e) p4Bind(p4e, S.meta.p4?'proj':'defs');
-  const p4o=el.querySelector('#p4own'); if(p4o) p4o.onchange=()=>{
-    if(p4o.checked) S.meta.p4=p4Content('defs');
-    else if(confirm('Drop this project\'s custom page 4 wording and use the company wording?')) delete S.meta.p4;
-    else { p4o.checked=true; return }
-    touch(); renderInspector(); renderPagePreview() };
+  /* The Page tab only ever edits this project. The first change makes its own copy of the defaults. */
+  const p4e=el.querySelector('#p4ed'); if(p4e){ p4Bind(p4e, 'proj');
+    if(!S.meta.p4) p4e.addEventListener('input', ()=>{ const s=el.querySelector('.p4src');
+      if(s && !s.classList.contains('own')){ s.classList.add('own'); s.innerHTML='<b>Custom for this project.</b> Changes here stay on this project only.' } }); }
+  const p4r=el.querySelector('#p4reset'); if(p4r) p4r.onclick=()=>{
+    if(!confirm('Drop this project\'s page 4 changes and use the default copy from Settings?')) return;
+    delete S.meta.p4; touch(); renderInspector(); renderPagePreview() };
+  const p4s=el.querySelector('#p4settings'); if(p4s) p4s.onclick=openSettings;
   const inc=el.querySelector('#pgInc');
   if(inc) inc.onchange=()=>{
     S.settings.pages=pagesOn();
@@ -4571,7 +4577,8 @@ function renderSettings(){
       <p class="hint" style="margin:0">Typography: Inter across the whole PDF, topology boxes included. Labels are uppercase with 0.1em tracking.</p>
       <span style="display:flex;gap:6px"><button class="mini" data-look="kickoff">Kickoff deck</button><button class="mini" data-look="classic">Classic white</button></span>
     </div>
-    <div class="sec">Page 4: Execution, Closeout &amp; Standards</div>
+    <div class="sec">Page 4 default copy</div>
+    <p class="hint" style="margin:0 0 8px">Every project starts with this. A change made on one project's Page tab stays on that project and never comes back here.</p>
     ${p4Editor(p4Content('defs'), 2)}
     <div class="sec">New project defaults</div>
     <div class="row2">
@@ -6838,7 +6845,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.34.0';
+const APP_VERSION='1.35.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6846,6 +6853,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.35.0', d:'2026-12-11', notes:[
+    "Page 4 default copy lives in Settings and carries over to every project. Edits on a project's Page tab make a one off copy for that project only and never change the defaults. Use the default copy puts a project back on the Settings version."
+  ]},
   {v:'1.34.0', d:'2026-12-11', notes:[
     "Page 4: every card has its own action shots, up to 3 each. Add them on the Page tab (page 4) or in Settings; they are company defaults, so every project gets them. Photos you already added stay on card 1."
   ]},
