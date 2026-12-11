@@ -720,6 +720,33 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dkfields{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
 .dkfields .k{display:block;font-family:var(--mf);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px}
 .dkfields .v{font-family:var(--mf);font-size:11.5px;color:#fff}
+/* Field sheet */
+.fsheet .ovh1{font-size:24px}
+.fsstats{display:flex;gap:18px;align-items:baseline;margin-top:10px;padding:7px 0;border-bottom:1px solid var(--bl);font-family:var(--mf);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--bm)}
+.fsstats b{font-family:var(--hf);font-size:16px;color:var(--bn);margin-right:5px;letter-spacing:0}
+.fsstats .r{margin-left:auto}
+.fscols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;overflow:hidden}
+.fscols>div{display:flex;flex-direction:column;gap:9px;min-width:0}
+.fsblk{border:1px solid var(--bn);background:#fff;break-inside:avoid}
+.fsblk.warn{border-color:#B45309}
+.fshd{display:flex;align-items:baseline;gap:8px;padding:5px 8px;background:var(--bn);color:#fff}
+.fsblk.warn .fshd{background:#B45309}
+.fshd b{font-family:var(--hf);font-size:12.5px;font-weight:600}
+.fshd span{font-family:var(--mf);font-size:8px;letter-spacing:.05em;color:var(--ba);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsblk.warn .fshd span{color:#FDE68A}
+.fstbl{width:100%;border-collapse:collapse;font-size:9.5px;color:#1E293B}
+.fstbl th{font-family:var(--mf);font-weight:500;font-size:7.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--bm);text-align:left;padding:4px 5px 2px;border-bottom:1px solid var(--bl)}
+.fstbl td{padding:3.5px 5px;border-bottom:1px solid #EEF0F2;vertical-align:top}
+.fstbl tr:last-child td{border-bottom:0}
+.fstbl td:first-child{width:12px;padding-right:0}
+.fstbl .q{text-align:right;white-space:nowrap;font-family:var(--mf)}
+.fstbl b{font-weight:600;color:var(--bn)}
+.fstbl small{margin-left:6px;color:var(--bm);font-size:8.5px}
+.fslbl{font-family:var(--mf);font-size:7.8px;color:var(--bm);margin-top:1px;line-height:1.35;word-spacing:1px}
+.fsbox{display:inline-block;width:9px;height:9px;border:1px solid var(--bn);margin-top:1px}
+.fsnone{margin:0;padding:6px 8px;font-size:9px;color:var(--bm);font-style:italic}
+.fsnotes{padding:4px 8px 8px}
+.fsnotes i{display:block;height:18px;border-bottom:1px solid var(--bl)}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -1235,7 +1262,7 @@ const LOOKS={
 };
 const LOOK0=LOOKS.kickoff;
 let defs = { drawnBy:'Bridge Cable', rev:'A', notes:'', deliverable:'overview', colors:Object.assign({},LOOK0),
-             pages:{cover:true, map:true, topology:true, closeout:true} };
+             pages:{cover:true, map:true, topology:true, closeout:true, field:false} };
 const blank = () => ({
   id: uid(),
   meta:{
@@ -2615,6 +2642,11 @@ function pageSwitch(){
 }
 function inspPage(){
   const m=S.meta;
+  if(pgKey()==='field') return pageSwitch() + `
+    <p class="pvnote">Page 5 is for the crew, not the client. It lists every closet, what it feeds, the labels and the cable, with a box to tick, plus the backbone and anything without a closet.</p>
+    <p class="hint">It is off by default so it never goes out with a proposal. To hand a tech the sheet by itself, use the button below.</p>
+    <button class="btn-go" id="fieldPdf" style="width:100%;margin-top:6px">Export field sheet PDF</button>
+    ${S.settings.deliverable!=='overview'?'<p class="hint" style="color:var(--u-warn)">Switch the deliverable to the infrastructure overview to use this page.</p>':''}`;
   if(pgKey()==='topology') return pageSwitch()
     + (topoReady()?'':'<p class="hint" style="margin:-6px 0 12px;color:var(--u-warn)">Until a closet is cabled to something, this page stays out of the PDF.</p>')
     + (()=>{ const lo=looseDevices(); if(!lo.length) return '';
@@ -2690,6 +2722,7 @@ function renderInspector(){
                : activeTab==='rack'   ? inspRack()
                : activeTab==='cover'  ? inspCover() : inspSched();
   wireInspector();
+  const fpd=el.querySelector('#fieldPdf'); if(fpd) fpd.onclick=()=>exportPDF(true);
   const p4e=el.querySelector('#p4ed'); if(p4e) p4Bind(p4e, S.meta.p4?'proj':'defs');
   const p4o=el.querySelector('#p4own'); if(p4o) p4o.onchange=()=>{
     if(p4o.checked) S.meta.p4=p4Content('defs');
@@ -4502,7 +4535,7 @@ function renderSettings(){
       <option value="tech" ${defs.deliverable==='tech'?'selected':''}>Field set: drawing and list only</option>
     </select></div>
     <div class="fld"><label>Overview pages</label>
-      <div style="display:flex;gap:16px;flex-wrap:wrap">${box('cover','1 Cover')}${box('map','2 Site Plan')}${box('topology','3 Topology')}${box('closeout','4 Closeout')}</div></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">${box('cover','1 Cover')}${box('map','2 Site Plan')}${box('topology','3 Topology')}${box('closeout','4 Closeout')}${box('field','5 Field sheet (internal)')}</div></div>
     <div class="fld"><label>Standard notes</label><textarea data-d="notes" placeholder="All cable plenum rated. Verify pathways in field.">${esc(defs.notes||'')}</textarea></div>
     <button class="mini" id="setApply">Use these defaults on the open project too</button>`;
   document.getElementById('ssum').textContent='Saved as you type';
@@ -4558,12 +4591,12 @@ async function saveBrand(){
    Infrastructure overview: three pages that travel with the proposal.
    Everything on the summary is counted from the drawing itself.
    ========================================================= */
-const OV_PAGES=[['cover','Cover'],['map','Site Plan'],['topology','Topology'],['closeout','Closeout']];
+const OV_PAGES=[['cover','Cover'],['map','Site Plan'],['topology','Topology'],['closeout','Closeout'],['field','Field']];
 const pgKey=()=>OV_PAGES[pageView-1][0];
 const pgOf=k=>OV_PAGES.findIndex(p=>p[0]===k)+1;
 function pagesOn(){
   const raw=S.settings.pages||{};
-  const pg=Object.assign({cover:true, map:true, topology:true, closeout:true}, raw);
+  const pg=Object.assign({cover:true, map:true, topology:true, closeout:true, field:false}, raw);
   if(raw.closeout===undefined && raw.summary===false) pg.closeout=false;
   return pg;
 }
@@ -4578,7 +4611,9 @@ function looseDevices(){
 }
 /* Page 2 prints once there is a map, a link, or anything on the drawing to explain. */
 function mapReady(){ return !!(S.meta.mapImg || S.meta.mapLink || S.nodes.length) }
+let FIELD_ONLY=false;   /* set while exporting the field sheet by itself */
 function ovIncluded(){
+  if(FIELD_ONLY) return ['field'];
   const pg=pagesOn();
   return OV_PAGES.map(p=>p[0]).filter(k=>pg[k] && (k!=='topology' || topoReady()) && (k!=='map' || mapReady()));
 }
@@ -4643,6 +4678,100 @@ function p4Bind(root, where){
     where==='proj'?renderInspector():renderSettings() });
   root.querySelectorAll('[data-p4add]').forEach(x=>x.onclick=()=>{ p4Where=where; pickImage('proof') });
 }
+/* ---------- Page 5: field sheet ----------
+   Internal. What a tech needs on site: every closet, what it feeds, the labels, the cable, a box to tick. */
+function fieldData(){
+  const isCl=n=>n && ['mdf','idf'].includes(n.type);
+  const numOf=n=>+((/(\d+)/.exec(n.tag||'')||[])[1]||0);
+  const closets=S.nodes.filter(isCl).sort((a,b)=>(a.type==='mdf'?-1:b.type==='mdf'?1:0)||numOf(a)-numOf(b));
+  const linksOf=n=>S.links.filter(l=>l.from===n.id||l.to===n.id);
+  const other=(l,n)=>ent(l.from===n.id?l.to:l.from);
+  const mediaTxt=l=>(MEDIA[l.media||'cat6']||MEDIA.cat6).label;
+  const labelsOf=n=>{ const q=qtyOf(n), us=(n.units||[]).slice(0,q);
+    if(us.length===q && us.every(u=>u.label)) return [...new Set(us.map(u=>String(u.label).replace(/^(M|I\d{1,2})-/,'')))];
+    if(q===1) return [n.label||n.tag||''].filter(Boolean);
+    return Array.from({length:q},(_,i)=>unitTagAt(n,i)) };
+  const seen=new Set(closets.map(c=>c.id));
+  const rowsFor=c=>{
+    const rows=[], q=[c];
+    while(q.length){ const cur=q.shift();
+      for(const l of linksOf(cur)){ const o=other(l,cur); if(!o || seen.has(o.id) || isCl(o) || o.type==='dm') continue;
+        seen.add(o.id); q.push(o);
+        rows.push({n:o, name:o.name||(DEVBY[o.type]||{}).n||o.type, qty:qtyOf(o), cable:mediaTxt(l), labels:labelsOf(o), model:o.model||''}) } }
+    return rows;
+  };
+  const blocks=closets.map(c=>{
+    const feeds=S.links.filter(l=>l.to===c.id).filter(l=>{ const o=ent(l.from); return o && (isCl(o)||o.type==='dm') });
+    const fedBy=feeds.map(l=>{ const o=other(l,c); return `${o.type==='dm'?'Demarc':o.tag} · ${mediaTxt(l)}${l.label?' · '+l.label:''}` });
+    return {c, title:c.tag||c.name, room:c.room||'', fedBy, rows:rowsFor(c)};
+  });
+  const loose=S.nodes.filter(n=>!seen.has(n.id) && !isCl(n) && n.type!=='dm').map(o=>({n:o, name:o.name||(DEVBY[o.type]||{}).n, qty:qtyOf(o), cable:'', labels:labelsOf(o), model:o.model||''}));
+  const backbone=S.links.filter(l=>{ const a=ent(l.from), b=ent(l.to); return a&&b&&(isCl(a)||a.type==='dm')&&(isCl(b)||b.type==='dm') })
+    .map(l=>{ const a=ent(l.from), b=ent(l.to); const nm=o=>o.type==='dm'?'Demarc':o.tag; return {a:nm(a), b:nm(b), cable:mediaTxt(l), len:l.label||''} });
+  return {blocks, loose, backbone};
+}
+function fieldSheets(m, co){
+  const d=fieldData();
+  const sumQ=ks=>S.nodes.filter(n=>ks.includes(n.type)).reduce((a,n)=>a+qtyOf(n),0);
+  const stats=[['Closets',d.blocks.length],['APs',sumQ(['ap'])],['Cameras',sumQ(['cam','ptz'])],['Drops',sumQ(['drop'])],['Readers',sumQ(['rdr'])],['Speakers',sumQ(['spk','ispk'])]].filter(s=>s[1]);
+  const box='<span class="fsbox"></span>';
+  const row=r=>`<tr><td>${box}</td><td><b>${esc(r.name)}</b>${r.model?`<small>${esc(r.model)}</small>`:''}<div class="fslbl">${esc(r.labels.join('  '))}</div></td><td class="q">${r.qty}</td><td>${esc(r.cable)}</td></tr>`;
+  const table=rows=>`<table class="fstbl"><thead><tr><th></th><th>Device / labels</th><th class="q">Qty</th><th>Cable</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
+  const blk=(title,sub,body,cls)=>`<div class="fsblk${cls?' '+cls:''}"><div class="fshd"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${body}</div>`;
+  const parts=[];   /* each part builds from a slice of its rows, so a tall closet can break across columns */
+  if(d.backbone.length) parts.push({rows:d.backbone, make:(rs,cont)=>blk('Backbone'+(cont?' (cont.)':''), d.backbone.length+' run'+(d.backbone.length===1?'':'s'),
+      `<table class="fstbl"><tbody>${rs.map(b=>`<tr><td>${box}</td><td><b>${esc(b.a)} → ${esc(b.b)}</b></td><td>${esc(b.cable)}</td><td class="q">${esc(b.len)}</td></tr>`).join('')}</tbody></table>`)});
+  d.blocks.forEach(b=>parts.push({rows:b.rows.length?b.rows:[null], make:(rs,cont)=>blk(b.title+(cont?' (cont.)':''),
+      [b.room, b.fedBy.length?'Fed from '+b.fedBy.join(', '):''].filter(Boolean).join(' · ')||'No feed drawn',
+      b.rows.length?table(rs):'<p class="fsnone">Nothing cabled to this closet yet.</p>')}));
+  if(d.loose.length) parts.push({rows:d.loose, make:(rs,cont)=>blk('No closet yet'+(cont?' (cont.)':''),'Confirm on site',table(rs),'warn')});
+  parts.push({rows:[null], make:()=>blk('Notes','Field changes, missing items, questions',`<div class="fsnotes">${'<i></i>'.repeat(6)}</div>`)});
+
+  /* Measure for real in a hidden page, then fill three columns per sheet. */
+  const probe=document.createElement('div');
+  probe.className='pvpage ov fsheet'; probe.style.cssText='position:fixed;left:-30000px;top:0;visibility:hidden;width:11in;height:8.5in;padding:.5in;box-sizing:border-box;display:block';
+  lookVars(probe);
+  const frame=first=>`<div class="ovframe"><div class="ovhead"><div class="ovh1"><small>x</small>x</div><div class="ovproj"><span class="ovpg">x</span>x<br>x</div></div>
+    ${first&&stats.length?'<div class="fsstats"><span><b>1</b>x</span></div>':''}<div class="fscols"><div></div><div></div><div></div></div>
+    <div class="ovfoot"><span>x</span><span>x</span></div></div>`;
+  document.body.appendChild(probe);
+  const capOf=first=>{ probe.innerHTML=frame(first); return probe.querySelector('.fscols').clientHeight - 2 };
+  const cap1=capOf(true), capN=capOf(false);
+  const col=probe.querySelector('.fscols>div');
+  const hOf=html=>{ col.innerHTML=html; return col.firstElementChild.offsetHeight };
+  const GAP=9, pages=[[[],[],[]]], fill=[[0,0,0]];
+  let pi=0, ci=0;
+  const cap=()=>pi===0?cap1:capN;
+  const nextCol=()=>{ ci++; if(ci>2){ pages.push([[],[],[]]); fill.push([0,0,0]); pi++; ci=0 } };
+  const room=()=>cap()-(fill[pi][ci]?fill[pi][ci]+GAP:0);
+  for(const pt of parts){
+    let rs=pt.rows.slice(), cont=false, guard=0;
+    while(rs.length && guard++<200){
+      let n=rs.length, html=pt.make(rs,cont), hgt=hOf(html);
+      if(hgt>room()){
+        let lo=0, hi=rs.length;
+        while(lo<hi){ const mid=Math.ceil((lo+hi)/2); if(hOf(pt.make(rs.slice(0,mid),cont))<=room()) lo=mid; else hi=mid-1 }
+        const fresh=!fill[pi][ci];
+        /* Split only when at least two rows fit here; otherwise start the next column. */
+        if(lo>=2 || (fresh && lo>=1)){ n=lo; html=pt.make(rs.slice(0,n),cont); hgt=hOf(html) }
+        else if(!fresh){ nextCol(); continue }
+        else { n=1; html=pt.make(rs.slice(0,1),cont); hgt=hOf(html) }
+      }
+      pages[pi][ci].push(html); fill[pi][ci]+=(fill[pi][ci]?GAP:0)+hgt;
+      rs=rs.slice(n); cont=true;
+      if(rs.length) nextCol();
+    }
+  }
+  probe.remove();
+  const N=pages.length;
+  return pages.map((cols,i)=>({key:'field', html:`<section class="psheet ov fsheet"><div class="ovframe">
+    <div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
+      <div class="ovproj"><span class="ovpg">${N>1?`${i+1} / ${N}`:'Not for the client'}</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}</div></div>
+    ${i===0&&stats.length?`<div class="fsstats">${stats.map(s=>`<span><b>${s[1]}</b>${esc(s[0])}</span>`).join('')}${m.date?`<span class="r">${esc(m.date)}${m.version?' · v'+esc(verNum(m.version)):''}</span>`:''}</div>`:''}
+    <div class="fscols">${cols.map(c=>`<div>${c.join('')}</div>`).join('')}</div>
+    <div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Internal field sheet, do not send to the client</span><span>${esc(m.project||'')}</span></div>
+  </div></section>`}));
+}
 /* **bold lead** inside a bullet */
 function p4md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>') }
 /* The riser for the PDF: devices with no cable to anything are left off, and the
@@ -4667,7 +4796,7 @@ function overviewPages(m, drawSvg, legend, tb){
 /* Bridge Cable.Project Overview.Metro Warehouse.v1 */
 function pdfName(){
   const m=S.meta, clean=s=>String(s||'').replace(/[<>:"\/\\|?*\u0000-\u001F]+/g,' ').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,'');
-  const doc = S.settings.deliverable==='overview' ? 'Project Overview' : 'Riser Diagram';
+  const doc = FIELD_ONLY ? 'Field Sheet' : S.settings.deliverable==='overview' ? 'Project Overview' : 'Riser Diagram';
   const v=clean(verNum(m.version));
   return [clean(curBrand().name||'Bridge Cable'), doc, clean(fmtTitle(m.project)||'Untitled project'), v?'v'+v.replace(/^v/i,''):'']
     .filter(Boolean).join('.') || 'riser';
@@ -4690,7 +4819,7 @@ function trustStrip(){
 function fmtTitle(s){ return String(s||'').replace(/\s*[-\u2013\u2014]\s+|\s+[-\u2013\u2014]\s*/g,' \u2014 ').replace(/\s+/g,' ').trim() }
 function overviewSections(m, drawSvg, legend, tb){
   m=Object.assign({}, m, {project:fmtTitle(m.project), client:fmtTitle(m.client), mapCaption:fmtTitle(m.mapCaption)});
-  const inc=ovIncluded(), total=inc.length;
+  const inc=ovIncluded(), total=inc.filter(k=>k!=='field').length;   /* the field sheet is internal, so it is not counted */
   const pnum=k=>inc.indexOf(k)+1;
   const sumQ=ks=>S.nodes.filter(n=>ks.includes(n.type)).reduce((a,n)=>a+qtyOf(n),0);
   const idfs=S.nodes.filter(n=>n.type==='idf').length, mdfs=S.nodes.filter(n=>n.type==='mdf').length;
@@ -4800,7 +4929,7 @@ function overviewSections(m, drawSvg, legend, tb){
     ${foot('closeout')}
   </div></section>`;
 
-  return [{key:'cover',html:cover},{key:'map',html:map},{key:'topology',html:topo},{key:'closeout',html:close}];
+  return [{key:'cover',html:cover},{key:'map',html:map},{key:'topology',html:topo},{key:'closeout',html:close}, ...fieldSheets(m, co)];
 }
 function brandBlock(){
   if(!(curBrand().logo||curBrand().name||curBrand().site||curBrand().phone)) return '';
@@ -5805,13 +5934,17 @@ function openImportFile(f){
   };
   r.readAsArrayBuffer(f);
 }
-document.getElementById('btnPrint').onclick=async()=>{
+document.getElementById('btnPrint').onclick=()=>exportPDF(false);
+/* fieldOnly makes a PDF of just the internal field sheet, for the tech. */
+async function exportPDF(fieldOnly){
+  FIELD_ONLY=!!fieldOnly && S.settings.deliverable==='overview';
   buildPrint();
   if(DESK && DESK.savePDF){
     await new Promise(r=>setTimeout(r,80));
     const r=await DESK.savePDF(pdfName()+'.pdf');
     if(r && r.saved) toast('PDF saved');
     else if(r && r.error) toast('Could not make the PDF: '+r.error);
+    if(FIELD_ONLY){ FIELD_ONLY=false; buildPrint() }
     return;
   }
   /* In a browser the print window makes the PDF. Chrome's own Save as PDF keeps our
@@ -5821,7 +5954,8 @@ document.getElementById('btnPrint').onclick=async()=>{
   document.getElementById('xname').value=pdfName()+'.pdf';
   document.getElementById('xskip').checked=false;
   document.getElementById('xovl').classList.add('on');
-};
+}
+window.addEventListener('afterprint', ()=>{ if(FIELD_ONLY){ FIELD_ONLY=false; setTimeout(buildPrint, 50) } });
 function browserPrint(){
   const t0=document.title; document.title=pdfName();
   setTimeout(()=>{ window.print(); setTimeout(()=>{ document.title=t0 }, 500) },60);
@@ -6670,7 +6804,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.32.2';
+const APP_VERSION='1.33.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6678,6 +6812,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.0', d:'2026-12-11', notes:[
+    "New page 5, Field Sheet: an internal checklist for the crew with every closet, what feeds it, each device with its plan labels, quantity and cable, a box to tick, the backbone runs, anything with no closet, and lines for notes. Long jobs flow onto more sheets.",
+    "Page 5 is off by default and is not counted in the client page numbers. Export field sheet PDF on the Page tab makes the sheet by itself for the tech."
+  ]},
   {v:'1.32.2', d:'2026-12-11', notes:[
     "Camera icon is now a wall mounted security camera, and PTZ cameras get a dome icon."
   ]},

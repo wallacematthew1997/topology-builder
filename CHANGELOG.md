@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.33.0
+
+2026-12-11
+
+* New page 5, Field Sheet: an internal checklist for the crew with every closet, what feeds it, each device with its plan labels, quantity and cable, a box to tick, the backbone runs, anything with no closet, and lines for notes. Long jobs flow onto more sheets.
+* Page 5 is off by default and is not counted in the client page numbers. Export field sheet PDF on the Page tab makes the sheet by itself for the tech.
+
 ## v1.32.2
 
 2026-12-11

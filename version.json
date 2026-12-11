@@ -1,8 +1,9 @@
 {
-  "version": "1.32.2",
+  "version": "1.33.0",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Camera icon is now a wall mounted security camera, and PTZ cameras get a dome icon."
+    "New page 5, Field Sheet: an internal checklist for the crew with every closet, what feeds it, each device with its plan labels, quantity and cable, a box to tick, the backbone runs, anything with no closet, and lines for notes. Long jobs flow onto more sheets.",
+    "Page 5 is off by default and is not counted in the client page numbers. Export field sheet PDF on the Page tab makes the sheet by itself for the tech."
   ]
 }
