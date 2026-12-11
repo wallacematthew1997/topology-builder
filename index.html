@@ -6155,7 +6155,8 @@ function bbCodeKind(code){
 }
 function bbLabels(){
   const out=[], seen=new Set();
-  const re=/(?<![A-Z])(MDF|M|IDF\s?\d{1,2}|I\d{1,2}|IDF|I)-([A-Z]{1,4})(\d{1,3})(?!\d)/g;  /* a bare I or IDF is the job's one IDF */
+  const re=/(?<![A-Z])(MDF|M|IDF\s?\d{1,2}|I\d{1,2}|IDF|I)-([A-Z]{1,4})(\d{1,3})((?:\s?[\/&+,]\s?(?:[A-Z]{1,4})?\d{1,3})*)(?!\d)/g;  /* a bare I or IDF is the job's one IDF.
+     D01/02 is one symbol with two drops on it, so it counts as two. */
   for(const r of bb.rows){
     const t=bbTypeKey(r);
     if(t && !bbOff(bb.map[t])) continue;              /* labels live on text, not on devices */
@@ -6169,7 +6170,8 @@ function bbLabels(){
       const label=m[0].replace(/\s/g,'');
       if(seen.has(label)) continue;
       seen.add(label);
-      out.push({closet, kind, label});
+      const qty=1+((m[4]||'').match(/\d{1,3}/g)||[]).length;
+      out.push({closet, kind, label, qty});
     }
   }
   return out;
@@ -6269,9 +6271,10 @@ function bbPlan(){
     const have={};
     labels.sort((a,b)=>bbNat(a.label,b.label)).forEach(l=>{
       if(!closets.has(l.closet.key)) closets.set(l.closet.key, {...l.closet, count:0});
-      closets.get(l.closet.key).count++;
-      have[l.kind]=(have[l.kind]||0)+1; devices++;
-      recs.push({kind:l.kind, closet:l.closet.key, qty:1, raw:nameFor(l.kind), model:'', note:'', room:'', label:l.label});
+      const q=l.qty||1;
+      closets.get(l.closet.key).count+=q;
+      have[l.kind]=(have[l.kind]||0)+q; devices+=q;
+      recs.push({kind:l.kind, closet:l.closet.key, qty:q, raw:nameFor(l.kind), model:'', note:'', room:'', label:l.label});
     });
     const gaps=[];
     for(const k of Object.keys(planCount)){
@@ -6579,13 +6582,17 @@ async function bbBuild(){
     fed.add(bl.a.key); fed.add(bl.b.key);
     if(joined(a,b)) continue;
     const sameRow=Math.abs(a.y-b.y)<4;
-    const ends = sameRow ? (a.x<b.x ? {fromSide:'right',fromOff:0,toSide:'left',toOff:0} : {fromSide:'left',fromOff:0,toSide:'right',toOff:0})
+    /* A run that skips over a closet in the same row goes up and over it, so it never reads as a chain. */
+    const between = sameRow && Object.values(closetNode).some(o=>o!==a && o!==b && Math.abs(o.y-a.y)<4 && o.x>Math.min(a.x,b.x) && o.x<Math.max(a.x,b.x));
+    const ends = between ? {fromSide:'top',fromOff:0,toSide:'top',toOff:0}
+               : sameRow ? (a.x<b.x ? {fromSide:'right',fromOff:0,toSide:'left',toOff:0} : {fromSide:'left',fromOff:0,toSide:'right',toOff:0})
                : b.y>a.y ? {fromSide:'right',fromOff:0,toSide:'top',toOff:0,tagAt:'drop'} : {fromSide:'top',fromOff:0,toSide:'right',toOff:0};
     /* Several runs leaving one side of a closet each get their own start point. */
     const sk=a.id+ends.fromSide; outN[sk]=(outN[sk]||0)+1;
     const k=outN[sk]-1; ends.fromOff = k ? (k%2 ? 1 : -1)*Math.ceil(k/2)*12 : 0;
     link(a,b,1,ends);
     const L=S.links[S.links.length-1];
+    if(between) L.bend=-44;
     if(bl.media) L.media=bl.media;
     if(bl.ft) L.label=Math.round(bl.ft)+' ft';
   }
@@ -6609,7 +6616,7 @@ async function bbBuild(){
     const uniq=a=>[...new Set(a.filter(Boolean))];
     const rooms=uniq(bk.rows.map(r=>r.room)), notes=uniq(bk.rows.map(r=>r.note));
     const firstLabel=(bk.rows.find(r=>r.label)||{}).label||'';
-    const tag=(firstLabel && /-([A-Z]{1,4}\d{1,3})$/i.exec(firstLabel)||[])[1] || nextTag(DEVBY[bk.kind]);
+    const tag=(firstLabel && /-([A-Z]{1,4}\d{1,3}(?:[\/&+,][A-Z]{0,4}\d{1,3})*)$/i.exec(firstLabel)||[])[1] || nextTag(DEVBY[bk.kind]);
     const n=mk(bk.kind, {
       tag, qty, model:bk.model,
       name: bbBoxName(bk.raw, bk.kind),
@@ -6662,7 +6669,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.32.0';
+const APP_VERSION='1.32.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6670,6 +6677,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.32.1', d:'2026-12-11', notes:[
+    "Dual drop labels like I03-D01/02 count as two drops in that closet instead of one, so data coils no longer get split into a phantom loose group.",
+    "A backbone run that skips a closet in the same row (IDF2 to IDF4) now goes up and over instead of looking like a chain through IDF3."
+  ]},
   {v:'1.32.0', d:'2026-12-10', notes:[
     "Import asks where devices with no closet go. Pick a closet for each, set them all at once, or skip and cable them later. The Topology page reminds you which ones are still loose.",
     "A project with nothing on it leaves out the Site Plan page, and page 4 hides the count cards when they are all zero.",

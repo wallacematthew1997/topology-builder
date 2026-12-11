@@ -1,11 +1,9 @@
 {
-  "version": "1.32.0",
-  "date": "2026-12-10",
+  "version": "1.32.1",
+  "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Import asks where devices with no closet go. Pick a closet for each, set them all at once, or skip and cable them later. The Topology page reminds you which ones are still loose.",
-    "A project with nothing on it leaves out the Site Plan page, and page 4 hides the count cards when they are all zero.",
-    "Page numbers show once, at the top (02 / 04).",
-    "The closing banner uses the project name: Let's build Metro Warehouse right."
+    "Dual drop labels like I03-D01/02 count as two drops in that closet instead of one, so data coils no longer get split into a phantom loose group.",
+    "A backbone run that skips a closet in the same row (IDF2 to IDF4) now goes up and over instead of looking like a chain through IDF3."
   ]
 }
