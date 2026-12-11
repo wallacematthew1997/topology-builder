@@ -1,8 +1,8 @@
 {
-  "version": "1.35.0",
+  "version": "1.36.0",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Page 4 default copy lives in Settings and carries over to every project. Edits on a project's Page tab make a one off copy for that project only and never change the defaults. Use the default copy puts a project back on the Settings version."
+    "Left sidebar redesigned: Devices & Components with All and Favorites tabs, search, and sections that open and close with icons. Star any device to add it to Favorites; MDF, IDF, Wireless AP, Camera, Data drop and Card reader start starred. Open sections and favorites are remembered."
   ]
 }

@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.36.0
+
+2026-12-11
+
+* Left sidebar redesigned: Devices & Components with All and Favorites tabs, search, and sections that open and close with icons. Star any device to add it to Favorites; MDF, IDF, Wireless AP, Camera, Data drop and Card reader start starred. Open sections and favorites are remembered.
+
 ## v1.35.0
 
 2026-12-11
