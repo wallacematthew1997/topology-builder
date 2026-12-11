@@ -674,10 +674,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .p4t{font-size:15px;font-weight:700;color:var(--bn)}
 .p4s{font-size:11.5px;font-style:italic;color:var(--bm);margin:3px 0 9px}
 .p4list{list-style:none;margin:0;padding:0}
-.p4list li{display:flex;gap:8px;align-items:flex-start;font-size:11.2px;line-height:1.4;padding:3px 0;color:#334155}
+.p4list li{display:flex;gap:8px;align-items:flex-start;font-size:10.8px;line-height:1.36;padding:2.5px 0;color:#334155}
 .p4list li b{color:var(--bn);font-weight:700}
 .p4list li svg{flex:0 0 14px;width:14px;height:14px;margin-top:1px}
-.p4photos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;flex:1;min-height:.7in;margin-top:8px}
+.p4photos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;flex:1;min-height:.5in;margin-top:7px}
 .p4photos div{border-radius:5px;overflow:hidden;border:1px solid var(--bl);background:var(--bt);min-height:0}
 .p4photos img{width:100%;height:100%;object-fit:cover;display:block}
 .p4callout{margin-top:12px;border-left:4px solid var(--ba);background:var(--bn);border-radius:0 6px 6px 0;padding:12px 16px;font-size:13px;color:#fff}
@@ -4692,27 +4692,29 @@ const P4_0={
 /* src 'defs' is the company default; otherwise this project's own wording when it has one. */
 function p4Content(src){
   const d=(src==='defs' ? defs.p4 : (S.meta.p4 || defs.p4)) || {};
-  const cards=(d.cards&&d.cards.length===4?d.cards:P4_0.cards).map((x,i)=>({t:x.t||'', s:x.s||'', b:(x.b||[]).slice(), photos:i===0}));
+  /* Each card has its own photos. Older saves kept one set, which belongs to card 1. */
+  const cards=(d.cards&&d.cards.length===4?d.cards:P4_0.cards).map((x,i)=>({t:x.t||'', s:x.s||'', b:(x.b||[]).slice(),
+    photos:(Array.isArray(x.photos) ? x.photos : i===0 ? (d.photos||[]) : []).filter(Boolean).slice(0,3)}));
   return { cards,
     callHead: d.callHead!==undefined ? d.callHead : P4_0.callHead,
     callSub:  d.callSub!==undefined  ? d.callSub  : P4_0.callSub,
-    photos:(d.photos||[]).slice(0,3) };
+    photos:[] };
 }
 /* One editor for page 4, used in Settings (company default) and on the Page tab. */
-let p4Where='defs';
+let p4Where='defs', p4Card=0;
 function p4Editor(c, cols){
   return `<p class="hint" style="margin:0 0 8px">One bullet per line. Wrap the bold lead in **double stars**. {clientName} fills in with the project name.</p>
-    <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px 12px">${c.cards.map((d,i)=>`<div class="fld"><label>Card ${i+1}${i===0?' (with field photos)':''}</label>
+    <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px 12px">${c.cards.map((d,i)=>`<div class="fld"><label>Card ${i+1}</label>
       <input data-p4k="${i}" data-p4f="t" value="${esc(d.t)}" style="font-weight:600;margin-bottom:6px" placeholder="Title">
       <input data-p4k="${i}" data-p4f="s" value="${esc(d.s)}" style="font-style:italic;margin-bottom:6px" placeholder="Subhead">
-      <textarea data-p4k="${i}" data-p4f="b" style="min-height:110px" placeholder="One line per bullet">${esc(d.b.join('\n'))}</textarea></div>`).join('')}</div>
+      <textarea data-p4k="${i}" data-p4f="b" style="min-height:110px" placeholder="One line per bullet">${esc(d.b.join('\n'))}</textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${d.photos.map((src,j)=>`<div style="position:relative"><img src="${src}" style="width:74px;height:52px;object-fit:cover;border-radius:4px;border:1px solid var(--u-line);display:block">
+        <button class="mini danger" data-p4x="${i}:${j}" style="position:absolute;top:2px;right:2px;padding:0 5px">&times;</button></div>`).join('')}
+        ${d.photos.length<3?`<button class="mini" data-p4add="${i}" style="width:74px;height:52px;border-style:dashed;font-size:11px">Add photo</button>`:''}</div></div>`).join('')}</div>
+    <p class="hint" style="margin:-2px 0 10px">Up to 3 action shots per card: a tech at the rack, a dressed patch panel, a clean pathway, a camera being aimed.</p>
     <div class="fld"><label>Closing banner, bold</label><input data-p4c="callHead" value="${esc(c.callHead)}"></div>
     <div class="fld"><label>Closing banner, italic</label><input data-p4c="callSub" value="${esc(c.callSub)}"></div>
-    <div class="fld"><label>Field proof photos (up to 3)</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${c.photos.map((src,i)=>`<div style="position:relative"><img src="${src}" style="width:96px;height:66px;object-fit:cover;border-radius:4px;border:1px solid var(--u-line);display:block">
-        <button class="mini danger" data-p4x="${i}" style="position:absolute;top:3px;right:3px;padding:1px 6px">&times;</button></div>`).join('')}
-        ${c.photos.length<3?`<button class="mini" data-p4add style="width:96px;height:66px;border-style:dashed">Add photo</button>`:''}</div>
-      <p class="hint" style="margin-top:6px">Technician testing a rack, a dressed patch panel, a clean pathway.</p></div>`;
+`;
 }
 function p4Store(where, c){
   if(where==='proj'){ S.meta.p4=c; touch() } else { defs.p4=c; saveDefs() }
@@ -4723,9 +4725,9 @@ function p4Bind(root, where){
   root.querySelectorAll('[data-p4k]').forEach(i=>i.oninput=()=>{ const c=get(); const d=c.cards[+i.dataset.p4k];
     if(i.dataset.p4f==='b') d.b=i.value.split(/\n/).map(s=>s.trim()).filter(Boolean); else d[i.dataset.p4f]=i.value; p4Store(where,c) });
   root.querySelectorAll('[data-p4c]').forEach(i=>i.oninput=()=>{ const c=get(); c[i.dataset.p4c]=i.value; p4Store(where,c) });
-  root.querySelectorAll('[data-p4x]').forEach(x=>x.onclick=()=>{ const c=get(); c.photos.splice(+x.dataset.p4x,1); p4Store(where,c);
+  root.querySelectorAll('[data-p4x]').forEach(x=>x.onclick=()=>{ const c=get(); const [i,j]=x.dataset.p4x.split(':').map(Number); c.cards[i].photos.splice(j,1); p4Store(where,c);
     where==='proj'?renderInspector():renderSettings() });
-  root.querySelectorAll('[data-p4add]').forEach(x=>x.onclick=()=>{ p4Where=where; pickImage('proof') });
+  root.querySelectorAll('[data-p4add]').forEach(x=>x.onclick=()=>{ p4Where=where; p4Card=+x.dataset.p4add||0; pickImage('proof') });
 }
 /* ---------- Page 5: field sheet ----------
    Internal. What a tech needs on site: every closet, what it feeds, the labels, the cable, a box to tick. */
@@ -4944,19 +4946,18 @@ function overviewSections(m, drawSvg, legend, tb){
   ].filter(k=>k.keep || k.n>0);
   if(!kpi.some(k=>k.n>0)) kpi.length=0;
   const tick='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--bp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  const photos=(p4.photos||[]).filter(Boolean).slice(0,3);
   const who=m.project||m.client||'this project';
   const fill=t=>String(t||'').replace(/\{clientName\}|\{client\}|\{projectName\}|\[Client Name\]|\[Project Name\]|\{project\}/gi, who);
   const card=(c,i)=>`<div class="p4card">
       <div class="p4n">${two(i+1)}</div><div class="p4t">${esc(c.t)}</div>${c.s?`<div class="p4s">${esc(c.s)}</div>`:''}
       <ul class="p4list">${c.b.filter(Boolean).map(x=>`<li>${tick}<span>${p4md(x)}</span></li>`).join('')}</ul>
-      ${c.photos&&photos.length?`<div class="p4photos" style="--n:${photos.length}">${photos.map(src=>`<div><img src="${src}" alt=""></div>`).join('')}</div>`:''}
+      ${c.photos.length?`<div class="p4photos" style="--n:${c.photos.length}">${c.photos.map(src=>`<div><img src="${src}" alt=""></div>`).join('')}</div>`:''}
     </div>`;
   const ch=fill(p4.callHead), cs=fill(p4.callSub);
   const close = `<section class="psheet ov"><div class="ovframe">
     ${head('Execution, Closeout & Standards','Why '+co,'closeout',co)}
     ${kpi.length?`<div class="ovtiles" style="--n:${kpi.length};margin-top:14px">`:''}${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}${kpi.length?'</div>':''}
-    <div class="p4grid">${p4.cards.map(card).join('')}</div>
+    <div class="p4grid" style="grid-template-rows:${[0,2].map(i=>(p4.cards[i].photos.length||p4.cards[i+1].photos.length)?1.25:1).map(x=>x+'fr').join(' ')}">${p4.cards.map(card).join('')}</div>
     ${(ch||cs)?`<div class="p4callout">${ch?`<b>${esc(ch)}</b>`:''}${cs?` <i>${esc(cs)}</i>`:''}</div>`:''}
     ${foot('closeout')}
   </div></section>`;
@@ -5626,7 +5627,8 @@ document.getElementById('imgIn').onchange=async e=>{
     if(imgTarget==='logo'){
       brand.logo=await readImage(f, 600); await saveBrand(); renderSettings();
     } else if(imgTarget==='proof'){
-      const c=p4Content(p4Where==='proj'?'proj':'defs'); c.photos.push(await readImage(f, 1400)); c.photos=c.photos.slice(0,3);
+      const c=p4Content(p4Where==='proj'?'proj':'defs'); const cd=c.cards[p4Card]||c.cards[0];
+      cd.photos.push(await readImage(f, 1400)); cd.photos=cd.photos.slice(0,3);
       p4Store(p4Where, c); p4Where==='proj' ? renderInspector() : renderSettings();
     } else if(imgTarget==='ownLogo'){
       S.meta.brandOwn=S.meta.brandOwn||Object.assign({}, brand);
@@ -6836,7 +6838,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.6';
+const APP_VERSION='1.34.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6844,6 +6846,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.34.0', d:'2026-12-11', notes:[
+    "Page 4: every card has its own action shots, up to 3 each. Add them on the Page tab (page 4) or in Settings; they are company defaults, so every project gets them. Photos you already added stay on card 1."
+  ]},
   {v:'1.33.6', d:'2026-12-11', notes:[
     "Page 4 closing banner: the whole bold line stays white, and the blue starts with the italic partner line."
   ]},

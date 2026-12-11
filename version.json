@@ -1,8 +1,8 @@
 {
-  "version": "1.33.6",
+  "version": "1.34.0",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Page 4 closing banner: the whole bold line stays white, and the blue starts with the italic partner line."
+    "Page 4: every card has its own action shots, up to 3 each. Add them on the Page tab (page 4) or in Settings; they are company defaults, so every project gets them. Photos you already added stay on card 1."
   ]
 }

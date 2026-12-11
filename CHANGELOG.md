@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.34.0
+
+2026-12-11
+
+* Page 4: every card has its own action shots, up to 3 each. Add them on the Page tab (page 4) or in Settings; they are company defaults, so every project gets them. Photos you already added stay on card 1.
+
 ## v1.33.6
 
 2026-12-11
