@@ -4769,7 +4769,7 @@ function fieldSheets(m, co){
     return `<div class="fscard${cls?' '+cls:''}"><div class="fsc-h">${box?'<span class="fsbox"></span>':''}<div class="fsc-t"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>
       <div class="fsc-n">${tot}<small>${tot===1?'device':'devices'}</small></div></div>
       <div class="fsc-l">${rows.length?rows.map(r=>`<div><span>${esc(r.name)}</span><b>${r.q}</b></div>`).join(''):'<p>Nothing cabled here yet</p>'}</div></div>` };
-  if(all.length) cards.push(card('Whole job', d.blocks.length+(d.blocks.length===1?' closet':' closets'), tally(all), 'job', false));
+  if(all.length) cards.push(card('Full', d.blocks.length+(d.blocks.length===1?' closet':' closets'), tally(all), 'job', false));
   d.blocks.forEach(b=>cards.push(card(b.title, b.room, tally(b.rows), '', true)));
   if(d.loose.length) cards.push(card('No closet yet', 'Confirm on site', tally(d.loose), 'warn', true));
   /* Notes typed on the Page tab print on the lines; the rest stay blank to write on. */
@@ -4782,7 +4782,7 @@ function fieldSheets(m, co){
   cards.push(`<div class="fscard notes"><div class="fsc-h"><div class="fsc-t"><b>Notes</b><small>Field changes, missing items, questions</small></div></div><div class="fsnotes">${Array.from({length:nLines},(_,i)=>`<i>${esc(typed[i]||'')}</i>`).join('')}</div></div>`);
 
   const head=(i,N)=>`<div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
-      <div class="ovproj"><span class="ovpg">${N>1?`${i+1} / ${N} · `:''}Not for the client</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>`;
+      <div class="ovproj">${N>1?`<span class="ovpg">${i+1} / ${N}</span>`:''}${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>`;
   const foot=`<div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Internal field sheet, do not send to the client</span><span>${esc(m.project||'')}</span></div>`;
   /* Fill a sheet until a card would spill, then start the next one. */
   const probe=document.createElement('div');
@@ -6833,7 +6833,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.3';
+const APP_VERSION='1.33.4';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6841,6 +6841,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.4', d:'2026-12-11', notes:[
+    "Field sheet: the navy card reads Full, and Not for the client is gone from the top right."
+  ]},
   {v:'1.33.3', d:'2026-12-11', notes:[
     "Field sheet notes: type notes for the crew on the Page tab (page 5) and they print on the ruled lines, with blank lines left to write on in the field. The notes card always prints, on a new sheet if needed."
   ]},
