@@ -765,6 +765,31 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fsmx tfoot td.cl{font-family:var(--mf);font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
 .fsnotesblk{flex:1;min-height:.7in;display:flex;flex-direction:column}
 .fsnotesblk .fsnotes{flex:1;overflow:hidden}
+/* Field sheet cards */
+.fsgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;align-content:start;gap:12px;margin-top:16px;overflow:hidden}
+.fscard{background:#fff;border:1.5px solid var(--bn);display:flex;flex-direction:column;break-inside:avoid}
+.fsc-h{display:flex;align-items:center;gap:9px;padding:9px 12px 8px;border-bottom:1px solid var(--bl)}
+.fsc-h .fsbox{width:12px;height:12px;border-width:1.5px;margin:0;flex:0 0 12px}
+.fsc-t{flex:1;min-width:0}
+.fsc-t b{display:block;font-family:var(--hf);font-size:19px;font-weight:700;color:var(--bn);line-height:1.1}
+.fsc-t small{display:block;font-family:var(--mf);font-size:8px;letter-spacing:.05em;color:var(--bm);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsc-n{font-family:var(--hf);font-size:26px;font-weight:700;color:var(--bp);line-height:1;text-align:right}
+.fsc-n small{display:block;font-family:var(--mf);font-size:7.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--bm);margin-top:2px}
+.fsc-l{padding:4px 12px 8px}
+.fsc-l div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted #CBD5E1;font-size:12.5px;color:#1E293B}
+.fsc-l div:last-child{border-bottom:0}
+.fsc-l b{font-family:var(--hf);font-size:16px;font-weight:700;color:var(--bn)}
+.fsc-l p{margin:6px 0;font-size:11px;font-style:italic;color:var(--bm)}
+.fscard.job{background:var(--bn);border-color:var(--bn)}
+.fscard.job .fsc-h{border-color:rgba(255,255,255,.18)}
+.fscard.job .fsc-t b,.fscard.job .fsc-l b{color:#fff}
+.fscard.job .fsc-t small,.fscard.job .fsc-n small{color:rgba(255,255,255,.6)}
+.fscard.job .fsc-n{color:var(--ba)}
+.fscard.job .fsc-l div{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.18)}
+.fscard.warn{border-color:#B45309;background:#FFFBEB}
+.fscard.warn .fsc-t b,.fscard.warn .fsc-n{color:#B45309}
+.fscard.notes{grid-column:span 2}
+.fscard.notes .fsnotes{padding:2px 12px 8px}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -2661,7 +2686,7 @@ function pageSwitch(){
 function inspPage(){
   const m=S.meta;
   if(pgKey()==='field') return pageSwitch() + `
-    <p class="pvnote">Page 5 is for the crew, not the client. It is a quick totals sheet: one row per closet with how many of each device, a total for the job, anything without a closet, and lines for notes.</p>
+    <p class="pvnote">Page 5 is for the crew, not the client. It is a quick card per closet: how many of each device and a total, a navy card for the whole job, anything without a closet, and lines for notes.</p>
     <p class="hint">It is off by default so it never goes out with a proposal. To hand a tech the sheet by itself, use the button below.</p>
     <button class="btn-go" id="fieldPdf" style="width:100%;margin-top:6px">Export field sheet PDF</button>
     ${S.settings.deliverable!=='overview'?'<p class="hint" style="color:var(--u-warn)">Switch the deliverable to the infrastructure overview to use this page.</p>':''}`;
@@ -4730,27 +4755,42 @@ function fieldData(){
 }
 function fieldSheets(m, co){
   const d=fieldData();
-  /* One row per closet, one column per kind of device, totals along the bottom. */
-  const kinds=[...new Set([...d.blocks.flatMap(b=>b.rows), ...d.loose].map(r=>r.n.type))]
-    .sort((a,b)=>DEV.findIndex(x=>x.k===a)-DEV.findIndex(x=>x.k===b));
-  const colName=k=>{ const names=new Set(S.nodes.filter(n=>n.type===k).map(n=>n.name||DEVBY[k].n)); return names.size===1?[...names][0]:DEVBY[k].n };
-  const sumOf=(rows,k)=>rows.filter(r=>r.n.type===k).reduce((a,r)=>a+r.qty,0);
-  const lines=d.blocks.map(b=>({t:b.title, room:b.room, rows:b.rows}));
-  if(d.loose.length) lines.push({t:'No closet yet', room:'Confirm on site', rows:d.loose, warn:true});
-  const all=lines.flatMap(l=>l.rows);
-  const cell=n=>n?String(n):'<span class="z">·</span>';
-  const tbl=`<table class="fsmx"><thead><tr><th class="ck"></th><th class="cl">Closet</th>${kinds.map(k=>`<th>${esc(colName(k))}</th>`).join('')}<th class="tt">Total</th></tr></thead>
-    <tbody>${lines.map(l=>{ const tot=l.rows.reduce((a,r)=>a+r.qty,0);
-      return `<tr${l.warn?' class="warn"':''}><td class="ck"><span class="fsbox"></span></td><td class="cl"><b>${esc(l.t)}</b>${l.room?`<small>${esc(l.room)}</small>`:''}</td>
-        ${kinds.map(k=>`<td>${cell(sumOf(l.rows,k))}</td>`).join('')}<td class="tt">${tot}</td></tr>` }).join('')}</tbody>
-    <tfoot><tr><td class="ck"></td><td class="cl">Total</td>${kinds.map(k=>`<td>${sumOf(all,k)}</td>`).join('')}<td class="tt">${all.reduce((a,r)=>a+r.qty,0)}</td></tr></tfoot></table>`;
-  return [{key:'field', html:`<section class="psheet ov fsheet"><div class="ovframe">
-    <div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
-      <div class="ovproj"><span class="ovpg">Not for the client</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>
-    <div class="fsbody">${kinds.length?tbl:'<p class="fsnone">Nothing on the drawing yet.</p>'}
-      <div class="fsblk fsnotesblk"><div class="fshd"><b>Notes</b><span>Field changes, missing items, questions</span></div><div class="fsnotes">${'<i></i>'.repeat(24)}</div></div></div>
-    <div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Internal field sheet, do not send to the client</span><span>${esc(m.project||'')}</span></div>
-  </div></section>`}];
+  /* One card per closet: how many of each device, and a total. The whole job leads, in navy. */
+  const order=k=>DEV.findIndex(x=>x.k===k);
+  const nameOf=k=>{ const names=new Set(S.nodes.filter(n=>n.type===k).map(n=>n.name||DEVBY[k].n)); return names.size===1?[...names][0]:DEVBY[k].n };
+  const tally=rows=>{ const t={}; rows.forEach(r=>t[r.n.type]=(t[r.n.type]||0)+r.qty);
+    return Object.entries(t).sort((a,b)=>order(a[0])-order(b[0])).map(([k,q])=>({name:nameOf(k), q})) };
+  const all=[...d.blocks.flatMap(b=>b.rows), ...d.loose];
+  const cards=[];
+  const card=(t,sub,rows,cls,box)=>{ const tot=rows.reduce((a,r)=>a+r.q,0);
+    return `<div class="fscard${cls?' '+cls:''}"><div class="fsc-h">${box?'<span class="fsbox"></span>':''}<div class="fsc-t"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>
+      <div class="fsc-n">${tot}<small>${tot===1?'device':'devices'}</small></div></div>
+      <div class="fsc-l">${rows.length?rows.map(r=>`<div><span>${esc(r.name)}</span><b>${r.q}</b></div>`).join(''):'<p>Nothing cabled here yet</p>'}</div></div>` };
+  if(all.length) cards.push(card('Whole job', d.blocks.length+(d.blocks.length===1?' closet':' closets'), tally(all), 'job', false));
+  d.blocks.forEach(b=>cards.push(card(b.title, b.room, tally(b.rows), '', true)));
+  if(d.loose.length) cards.push(card('No closet yet', 'Confirm on site', tally(d.loose), 'warn', true));
+  cards.push(`<div class="fscard notes"><div class="fsc-h"><div class="fsc-t"><b>Notes</b><small>Field changes, missing items, questions</small></div></div><div class="fsnotes">${'<i></i>'.repeat(14)}</div></div>`);
+
+  const head=(i,N)=>`<div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
+      <div class="ovproj"><span class="ovpg">${N>1?`${i+1} / ${N} · `:''}Not for the client</span>${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>`;
+  const foot=`<div class="ovfoot"><span><b>${esc(co)}</b> &nbsp;|&nbsp; Internal field sheet, do not send to the client</span><span>${esc(m.project||'')}</span></div>`;
+  /* Fill a sheet until a card would spill, then start the next one. */
+  const probe=document.createElement('div');
+  probe.className='pvpage ov fsheet'; probe.style.cssText='position:fixed;left:-30000px;top:0;visibility:hidden;width:11in;height:8.5in;padding:.5in;box-sizing:border-box;display:block';
+  lookVars(probe); document.body.appendChild(probe);
+  const fits=list=>{ probe.innerHTML=`<div class="ovframe">${head(0,2)}<div class="fsgrid">${list.join('')}</div>${foot}</div>`;
+    const g=probe.querySelector('.fsgrid'); return g.scrollHeight<=g.clientHeight+1 };
+  const pages=[]; let cur=[];
+  for(const c of cards){
+    const isNotes=c.includes('fscard notes');
+    if(fits([...cur,c])) { cur.push(c); continue }
+    if(isNotes) break;                       /* notes only go where there is room */
+    if(cur.length){ pages.push(cur); cur=[c] } else { cur=[c] }
+  }
+  if(cur.length) pages.push(cur);
+  probe.remove();
+  const N=pages.length;
+  return pages.map((p,i)=>({key:'field', html:`<section class="psheet ov fsheet"><div class="ovframe">${head(i,N)}<div class="fsgrid">${p.join('')}</div>${foot}</div></section>`}));
 }
 /* **bold lead** inside a bullet */
 function p4md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>') }
@@ -6784,7 +6824,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.1';
+const APP_VERSION='1.33.2';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6792,6 +6832,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.2', d:'2026-12-11', notes:[
+    "Field sheet is now cards: a navy Whole job card, then one card per closet with its total in big type and how many of each device, an orange No closet yet card when needed, and a notes card. Bigger jobs flow onto a second sheet."
+  ]},
   {v:'1.33.1', d:'2026-12-11', notes:[
     "Field sheet is now a simple totals table: one row per closet, one column per device type, a total for each closet and for the job, a No closet yet row when needed, and lines for notes. No labels or cable details."
   ]},

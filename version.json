@@ -1,8 +1,8 @@
 {
-  "version": "1.33.1",
+  "version": "1.33.2",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Field sheet is now a simple totals table: one row per closet, one column per device type, a total for each closet and for the job, a No closet yet row when needed, and lines for notes. No labels or cable details."
+    "Field sheet is now cards: a navy Whole job card, then one card per closet with its total in big type and how many of each device, an orange No closet yet card when needed, and a notes card. Bigger jobs flow onto a second sheet."
   ]
 }
