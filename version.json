@@ -1,8 +1,8 @@
 {
-  "version": "1.33.5",
+  "version": "1.33.6",
   "date": "2026-12-11",
   "file": "index.html",
   "notes": [
-    "Page 3 (Topology) has an Import Bluebeam CSV or file button at the top of the right panel."
+    "Page 4 closing banner: the whole bold line stays white, and the blue starts with the italic partner line."
   ]
 }

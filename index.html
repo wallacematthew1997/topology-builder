@@ -4957,7 +4957,7 @@ function overviewSections(m, drawSvg, legend, tb){
     ${head('Execution, Closeout & Standards','Why '+co,'closeout',co)}
     ${kpi.length?`<div class="ovtiles" style="--n:${kpi.length};margin-top:14px">`:''}${kpi.map(t=>`<div class="ovtile p4kpi"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div></div>`).join('')}${kpi.length?'</div>':''}
     <div class="p4grid">${p4.cards.map(card).join('')}</div>
-    ${(ch||cs)?`<div class="p4callout">${ch?`<b>${tt(ch)}</b>`:''}${cs?` <i>${esc(cs)}</i>`:''}</div>`:''}
+    ${(ch||cs)?`<div class="p4callout">${ch?`<b>${esc(ch)}</b>`:''}${cs?` <i>${esc(cs)}</i>`:''}</div>`:''}
     ${foot('closeout')}
   </div></section>`;
 
@@ -6836,7 +6836,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.33.5';
+const APP_VERSION='1.33.6';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -6844,6 +6844,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.33.6', d:'2026-12-11', notes:[
+    "Page 4 closing banner: the whole bold line stays white, and the blue starts with the italic partner line."
+  ]},
   {v:'1.33.5', d:'2026-12-11', notes:[
     "Page 3 (Topology) has an Import Bluebeam CSV or file button at the top of the right panel."
   ]},
