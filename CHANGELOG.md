@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.39.0
+
+2026-12-18
+
+* Training decks moved over from the Strike Selector and open in their own window: File > Training decks, or Open training decks on page 6. Strike cut and mag lock decks, slide editing with photos, video links and speaker notes, and Export to PowerPoint.
+* The desktop app needs the new installer for the separate window; until then the decks open in the main window with a Back button.
+
 ## v1.38.0
 
 2026-12-18

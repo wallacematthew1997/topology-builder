@@ -855,6 +855,57 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dhcard.job{background:var(--bn);border-color:var(--bn);color:rgba(255,255,255,.88)}
 .dhcard.job .dhc-h{border-color:rgba(255,255,255,.18)}.dhcard.job .dhc-h b{color:#fff}.dhcard.job .dhc-h span{color:var(--ba)}
 .dhcard.job .dhc-p{border-color:rgba(255,255,255,.2)}.dhcard.job .dhc-p b{color:var(--ba)}
+/* ---------- Training decks window ---------- */
+body.trainmode>*:not(#training):not(.toast):not(#toast){display:none!important}
+#training{display:none}
+body.trainmode #training{display:flex;flex-direction:column;position:fixed;inset:0;background:var(--u-bg);overflow:hidden;font-family:var(--u-font)}
+.trbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--u-panel);border-bottom:1px solid var(--u-line);flex-wrap:wrap}
+.trbar>b{font-size:15px}
+.trseg{display:flex;gap:2px;padding:3px;background:var(--u-bg);border-radius:var(--u-r)}
+.trseg button{border:0;background:none;border-radius:var(--u-r-sm);padding:6px 12px;font:500 12.5px var(--u-font);color:var(--u-muted);cursor:pointer}
+.trseg button[aria-pressed="true"]{background:var(--u-panel);color:var(--u-text);box-shadow:var(--u-shadow);font-weight:600}
+.trstat{font-size:12px;color:var(--u-faint)}
+.trgrid{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;padding:16px}
+.slist{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
+.si{display:flex;gap:8px;text-align:left;border:1px solid var(--u-line);background:var(--u-panel);border-radius:6px;padding:6px 8px;font:12.5px var(--u-font);color:var(--u-text);min-height:36px;align-items:center;cursor:pointer}
+.si span{font-weight:700;color:var(--u-faint);width:22px;flex:none}
+.si[aria-pressed="true"]{border-color:var(--u-accent);box-shadow:inset 3px 0 0 var(--u-accent)}
+.si.add{justify-content:center;border-style:dashed;color:var(--u-accent);font-weight:600}
+.trmain{overflow:auto;min-height:0;padding-right:4px}
+.pv{container-type:inline-size;border:1px solid var(--u-line);border-radius:8px;overflow:hidden;max-width:980px}
+.tracts{display:flex;gap:6px;margin:10px 0}
+.trform{background:var(--u-panel);border:1px solid var(--u-line);border-radius:8px;padding:14px;max-width:980px}
+.trrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--u-muted)}
+.tf.wide{grid-column:1/-1}
+.tf input,.tf select,.tf textarea{border:1px solid var(--u-line);border-radius:6px;padding:7px 9px;font:13px var(--u-font);color:var(--u-text);background:#fff}
+.tf textarea{min-height:80px;resize:vertical}
+.trphotos{margin-top:12px;border:2px dashed var(--u-line);border-radius:8px;padding:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.trthumbs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.trthumbs div{position:relative;width:110px;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--u-bg)}
+.trthumbs img{width:100%;height:100%;object-fit:cover}
+.trthumbs button{position:absolute;top:3px;right:3px;background:#000b;color:#fff;border:0;border-radius:4px;width:22px;height:22px;cursor:pointer}
+.sl{aspect-ratio:16/9;background:#fff;color:#1F2329;position:relative;padding:3% 4.5%;font-family:Calibri,Inter,sans-serif;font-size:1.3cqw;overflow:hidden}
+.sl.dark{background:#1F2329;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.sl .tt{font:700 2.8cqw/1.1 Arial,sans-serif;margin:1.2% 9% 2% 0}
+.sl.dark .tt{font-size:3.6cqw}
+.sl .bclogo{position:absolute;left:5%;top:7%;display:flex;gap:1.2cqw;align-items:center;font:700 1.7cqw Arial}.sl .bclogo img{width:7cqw;max-height:7cqw;object-fit:contain}
+.sl .sub{color:#8FB0F0;font-size:1.6cqw}
+.sl .ph{color:#204DA2;font-weight:700;letter-spacing:.15em;font-size:.9cqw}
+.sl .badge2{position:absolute;right:4%;top:4%;width:7cqw;height:7cqw;border-radius:50%;background:#204DA2;color:#fff;display:grid;place-items:center;font:700 2.2cqw Arial}
+.sl .cols{display:grid;grid-template-columns:44% 52%;gap:4%}
+.sl .cols .pg>img,.sl .cols .pg>.pbox,.sl .cols .pg>div>img,.sl .cols .pg>div>.pbox{aspect-ratio:16/7}
+.sl .wd{font-size:1.6cqw}
+.sl ul{margin:1% 0;padding-left:1.2em}.sl li{margin:.4em 0}
+.sl .cau{background:#FBEAE8;border-radius:.6cqw;padding:2% 3%;margin-top:3%}.sl .cau b{color:#C0392B}
+.sl .vb{background:#204DA2;color:#fff;font-weight:700;border-radius:.8cqw;padding:1% 2.5%;position:absolute;left:5%;bottom:8%}
+.sl .tm{color:#5C6B7A}
+.sl .pg{display:grid;gap:3%;grid-template-rows:auto auto}.sl .pg>div{display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.sl .pbox,.sl .pg img{background:#F1F3F5;border:1.5px dashed #8A96A3;color:#5C6B7A;display:grid;place-items:center;font-size:1cqw;aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:2px}
+.sl .pg img{border:0}
+.sl .tg{display:grid;gap:2.2%}.sl .tg>div{display:flex;flex-direction:column;gap:3px}.sl .tg img,.sl .tg .pbox{aspect-ratio:2.6/1;width:100%;object-fit:cover}.sl .tg span{color:#5C6B7A}
+.sl .hero{position:absolute;right:4%;top:6%;width:26%}.sl .hero img{width:100%;border-radius:4px}
+.sl .ft{position:absolute;left:4.5%;bottom:3%;font-size:.75cqw;color:#8A96A3}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -1129,6 +1180,7 @@ body.wcf .titlebar{display:flex;padding-right:0}
         <button role="menuitem" id="btnExport">Export project file</button>
         <button role="menuitem" id="btnFolder" style="display:none">Show projects folder</button>
         <hr>
+        <button role="menuitem" id="btnTraining">Training decks</button>
         <button role="menuitem" id="btnSettings2">Settings</button>
       </div>
     </div>
@@ -4765,6 +4817,7 @@ function renderSettings(){
 }
 document.getElementById('btnSettings').onclick=openSettings;
 document.getElementById('btnSettings2').onclick=openSettings;
+document.getElementById('btnTraining').onclick=()=>TRAIN.open();
 document.getElementById('sclose').onclick=closeSettings;
 document.getElementById('sdone').onclick=closeSettings;
 function lookColors(){ return Object.assign({}, LOOK0, defs.colors||{}) }
@@ -5282,6 +5335,7 @@ function inspDoors(){
   let h=pageSwitch()+`
     <p class="pvnote">Page 6 is internal: the door hardware for ops handoff and scope writing. It never goes out with a proposal unless you include it.</p>
     <div class="row2" style="margin:0 0 6px"><button class="btn-go" id="dhPdf">Export PDF</button><button class="mini" id="dhCopy">Copy scope text</button></div>
+    <button class="mini" id="dhTrain" style="width:100%;margin:0 0 6px">Open training decks</button>
     <div class="${missing?'row2':''}" style="margin:0 0 12px"><button class="mini" id="dhAdd" style="width:100%">Add door</button>${missing?`<button class="mini" id="dhSync">Add ${missing} from readers</button>`:''}</div>`;
   if(!ds.length) return h+`<p class="hint">No doors yet. ${rd.length?'Use the button above to make one per card reader on the drawing.':'Add a card reader to the drawing, or add a door by hand.'}</p>`;
   const d=Object.assign({}, DH.DEF, ds[dhCur]); ds[dhCur]=d;
@@ -5311,6 +5365,7 @@ function inspDoors(){
 function dhBind(el){
   const g=id=>el.querySelector(id);
   if(g('#dhPdf')) g('#dhPdf').onclick=()=>exportPDF('doors');
+  if(g('#dhTrain')) g('#dhTrain').onclick=()=>TRAIN.open();
   if(g('#dhCopy')) g('#dhCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(dhScopeText()); toast('Door scope copied') }catch{ toast('Copy is not allowed here') } };
   if(g('#dhSync')) g('#dhSync').onclick=()=>{ dhSync(); renderInspector(); renderPagePreview() };
   if(g('#dhAdd')) g('#dhAdd').onclick=()=>{ dhDoors().push(dhNew('Door '+(dhDoors().length+1))); dhCur=dhDoors().length-1; touch(); renderInspector(); renderPagePreview() };
@@ -7462,7 +7517,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.38.0';
+const APP_VERSION='1.39.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -7470,6 +7525,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.39.0', d:'2026-12-18', notes:[
+    "Training decks moved over from the Strike Selector and open in their own window: File > Training decks, or Open training decks on page 6. Strike cut and mag lock decks, slide editing with photos, video links and speaker notes, and Export to PowerPoint.",
+    "The desktop app needs the new installer for the separate window; until then the decks open in the main window with a Back button."
+  ]},
   {v:'1.38.0', d:'2026-12-18', notes:[
     "Door hardware picks up the rest of the Strike Selector: cable runs per door with footage (runs to the closet fill from the door's distance), cable totals with slack on the order list, install method (cut-in with template kit, or surface / no-cut), the NFPA 80 fire door check on rated doors, and a CompanyCam link per door.",
     "Copy scope text puts every door, the order list and cable totals on the clipboard for scope writing or a handoff email.",
@@ -7943,7 +8002,213 @@ if('serviceWorker' in navigator && served){
 if(navigator.onLine!==false) setTimeout(()=>checkUpdate(false), 1500);
 
 let deskInfo={};
+/* =========================================================
+   Training decks: their own window (index.html#training).
+   Strike cut and mag lock install decks, edited here and exported to PowerPoint.
+   Ported from the Strike Selector. Decks belong to the company, not a project.
+   ========================================================= */
+const TRAIN=(()=>{
+  const KEY='topo:decks';
+  const VID='https://example.com/REPLACE';
+  let decks={}, deckKey='strike', deck=null, cur=0;
+  const uidT=()=>Math.random().toString(36).slice(2,10);
+  const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const STRIKE_SEED=()=>{ const id=()=>'s'+uidT();
+    const tools=(t,sub,list)=>({id:id(),kind:'tools',section:'Step 1: Tool review',phase:'Prep · '+sub,step:'1',title:t,tools:list.map(x=>x.join(' | ')).join('\n'),video:sub==='Power tools'?VID+'-step1-video':'',photos:[],notes:'Tool list is from the instructor. The one-line "why" for each is a draft: correct it as needed.'});
+    const S=[
+      ['Prep','Tape up the frame and wall',['Tape the frame face and stop around the strike area','Tape the wall next to the frame','Protects paint and drywall from sparks and chips'],''],
+      ['Prep','Screw the template to the frame',['Line the template up with the latch / existing strike','Screw it tight so it cannot shift'],''],
+      ['Layout','Outline the template on the tape',['Trace the inside of the template with a Sharpie','Draw on the tape, not the bare frame','This outline is your cut line'],''],
+      ['Layout','Unscrew the template',['Remove the template and screws','Check the outline is clean and complete'],''],
+      ['Layout','Extend the vertical lines',['Draw the vertical lines longer, past the corners','Gives a clear guide for the grinder'],''],
+      ['Layout','Test the door: is the latch centered?',['Close the door and check the latch against the outline','The latch should sit centered in the Sharpie box','Fix the layout now, before any cutting'],''],
+      ['Drill','Punch the corners',['Use the automatic center punch on each corner','Makes a small dent so the drill bit won’t wander'],''],
+      ['Drill','Start the holes with a hand drill bit',['Twist the drill bit by hand into each punch mark','Deepens the divot for a clean start'],''],
+      ['Drill','Drill through the corners',['Power drill, corded preferred','Drill straight through each corner'],'The drill can jump when it breaks through. Brace and keep control.'],
+      ['Cut','Straight grinder: first vertical line',['Cut one vertical line first with the straight grinder','Stay on the Sharpie line'],'Glasses, mask and fire blanket on.'],
+      ['Cut','Straight grinder: both vertical lines',['Finish both vertical lines with the straight grinder'],''],
+      ['Cut','Side grinder: remaining bits',['Use the side grinder on the leftover bits and connections','Cut until the piece is free'],''],
+      ['Cut','Pull the piece out with channel locks',['Clamp the cut-out with channel locks and pull it free'],'The metal is hot. Do not touch it by hand.'],
+      ['Cut','Clean up the opening',['Side grinder to clean up the edges if needed','Smooth any burrs'],''],
+      ['Fit','Remove the painter’s tape',['Peel off all the tape from the frame and wall'],''],
+      ['Fit','Slot in the strike',['Fit the strike into the opening','Check if it catches on anything','Grind more where needed'],''],
+      ['Fit','Bend the tabs into the frame',['Bend the top and bottom tabs down into the door frame'],'']];
+    return {title:'Door Strike Cut Training', footer:'Door Strike Cut Training', updated:0, slides:[
+      {id:id(),kind:'title',section:'Intro',title:'Door Strike Cut Training',sub:'Step by step: cutting a hollow metal frame for a cut-in electric strike',photos:[],notes:'Title slide. Add a finished-strike hero shot.'},
+      {id:id(),kind:'text',section:'Intro',title:'The job at a glance',bullets:'Prep (steps 1 to 3): tools, tape, template\nLayout (steps 4 to 7): outline, extend, check latch\nDrill (steps 8 to 10): punch, pilot, drill corners\nCut (steps 11 to 15): grind out, pull, clean up\nFit (steps 16 to 18): untape, fit strike, bend tabs',sub:'18 steps in 5 phases. Each step slide has a Watch button that opens that part of the training video.',photos:[],notes:''},
+      {id:id(),kind:'text',section:'Intro',title:'Before you cut: check the opening',bullets:'Frame material: hollow metal, aluminum or wood? Strike model must match the frame.\nFrame fill: concrete-filled frames may need extra tools. Consider a no-cut strike.\nDoor and frame health: fix sag, gaps or binding before installing the strike.\nExisting hardware: lockset type sets the strike. Make sure it works and is not damaged.\nSpecial ratings: fire rated (NFPA 80), outdoor (UL 1034), windstorm, preload.\nTemplate kit: HESCUT-MTK for cut-in HES strikes (ES100, 1006, 1500, 1600, 5000, 5200, 5300, 7000, 7501). Surface mount 9400 to 9800 use the 9000 MTK.',sub:'Source: ASSA ABLOY Electric Strike Selector Guide',photos:[],notes:''},
+      tools('Step 1: Tool review: power tools','Power tools',[['Straight grinder','Cuts the long vertical lines'],['Side (angle) grinder','Cuts the leftover bits and connections; cleans up edges'],['Power drill (corded preferred)','Drills through the corners. Corded keeps full power'],['Hand drill bit','Twisted by hand into the punch marks to start clean holes'],['Replacement blades / discs','Discs wear fast on steel. Never run out mid cut'],['Extension cord','Reach outlets for corded tools']]),
+      tools('Step 1: Tool review: hand tools and layout','Hand tools & layout',[['Template kit (HESCUT-MTK)','Sets the exact cut-out size and position'],['Painter’s tape','Protects frame and wall; gives you a surface to mark'],['Sharpie','Marks the outline on the tape'],['Automatic center punch','Spring loaded: one press dents the corners'],['Center punch and hammer','Manual punch marks where the drill starts'],['Channel locks','Pull the hot cut-out piece free'],['Rolling tool box','Keeps everything together and mobile'],['Screwdriver / driver','Mounts and removes the template']]),
+      tools('Step 1: Tool review: safety gear','Safety gear',[['Safety glasses','Grinding throws sparks and metal chips'],['N95 mask','Metal and drywall dust'],['Fire-resistant blanket','Catches sparks; protects floor and wall'],['Knee pads','Much of the cutting is at latch height, kneeling'],['Head lamp','Lights the cut line inside the frame']]),
+      ...S.map((s,i)=>({id:id(),kind:'step',section:'Step '+(i+2),phase:s[0],step:String(i+2),title:s[1],bullets:s[2].join('\n'),tip:'',caution:s[3],video:VID+'-step'+(i+2)+'-video',time:'',photos:[],notes:''})),
+      {id:id(),kind:'title',section:'Wrap-up',title:'Measure twice, cut once',sub:'Tape it, template it, trace it, check the latch, then cut.',video:VID+'-full-video',photos:[],notes:''}]};
+  };
+  const MAG_SEED=()=>{ const id=()=>'m'+uidT();
+    const S=[
+      ['Prep','Check the opening and code rules',['Confirm door swing and which side is secure','Check header depth: may need L, Z or U bracket','Egress doors: plan REX sensor, push button and fire alarm release','Confirm rules with the local AHJ'],'Mag locks on egress doors need a free egress path. Verify code before installing.'],
+      ['Mount','Mount the bracket / template on the header',['Position the template on the header at the lock edge','Mark and drill mounting holes'],''],
+      ['Mount','Hang the magnet',['Fasten the magnet to its bracket','Keep it level and flush with the door face'],''],
+      ['Mount','Mount the armature plate on the door',['Close the door and align the armature with the magnet','Drill through and fasten with the sex bolt','Leave the armature able to pivot slightly'],''],
+      ['Wire','Pull the cable',['Route cable from the power supply / controller to the magnet','Use a door loop or the frame as needed'],''],
+      ['Wire','Terminate the magnet',['Set voltage (12 or 24 VDC) to match the power supply','Wire power through the controller and fire alarm relay'],'Power off while terminating.'],
+      ['Egress','Install the REX sensor and push button',['Mount the motion REX above the door on the secure side','Mount the push to exit button near the door','Both should drop power to the magnet'],''],
+      ['Test','Test the lock',['Check holding force and alignment','Test card release, REX, push button and fire alarm release'],''],
+      ['Test','Clean up the job',['Cover plates on, cable dressed, area cleaned'],'']];
+    return {title:'Mag Lock Install Training', footer:'Mag Lock Install Training', updated:0, slides:[
+      {id:id(),kind:'title',section:'Intro',title:'Mag Lock Install Training',sub:'Step by step: mounting and wiring an electromagnetic lock',photos:[],notes:'Draft: steps to be confirmed from the trainer video.'},
+      {id:id(),kind:'text',section:'Intro',title:'The job at a glance',bullets:'Prep (steps 1 to 2): tools, opening and code check\nMount (steps 3 to 5): bracket, magnet, armature\nWire (steps 6 to 7): pull cable, terminate\nEgress (step 8): REX sensor and push button\nTest (steps 9 to 10): hold force, release, cleanup',sub:'Draft: steps to be confirmed from the trainer video. Each step slide has a Watch button.',photos:[],notes:''},
+      {id:id(),kind:'tools',section:'Step 1: Tool review',phase:'Prep · Tools',step:'1',title:'Step 1: Tool review',tools:'Drill / driver | Pilot holes and mounting screws\nDrill bits and hole saw | Through holes for armature sex bolts and wire\nLevel and tape measure | Square the magnet to the armature\nTemplate / mounting plate | Locates magnet and armature holes\nWire strippers and meter | Terminate and check voltage and current\nFish tape / glow rods | Pull cable through the frame\nSafety glasses | Drilling overhead\nLadder | Header work',video:'',photos:[],notes:'Draft tool list.'},
+      ...S.map((s,i)=>({id:id(),kind:'step',section:'Step '+(i+2),phase:s[0],step:String(i+2),title:s[1],bullets:s[2].join('\n'),tip:'',caution:s[3],video:VID+'-mag-step'+(i+2)+'-video',time:'',photos:[],notes:'Draft step.'})),
+      {id:id(),kind:'title',section:'Wrap-up',title:'Locked, released, and code safe',sub:'Square it, wire it, test every way out.',photos:[],notes:''}]};
+  };
+  const DECKS=[['strike','Strike cut training'],['mag','Mag lock training']];
+  const KINDS=[['title','Title (dark)'],['text','Text + photos'],['tools','Tool list'],['step','Step']];
+  const seed=k=>k==='mag'?MAG_SEED():STRIKE_SEED();
+  const use=k=>{ deckKey=k; if(!decks[k]) decks[k]=seed(k); deck=decks[k]; cur=0 };
+  let saveT=null;
+  const save=()=>{ deck.updated=Date.now(); clearTimeout(saveT); stat('Saving…');
+    saveT=setTimeout(async()=>{ try{ await store.set(KEY, JSON.stringify(decks)); stat('Saved') }catch{ stat('Not saved') } },500) };
+  const stat=t=>{ const s=document.getElementById('trStat'); if(s) s.textContent=t };
+  const total=()=>Math.max(0,...deck.slides.filter(s=>s.kind==='step'||s.kind==='tools').map(s=>+s.step||0));
+  const logo=()=>{ try{ return curBrand().logo||'' }catch{ return '' } };
+  const coName=()=>{ try{ return (curBrand().name||'Bridge Cable').toUpperCase() }catch{ return 'BRIDGE CABLE' } };
+
+  function preview(s){
+    const ph=(i,l)=>s.photos[i]?`<img alt="" src="${e(s.photos[i].src)}">`:`<div class="pbox">${e(l)}</div>`;
+    const foot=`<div class="ft">${e(deck.footer)}</div>`;
+    if(s.kind==='title') return `<div class="sl dark"><div class="bclogo">${logo()?`<img alt="" src="${logo()}">`:''}${e(coName())}</div><div class="tt">${e(s.title)}</div><div class="sub">${e(s.sub)}</div>${s.photos[0]?`<div class="hero">${ph(0,'')}</div>`:''}${s.video?'<span class="vb">► Watch</span>':''}</div>`;
+    const head=`${s.phase?`<div class="ph">${e(String(s.phase).toUpperCase())}${s.kind==='step'?' · STEP '+e(s.step)+' OF '+total():''}</div>`:''}<div class="tt">${e(s.title)}</div>${s.step&&s.kind!=='text'?`<div class="badge2">${e(s.step)}</div>`:''}`;
+    if(s.kind==='tools'){ const t=lines(s.tools).map(x=>x.split('|').map(y=>y.trim()));
+      return `<div class="sl">${head}<div class="tg" style="grid-template-columns:repeat(${t.length>6?4:3},1fr)">${t.map((x,i)=>`<div>${ph(i,'Tool photo')}<b>${e(x[0])}</b><span>${e(x[1]||'')}</span></div>`).join('')}</div>${s.video?'<span class="vb" style="right:4%;left:auto">► Watch</span>':''}${foot}</div>` }
+    if(s.kind==='step') return `<div class="sl">${head}<div class="cols"><div><b class="wd">What to do</b><ul>${lines(s.bullets).map(x=>`<li>${e(x)}</li>`).join('')}${s.tip?`<li><i>${e(s.tip)}</i></li>`:''}</ul>${s.caution?`<div class="cau"><b>⚠ Caution</b> ${e(s.caution)}</div>`:''}<div style="display:flex;gap:4%;align-items:center;margin-top:3%">${s.video?'<span class="vb" style="position:static">► Watch this step</span>':''}<span class="tm">${s.time?'Video at '+e(s.time):''}</span></div></div><div class="pg">${ph(0,'Main photo')}<div>${ph(1,'Close-up')}${ph(2,'Close-up')}</div></div></div>${foot}</div>`;
+    return `<div class="sl">${head}<div class="cols"><div><ul>${lines(s.bullets).map(x=>`<li>${e(x)}</li>`).join('')}</ul>${s.sub?`<p class="tm">${e(s.sub)}</p>`:''}</div><div class="pg">${s.photos.length?ph(0,''):''}</div></div>${foot}</div>`;
+  }
+  function render(){
+    const v=document.getElementById('training');
+    cur=Math.min(cur, deck.slides.length-1); const s=deck.slides[cur];
+    const fld=(k,l,t='text',ph='')=>t==='ta'?`<label class="tf wide">${l}<textarea data-sk="${k}" placeholder="${e(ph)}">${e(s[k]||'')}</textarea></label>`:`<label class="tf ${t==='wide'?'wide':''}">${l}<input type="text" data-sk="${k}" value="${e(s[k]||'')}" placeholder="${e(ph)}"></label>`;
+    v.innerHTML=`<header class="trbar"><b>Training decks</b><div class="trseg">${DECKS.map(([k,l])=>`<button data-dpick="${k}" aria-pressed="${deckKey===k}">${l}</button>`).join('')}</div>
+        <span id="trStat" class="trstat"></span><span style="flex:1"></span>
+        ${window.opener||/[?&]win=1/.test(location.search)?'':'<button class="mini" id="trBack">Back to Riser Builder</button>'}
+        <button class="mini" id="trReset">Reset to original</button><button class="btn-go" id="trExport">Export to PowerPoint</button></header>
+      <div class="trgrid"><div class="slist">${deck.slides.map((x,i)=>`<button class="si" data-si="${i}" aria-pressed="${i===cur}"><span>${i+1}</span>${e(x.title||'Untitled')}</button>`).join('')}
+        <button class="si add" id="trAdd">+ Add slide</button></div>
+      <div class="trmain"><div class="pv">${preview(s)}</div>
+        <div class="tracts"><button class="mini" data-mv="-1">Move up</button><button class="mini" data-mv="1">Move down</button><button class="mini" id="trDup">Duplicate</button><button class="mini danger" id="trDel">Delete slide</button></div>
+        <div class="trform"><div class="trrow">
+          <label class="tf">Layout<select data-sk="kind">${KINDS.map(([k,l])=>`<option value="${k}" ${s.kind===k?'selected':''}>${l}</option>`).join('')}</select></label>
+          ${fld('section','Section name')}${s.kind!=='title'?fld('phase','Phase tag','text','e.g. Cut'):''}${s.kind==='step'||s.kind==='tools'?fld('step','Step #'):''}
+          ${fld('title','Title','wide')}
+          ${s.kind==='title'||s.kind==='text'?fld('sub',s.kind==='title'?'Subtitle':'Footnote','wide'):''}
+          ${s.kind==='step'||s.kind==='text'?fld('bullets','Bullets (one per line)','ta'):''}
+          ${s.kind==='tools'?fld('tools','Tools (one per line: name | why)','ta'):''}
+          ${s.kind==='step'?fld('tip','Trainer tip','wide','Shows as the last bullet')+fld('caution','Caution box','wide','Leave blank for none'):''}
+          ${fld('video','Video link (YouTube: add ?t=SECONDS to jump)','wide','https://')}${s.kind==='step'?fld('time','Video timestamp','text','mm:ss'):''}
+          ${fld('notes','Speaker notes','ta')}
+        </div>
+        <div class="trphotos"><input type="file" id="trPhotoIn" accept="image/*" multiple hidden><button class="mini" id="trPhotoBtn">Add photos</button>
+          <span class="hint">Photos fill the boxes in order${s.kind==='tools'?' (one per tool)':s.kind==='step'?' (main, then 2 close-ups)':''}</span>
+          <div class="trthumbs">${s.photos.map((p,i)=>`<div><img alt="" src="${e(p.src)}"><button data-sph="${i}" aria-label="Remove photo">×</button></div>`).join('')}</div></div>
+        <div class="trrow" style="margin-top:12px"><label class="tf">Deck title<input type="text" data-dk="title" value="${e(deck.title)}"></label><label class="tf">Footer text<input type="text" data-dk="footer" value="${e(deck.footer)}"></label></div>
+        </div></div></div>`;
+    stat(deck.updated?'Saved':'');
+  }
+  const refresh=()=>{ const s=deck.slides[cur]; const pv=document.querySelector('#training .pv'); if(pv) pv.innerHTML=preview(s);
+    const li=document.querySelector(`#training [data-si="${cur}"]`); if(li) li.innerHTML=`<span>${cur+1}</span>${e(s.title||'Untitled')}` };
+  async function addPhotos(files){ const s=deck.slides[cur];
+    for(const f of [...files].filter(f=>/^image\//.test(f.type))){ try{ s.photos.push({src:await readImage(f,1400)}) }catch{ toast('Photo not added') } }
+    save(); render() }
+  function wire(){
+    const v=document.getElementById('training');
+    v.addEventListener('input',ev=>{ const t=ev.target, s=deck.slides[cur];
+      if(t.dataset.sk){ s[t.dataset.sk]=t.value; if(t.dataset.sk==='kind'){ s.bullets=s.bullets||''; s.tools=s.tools||''; render() } else refresh(); save() }
+      if(t.dataset.dk){ deck[t.dataset.dk]=t.value; refresh(); save() } });
+    v.addEventListener('change',ev=>{ if(ev.target.id==='trPhotoIn'){ addPhotos(ev.target.files); ev.target.value='' } });
+    v.addEventListener('click',async ev=>{ const t=ev.target, s=deck.slides[cur];
+      const dp=t.closest('[data-dpick]'); if(dp){ use(dp.dataset.dpick); render(); return }
+      const si=t.closest('[data-si]'); if(si){ cur=+si.dataset.si; render(); return }
+      const mv=t.closest('[data-mv]'); if(mv){ const j=cur+(+mv.dataset.mv); if(j<0||j>=deck.slides.length) return; const a=deck.slides; [a[cur],a[j]]=[a[j],a[cur]]; cur=j; save(); render(); return }
+      if(t.id==='trAdd'){ deck.slides.splice(cur+1,0,{id:uidT(),kind:'step',section:'New step',phase:'',step:'',title:'New slide',bullets:'',tip:'',caution:'',video:'',time:'',photos:[],notes:''}); cur++; save(); render(); return }
+      if(t.id==='trDup'){ const c=JSON.parse(JSON.stringify(s)); c.id=uidT(); c.title+=' (copy)'; deck.slides.splice(cur+1,0,c); cur++; save(); render(); return }
+      if(t.id==='trDel'){ if(deck.slides.length<2) return; if(!confirm('Delete this slide?')) return; deck.slides.splice(cur,1); save(); render(); return }
+      if(t.id==='trReset'){ if(!confirm('Replace all your edits to this deck with the original?')) return; decks[deckKey]=seed(deckKey); deck=decks[deckKey]; cur=0; save(); render(); return }
+      if(t.id==='trPhotoBtn'){ document.getElementById('trPhotoIn').click(); return }
+      if(t.id==='trBack'){ location.href=location.href.split('#')[0]; return }
+      const sp=t.closest('[data-sph]'); if(sp){ s.photos.splice(+sp.dataset.sph,1); save(); render(); return }
+      if(t.id==='trExport') exportDeck(t) });
+    v.addEventListener('dragover',ev=>{ if(ev.target.closest('.trphotos')) ev.preventDefault() });
+    v.addEventListener('drop',ev=>{ if(ev.target.closest('.trphotos')){ ev.preventDefault(); addPhotos(ev.dataTransfer.files) } });
+  }
+  function loadScript(src){ return new Promise((res,rej)=>{ if(window.PptxGenJS) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Could not load the PowerPoint library')); document.head.appendChild(s) }) }
+  async function exportDeck(btn){
+    btn.disabled=true; const old=btn.textContent; btn.textContent='Building…';
+    try{
+      await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js');
+      const P=new PptxGenJS(); P.layout='LAYOUT_WIDE'; P.title=deck.title; P.theme={headFontFace:'Arial',bodyFontFace:'Calibri'};
+      const K='1F2329',AM='204DA2',GR='8A96A3',SL='5C6B7A',LT='F1F3F5',RD='C0392B';
+      P.defineSlideMaster({title:'DARK',background:{color:K}});
+      P.defineSlideMaster({title:'CONTENT',background:{color:'FFFFFF'},objects:[{text:{text:deck.footer||'',options:{x:0.6,y:7.0,w:6,h:0.3,fontSize:10,color:GR,margin:0}}}],slideNumber:{x:12.2,y:7.0,w:0.6,h:0.3,fontSize:10,color:GR,align:'right'}});
+      const box=(sl,s,i,x,y,w,h,label)=>{ const p=s.photos[i]; if(p) sl.addImage({data:p.src,x,y,w,h,sizing:{type:'cover',w,h}});
+        else { sl.addShape(P.ShapeType.rect,{x,y,w,h,fill:{color:LT},line:{color:GR,width:1.25,dashType:'dash'}}); sl.addText([{text:'PHOTO',options:{bold:true,fontSize:14,color:SL,breakLine:true}},{text:label,options:{fontSize:12,color:SL}}],{x,y,w,h,align:'center',valign:'middle'}) } };
+      const vid=(sl,x,y,w,url,label)=>{ sl.addShape(P.ShapeType.roundRect,{x,y,w,h:0.6,rectRadius:0.12,fill:{color:AM},line:{type:'none'}}); sl.addText([{text:'► '+label,options:{hyperlink:{url,tooltip:'Open video'},color:'FFFFFF',bold:true}}],{x,y,w,h:0.6,fontSize:16,align:'center',valign:'middle'}) };
+      const badge=(sl,n)=>{ sl.addShape(P.ShapeType.ellipse,{x:11.75,y:0.35,w:0.95,h:0.95,fill:{color:AM},line:{type:'none'}}); sl.addText(String(n),{x:11.75,y:0.35,w:0.95,h:0.95,fontSize:28,bold:true,color:'FFFFFF',align:'center',valign:'middle',margin:0}) };
+      const tag=(sl,t)=>t&&sl.addText(String(t).toUpperCase(),{x:0.6,y:0.1,w:8,h:0.3,fontSize:11,bold:true,color:AM,charSpacing:2,margin:0});
+      const title=(sl,t)=>sl.addText(t||'',{x:0.6,y:0.35,w:10.9,h:0.9,fontSize:32,bold:true,color:K,valign:'middle',margin:0,fit:'shrink'});
+      const bl=a=>a.map((t,i)=>({text:t,options:{bullet:true,paraSpaceAfter:8,breakLine:i<a.length-1}}));
+      const tot=total(), lg=logo(), okUrl=u=>/^https?:/.test(u||'');
+      for(const s of deck.slides){
+        const sl=P.addSlide({masterName:s.kind==='title'?'DARK':'CONTENT'});
+        if(s.notes) sl.addNotes(s.notes);
+        if(s.kind==='title'){ sl.addText(s.title||'',{x:0.7,y:2.2,w:11.9,h:1.6,fontSize:44,bold:true,color:'FFFFFF',valign:'bottom'}); sl.addText(s.sub||'',{x:0.7,y:3.9,w:11.9,h:1.2,fontSize:20,color:'8FB0F0',valign:'top'});
+          if(lg && /^data:image\/(png|jpe?g)/.test(lg)) sl.addImage({data:lg,x:0.7,y:0.6,w:0.95,h:0.95,sizing:{type:'contain',w:0.95,h:0.95}});
+          sl.addText(coName(),{x:lg?1.8:0.7,y:0.6,w:5,h:0.95,fontSize:22,bold:true,color:'FFFFFF',valign:'middle',margin:0});
+          if(s.photos[0]) box(sl,s,0,9.3,0.5,3.4,1.6,''); if(okUrl(s.video)) vid(sl,0.7,5.4,3.4,s.video,'Watch the video'); continue }
+        title(sl,s.title); tag(sl,s.kind==='step'?(s.phase||'')+' · Step '+s.step+' of '+tot:s.phase);
+        if((s.kind==='step'||s.kind==='tools')&&s.step) badge(sl,s.step);
+        if(s.kind==='tools'){ const t=lines(s.tools).map(x=>x.split('|').map(y=>y.trim())); const cols=t.length>6?4:3, gap=0.3, cw=(12.1-gap*(cols-1))/cols;
+          t.forEach((x,i)=>{ const c=i%cols, r=Math.floor(i/cols), X=0.6+c*(cw+gap), Y=1.5+r*2.65; box(sl,s,i,X,Y,cw,1.4,'Tool photo'); sl.addText([{text:x[0],options:{bold:true,fontSize:15,color:K,breakLine:true}},{text:x[1]||'',options:{fontSize:13,color:SL}}],{x:X,y:Y+1.5,w:cw,h:0.95,valign:'top',margin:0}) });
+          if(okUrl(s.video)) vid(sl,10.3,6.45,2.4,s.video,'Watch tool review'); continue }
+        if(s.kind==='step'){ sl.addText('What to do',{x:0.6,y:1.55,w:5.4,h:0.45,fontSize:20,bold:true,color:K,margin:0});
+          const b=lines(s.bullets); if(s.tip) b.push(s.tip); if(b.length) sl.addText(bl(b),{x:0.6,y:2.1,w:5.4,h:2.4,fontSize:16,color:K,valign:'top',margin:0,fit:'shrink'});
+          if(s.caution){ sl.addShape(P.ShapeType.roundRect,{x:0.6,y:4.6,w:5.4,h:0.85,rectRadius:0.08,fill:{color:'FBEAE8'},line:{type:'none'}}); sl.addText([{text:'⚠ Caution ',options:{bold:true,color:RD}},{text:s.caution,options:{color:K}}],{x:0.8,y:4.6,w:5.0,h:0.85,fontSize:14,valign:'middle',margin:0}) }
+          if(okUrl(s.video)) vid(sl,0.6,5.7,2.6,s.video,'Watch this step');
+          if(s.time) sl.addText('Video at: '+s.time,{x:3.4,y:5.7,w:2.6,h:0.6,fontSize:14,color:SL,valign:'middle',margin:0});
+          box(sl,s,0,6.6,1.55,6.1,3.45,'Main photo for step '+s.step); box(sl,s,1,6.6,5.2,2.95,1.45,'Close-up'); box(sl,s,2,9.75,5.2,2.95,1.45,'Close-up'); continue }
+        const b=lines(s.bullets), wide=!s.photos.length;
+        if(b.length) sl.addText(bl(b),{x:0.6,y:1.5,w:wide?12.1:6.8,h:4.8,fontSize:18,color:K,valign:'top',margin:0,fit:'shrink'});
+        if(s.photos.length) box(sl,s,0,7.8,1.5,4.9,4.2,'');
+        if(s.sub) sl.addText(s.sub,{x:0.6,y:6.35,w:12,h:0.5,fontSize:14,italic:true,color:SL,margin:0});
+        if(okUrl(s.video)) vid(sl,10.3,6.3,2.4,s.video,'Watch');
+      }
+      const blob=await P.write({outputType:'blob'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(deck.title||'training').replace(/[^\w\- ]+/g,'').trim()+'.pptx';
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() },2000);
+      toast('PowerPoint ready');
+    }catch(x){ toast(x&&x.message?'Export failed: '+x.message:'Export failed') }
+    finally{ btn.disabled=false; btn.textContent=old }
+  }
+  async function start(){
+    document.body.classList.add('trainmode'); document.title='Training decks · Riser Builder';
+    const tt=document.getElementById('toast'); if(tt&&tt.parentNode!==document.body) document.body.appendChild(tt);
+    let v=document.getElementById('training'); if(!v){ v=document.createElement('div'); v.id='training'; document.body.appendChild(v) }
+    try{ loadBrand && await loadBrand() }catch{}
+    try{ decks=JSON.parse((await store.get(KEY)).value)||{} }catch{ decks={} }
+    use('strike'); if(!decks.mag) decks.mag=MAG_SEED();
+    render(); wire();
+  }
+  /* Open the decks: their own window in the desktop app or a new tab on the web. */
+  function open(){
+    if(DESK && DESK.openTraining) return DESK.openTraining();
+    if(DESK){ toast('Install the new Windows app to open training in its own window'); location.hash='training'; location.reload(); return }
+    const w=window.open(location.href.split('#')[0]+'#training','rbtraining'); if(!w){ location.hash='training'; location.reload() }
+  }
+  return {start, open};
+})();
+
 (function boot(){
+  if(location.hash==='#training'){ TRAIN.start(); return }   /* the training window runs the decks only */
   applyView(); render(); loadBrand(); loadPalOrder(); showSaveState(); loadRevs();
   if(!DESK) askPersist();
   (async()=>{

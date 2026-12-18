@@ -16,5 +16,6 @@ contextBridge.exposeInMainWorld('desktop', {
   winMax: () => ipcRenderer.send('win:max'),
   winClose: () => ipcRenderer.send('win:close'),
   isMax: () => ipcRenderer.invoke('win:isMax'),
-  onMax: fn => ipcRenderer.on('win:max', (_e, v) => fn(v))
+  onMax: fn => ipcRenderer.on('win:max', (_e, v) => fn(v)),
+  openTraining: () => ipcRenderer.send('win:training')
 });

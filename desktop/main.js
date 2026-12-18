@@ -97,7 +97,23 @@ ipcMain.handle('kv:del', async (_e, k) => {
   return true;
 });
 
-ipcMain.handle('desk:info', () => ({ version: app.getVersion(), docs: DOCS, frame: 'custom' }));
+ipcMain.handle('desk:info', () => ({ version: app.getVersion(), docs: DOCS, frame: 'custom', training: true }));
+
+/* Training decks get their own window: the same page, opened on #training. */
+let trainWin = null;
+ipcMain.on('win:training', () => {
+  if (trainWin && !trainWin.isDestroyed()) { if (trainWin.isMinimized()) trainWin.restore(); trainWin.focus(); return; }
+  trainWin = new BrowserWindow({
+    width: 1360, height: 880, minWidth: 900, minHeight: 600,
+    title: 'Training decks', backgroundColor: '#F5F6F8',
+    icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true, show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
+  });
+  trainWin.once('ready-to-show', () => trainWin.show());
+  trainWin.loadFile(entryFile(), { hash: 'training', query: { win: '1' } });
+  trainWin.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  trainWin.on('closed', () => { trainWin = null; });
+});
 ipcMain.on('win:min', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.minimize(); });
 ipcMain.on('win:max', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.isMaximized() ? w.unmaximize() : w.maximize(); });
 ipcMain.on('win:close', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.close(); });
@@ -202,7 +218,7 @@ function createWindow() {
     win.webContents.send('desk:flush');
     setTimeout(() => { quitting = true; if (win && !win.isDestroyed()) win.close(); }, 4000);
   });
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { win = null; if (trainWin && !trainWin.isDestroyed()) trainWin.destroy(); });
 }
 ipcMain.on('desk:flushed', () => { quitting = true; if (win && !win.isDestroyed()) win.close(); });
 
@@ -224,3 +240,4 @@ app.whenReady().then(() => {
   createWindow();
 });
 app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => { if (trainWin && !trainWin.isDestroyed()) trainWin.destroy(); });

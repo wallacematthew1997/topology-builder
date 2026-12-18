@@ -1,10 +1,9 @@
 {
-  "version": "1.38.0",
+  "version": "1.39.0",
   "date": "2026-12-18",
   "file": "index.html",
   "notes": [
-    "Door hardware picks up the rest of the Strike Selector: cable runs per door with footage (runs to the closet fill from the door's distance), cable totals with slack on the order list, install method (cut-in with template kit, or surface / no-cut), the NFPA 80 fire door check on rated doors, and a CompanyCam link per door.",
-    "Copy scope text puts every door, the order list and cable totals on the clipboard for scope writing or a handoff email.",
-    "Settings: cable slack percent and extra door devices (one per line: Name | cable)."
+    "Training decks moved over from the Strike Selector and open in their own window: File > Training decks, or Open training decks on page 6. Strike cut and mag lock decks, slide editing with photos, video links and speaker notes, and Export to PowerPoint.",
+    "The desktop app needs the new installer for the separate window; until then the decks open in the main window with a Back button."
   ]
 }
