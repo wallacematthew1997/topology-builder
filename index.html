@@ -822,6 +822,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dhgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;align-content:start;gap:10px;margin-top:14px;overflow:hidden}
 .dhcard{background:#fff;border:1.5px solid var(--bn);font-size:10px;color:#1E293B}
 .dhcard.err{border-color:#B91C1C}
+.dhins{margin:8px 0 0;font-size:11.5px;line-height:1.4;color:var(--u-text)}
+.dhsum{font-style:normal;font-weight:400;color:var(--u-faint);font-size:11.5px;margin-left:4px}
+.dhruns{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+.dhruns th{text-align:left;font-weight:500;color:var(--u-faint);font-size:10.5px;padding:3px 4px;border-bottom:1px solid var(--u-line2)}
+.dhruns td{padding:4px;border-bottom:1px solid var(--u-line2);vertical-align:top}
+.dhruns td small{display:block;color:var(--u-faint);font-size:10.5px}
+.dhruns input{width:56px;border:1px solid var(--u-line);border-radius:4px;padding:3px 5px;font:inherit}
+.dhc-i{margin:0 10px 4px;font-size:9px;line-height:1.35;color:#334155}
+.dhc-c{margin:0 10px 4px;font-family:var(--mf);font-size:8px;letter-spacing:.03em;color:var(--bm)}
+.dhc-c a{color:var(--bp);text-decoration:none}
+.dhcard.job .dhc-cab{margin-top:6px}
+.dhc-cab b{margin-right:3px}.dhc-cab i{opacity:.6;font-style:normal}
 .dhcard.todo{border-style:dashed;border-color:var(--bm)}
 .dhcard.todo .dhc-pick b{color:var(--bm)}
 .dhnote{margin:0 0 8px;font-size:11.5px;color:#B45309;line-height:1.4}
@@ -4702,6 +4714,8 @@ function renderSettings(){
     </div>
     <div class="sec">Door hardware (page 6)</div>
     ${(()=>{ const ds=DH.set(); return `<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px">${Object.keys(ds.brands).map(b=>`<label class="pginc" style="margin:0"><input type="checkbox" data-dsb="${esc(b)}" ${ds.brands[b]!==false?'checked':''}> Recommend ${esc(b)}</label>`).join('')}</div>
+      <div class="row2"><div class="fld"><label>Cable slack on totals (%)</label><input type="number" min="0" data-dsk="slack" value="${esc(ds.slack)}"></div><div></div></div>
+      <div class="fld"><label>Extra door devices</label><textarea data-dsk="custom" style="min-height:70px" placeholder="One per line: Name | cable | cable&#10;HID Signo 20 | 22/6 shielded">${esc(ds.custom||'')}</textarea></div>
       <div class="fld"><label>Smart Pac III (2005M3)</label><select data-dsp><option value="need" ${ds.smartpac!=='always'?'selected':''}>Only for fail safe or timed doors</option><option value="always" ${ds.smartpac==='always'?'selected':''}>Add to every strike</option></select></div>` })()}
     <div class="sec">Page 4 default copy</div>
     <p class="hint" style="margin:0 0 8px">Every project starts with this. A change made on one project's Page tab stays on that project and never comes back here.</p>
@@ -4735,6 +4749,7 @@ function renderSettings(){
   b.querySelectorAll('[data-look]').forEach(x=>x.onclick=()=>{ defs.colors=Object.assign({},LOOKS[x.dataset.look]); saveDefs(); applyLook(); render(); renderPagePreview(); renderSettings() });
   p4Bind(b, 'defs');
   b.querySelectorAll('[data-dsb]').forEach(x=>x.onchange=()=>{ const ds=DH.set(); ds.brands[x.dataset.dsb]=x.checked; defs.doorSet=ds; saveDefs(); renderPagePreview() });
+  b.querySelectorAll('[data-dsk]').forEach(x=>x.oninput=()=>{ const ds=DH.set(); ds[x.dataset.dsk]=x.value; defs.doorSet=ds; saveDefs(); renderPagePreview() });
   const dsp=b.querySelector('[data-dsp]'); if(dsp) dsp.onchange=()=>{ const ds=DH.set(); ds.smartpac=dsp.value; defs.doorSet=ds; saveDefs(); renderPagePreview() };
   b.querySelectorAll('[data-dp]').forEach(i=>i.onchange=()=>{ defs.pages=Object.assign({},defs.pages,{[i.dataset.dp]:i.checked}); saveDefs() });
   b.querySelector('#setLogo').onclick=()=>pickImage('logo');
@@ -5041,19 +5056,24 @@ const DH=(()=>{
     ]]
   ];
   /* Devices that can go on a door, beyond the reader on the drawing. */
-  const DEVICES=[
-    ['ua-hub-door','UniFi Door Hub (UA-Hub-Door)'],
-    ['dps','Door position switch'],
-    ['rex','REX motion sensor'],
-    ['push','Push to exit button'],
-    ['maglock','Mag lock']
+  /* [key, name, cable runs as [cable, to]]; to is closet or hub. */
+  const BASE_DEV=[
+    ['ua-hub-door','UniFi Door Hub (UA-Hub-Door)',[['Cat6, PoE++ uplink','closet']]],
+    ['dps','Door position switch',[['22/2','hub']]],
+    ['rex','REX motion sensor',[['22/4 (power + relay)','hub']]],
+    ['push','Push to exit button',[['22/2','hub']]],
+    ['maglock','Mag lock',[['18/2 lock power','hub'],['22/4 bond sensor','hub']]]
   ];
+  /* Extra devices from Settings, one per line: Name | cable | cable */
+  const devices=()=>[...BASE_DEV, ...String((defs.doorSet||{}).custom||'').split(/\n/).map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0])
+    .map(a=>['c:'+a[0].toLowerCase().replace(/[^a-z0-9]+/g,'-'), a[0], a.slice(1).filter(Boolean).map(c=>[c,'hub'])])];
+  const NFPA=['Labels clearly visible and legible','No open holes or breaks in door or frame','Glazing, vision light frames and beads intact','Door, frame, hinges, hardware and threshold secured, aligned, working','No parts missing or broken','Door clearances within NFPA 80 limits','Self-closing device closes the door fully from full open','Coordinator closes the inactive leaf first (pairs)','Latching hardware secures the door when closed','No auxiliary hardware that interferes with operation','No field modifications that void the label','Gasketing and edge seals present and intact','Signage on the door meets NFPA 80 4.1.4'];
   const DEF={label:'',reader:'',closet:'',loc:'int',weather:false,fire:'no',fireExit:false,width:'',height:'',config:'single',swing:'in',hand:'',
     doorMat:'',frameMat:'',frameFire:false,wall:'',ceiling:'',lock:'cyl',latch:'1/2',deadbolt:false,mfg:'',
     gap:'u',latches:'u',hwOk:'u',closer:'y',preload:'n',frameBad:false,old:'u',
     lockDev:'strike',failMode:'fsec',volt:'24',timed:false,wind:false,facp:false,cut:'ok',wire:'ok',mon:false,occ:'',ada:false,
-    magType:'surface',magBracket:'',magFiller:'na',magExt:'na',devices:{},notes:'',pick:''};
-  const set=()=>Object.assign({brands:{'HES':true,'Adams Rite':true,'Securitron':true},smartpac:'need'}, defs.doorSet||{});
+    magType:'surface',magBracket:'',magFiller:'na',magExt:'na',devices:{},notes:'',pick:'',closetDist:'',runLen:{},nfpa:{},cc:''};
+  const set=()=>Object.assign({brands:{'HES':true,'Adams Rite':true,'Securitron':true},smartpac:'need',slack:'10',custom:''}, defs.doorSet||{});
 
   function categories(d){
     const L=d.lock,l=d.latch;
@@ -5159,7 +5179,7 @@ const DH=(()=>{
     return p;
   }
   function devParts(d,p,mag){
-    DEVICES.forEach(([k,n])=>{ const q=+((d.devices||{})[k]||0); if(q && !(mag&&k==='maglock')) p.push({q,part:n}) });
+    devices().forEach(([k,n])=>{ const q=+((d.devices||{})[k]||0); if(q && !(mag&&k==='maglock')) p.push({q,part:n}) });
   }
   function partList(d,s){
     const p=[], add=(q,part)=>p.push({q,part});
@@ -5173,7 +5193,29 @@ const DH=(()=>{
     devParts(d,p,false);
     return p;
   }
-  return {STRIKES, CATNAME, SECTIONS, LATCH, LOCK_OPTS, FIRE, FRAME, DEVICES, DEF, LBL, select, set,
+  /* Cable runs for one door. Runs to the closet default to the door's distance to the closet. */
+  function runs(d,r){
+    d=Object.assign({}, DEF, d); r=r||select(d);
+    const hub=+((d.devices||{})['ua-hub-door']||0)>0, out=[];
+    const toName=t=>t==='closet'?(d.closet||'Closet'):(hub?'Door Hub':'Access panel / lock power');
+    const defLen=t=>(t==='closet'||!hub)?(d.closetDist||''):'';
+    const add=(key,from,cable,to)=>{ const len=(d.runLen||{})[key]; out.push({key, from, cable, to:toName(to), len:len!==undefined&&len!==''?len:defLen(to)}) };
+    if(r.top) add('strike', r.top.s.n, d.mon?'18/4 (lock power + monitor)':'18/2 lock power', 'hub');
+    devices().forEach(([k,n,rs])=>{ const q=+((d.devices||{})[k]||0); if(!q||(r.mag&&k==='maglock'&&false)) return;
+      for(let i=0;i<q;i++) rs.forEach(([c,t],j)=>add(k+':'+i+':'+j, n, c, t)) });
+    if(r.mag && !+((d.devices||{}).maglock||0)) [['18/2 lock power','hub'],['22/4 bond sensor','hub']].forEach(([c,t],j)=>add('mag:'+j,'Mag lock',c,t));
+    return out;
+  }
+  /* How the tech installs it. */
+  function install(d,r){
+    d=Object.assign({}, DEF, d); r=r||select(d);
+    if(r.mag) return 'Mag lock: mount bracket and magnet on the header, armature on the door; wire through REX, push button and fire alarm release.';
+    const s=r.top&&r.top.s; if(!s) return '';
+    if(s.s||s.nc) return s.n+' is '+(s.s?'surface mounted':'a no-cut strike')+': no frame cut'+(s.mtk?', use the '+s.mtk:'')+'.';
+    return 'Cut-in strike'+(s.mtk?' with the '+s.mtk+' template':'')+'.'+(d.frameMat==='hmc'?' Grout-filled frame: plan extra drilling and chiseling.':'')+(r.n.fire?' Fire-rated frame: cut only to the listed template.':'');
+  }
+  return {STRIKES, CATNAME, SECTIONS, LATCH, LOCK_OPTS, FIRE, FRAME, DEF, LBL, NFPA, select, set, runs, install,
+    get DEVICES(){ return devices() },
     optLabel:(k,v)=>{ for(const [,fs] of SECTIONS) for(const f of fs) if(f[0]===k){ const o=(k==='latch'?Object.values(LATCH).flat():(f[3]||[])).find(x=>x[0]===v); return o?o[1]:'' } return '' }};
 })();
 
@@ -5230,6 +5272,7 @@ function dhResult(d){
   if(!r.mag && (r.list.length>1 || d.pick)) h+=`<div class="fld" style="margin:8px 0 0"><label>Pick</label><select data-dh="pick"><option value="">Auto (best match)</option>${r.list.map(a=>`<option value="${a.s.id}" ${d.pick===a.s.id?'selected':''}>${esc(a.s.n)}${a.s.star?' ★':''}</option>`).join('')}</select></div>`;
   if(bad.length) h+=`<ul class="dhwarn">${bad.map(w=>`<li class="${w.lvl}"><b>${esc(w.t)}.</b> ${esc(w.b)}</li>`).join('')}</ul>`;
   if(r.parts.length) h+=`<div class="dhparts">${r.parts.map(p=>`<div><b>${p.q}</b> ${esc(p.part)}</div>`).join('')}</div>`;
+  const ins=DH.install(d,r); if(ins) h+=`<p class="dhins"><b>Install:</b> ${esc(ins)}</p>`;
   return h+'</div>';
 }
 function inspDoors(){
@@ -5238,7 +5281,7 @@ function inspDoors(){
   const closets=S.nodes.filter(n=>['mdf','idf'].includes(n.type)).map(n=>n.tag).filter(Boolean);
   let h=pageSwitch()+`
     <p class="pvnote">Page 6 is internal: the door hardware for ops handoff and scope writing. It never goes out with a proposal unless you include it.</p>
-    <button class="btn-go" id="dhPdf" style="width:100%;margin:0 0 6px">Export door hardware PDF</button>
+    <div class="row2" style="margin:0 0 6px"><button class="btn-go" id="dhPdf">Export PDF</button><button class="mini" id="dhCopy">Copy scope text</button></div>
     <div class="${missing?'row2':''}" style="margin:0 0 12px"><button class="mini" id="dhAdd" style="width:100%">Add door</button>${missing?`<button class="mini" id="dhSync">Add ${missing} from readers</button>`:''}</div>`;
   if(!ds.length) return h+`<p class="hint">No doors yet. ${rd.length?'Use the button above to make one per card reader on the drawing.':'Add a card reader to the drawing, or add a door by hand.'}</p>`;
   const d=Object.assign({}, DH.DEF, ds[dhCur]); ds[dhCur]=d;
@@ -5250,9 +5293,17 @@ function inspDoors(){
     if(t==='Mag lock options' && d.lockDev!=='mag') return;
     h+=`<details class="dhsec" data-dhsec="${esc(t)}" ${dhOpen.has(t)?'open':''}><summary>${esc(t)}</summary><div>${fs.filter(f=>dhShow(f[0],d)).map(f=>dhField(f,d)).join('')}</div></details>`;
   });
+  const rs=DH.runs(d), tbd=rs.filter(x=>x.len==='').length;
+  h+=`<details class="dhsec" data-dhsec="Cabling" ${dhOpen.has('Cabling')?'open':''}><summary>Cabling <i class="dhsum">${rs.length} run${rs.length===1?'':'s'}${tbd?`, ${tbd} need a length`:''}</i></summary><div>
+      ${dhField(['closetDist','Distance to the closet (ft)','number',null,'e.g. 120'],d)}
+      <div id="dhruns">${dhRunsHtml(rs)}</div></div></details>`;
+  if(d.fire!=='no'||d.frameFire){ const done=DH.NFPA.filter((_,i)=>(d.nfpa||{})[i]).length;
+    h+=`<details class="dhsec" data-dhsec="NFPA" ${dhOpen.has('NFPA')?'open':''}><summary>NFPA 80 fire door check <i class="dhsum">${done} of ${DH.NFPA.length}</i></summary><div>
+      ${DH.NFPA.map((t,i)=>`<label class="dhchk"><input type="checkbox" data-dhnfpa="${i}" ${(d.nfpa||{})[i]?'checked':''}> ${esc(t)}</label>`).join('')}</div></details>` }
   h+=`<details class="dhsec" data-dhsec="Devices" ${dhOpen.has('Devices')?'open':''}><summary>Devices on this door</summary><div>
       <p class="hint" style="margin:0 0 8px">${d.reader?'The card reader comes from the drawing.':'Card reader not linked to the drawing.'}</p>
       ${DH.DEVICES.filter(([k])=>!(k==='maglock'&&d.lockDev==='mag')).map(([k,n])=>`<div class="dhdev"><span>${esc(n)}</span><input type="number" min="0" data-dhdev="${k}" value="${esc((d.devices||{})[k]||'')}" placeholder="0"></div>`).join('')}</div></details>
+    <div class="fld"><label>CompanyCam link for this door</label><input data-dh="cc" value="${esc(d.cc||'')}" placeholder="https://app.companycam.com/…"></div>
     <div class="fld"><label>Notes</label><textarea data-dh="notes" placeholder="Frame depth, backset, anything odd">${esc(d.notes)}</textarea></div>
     <div class="row2"><button class="mini" id="dhDup">Duplicate door</button><button class="mini danger" id="dhDel">Delete door</button></div>`;
   return h;
@@ -5260,6 +5311,7 @@ function inspDoors(){
 function dhBind(el){
   const g=id=>el.querySelector(id);
   if(g('#dhPdf')) g('#dhPdf').onclick=()=>exportPDF('doors');
+  if(g('#dhCopy')) g('#dhCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(dhScopeText()); toast('Door scope copied') }catch{ toast('Copy is not allowed here') } };
   if(g('#dhSync')) g('#dhSync').onclick=()=>{ dhSync(); renderInspector(); renderPagePreview() };
   if(g('#dhAdd')) g('#dhAdd').onclick=()=>{ dhDoors().push(dhNew('Door '+(dhDoors().length+1))); dhCur=dhDoors().length-1; touch(); renderInspector(); renderPagePreview() };
   el.querySelectorAll('[data-dhpick]').forEach(b=>b.onclick=()=>{ dhCur=+b.dataset.dhpick; renderInspector() });
@@ -5270,11 +5322,13 @@ function dhBind(el){
     if(['lock','latch','deadbolt'].includes(k)) d.pick='';
     if(k==='lockDev'&&d.lockDev==='mag') d.failMode='fsafe';
     if(k==='loc'&&d.loc==='ext'&&!d._w){ d.weather=true; d._w=1 }
-    if(!['label','closet','notes','pick'].includes(k)) d.surveyed=true;
+    if(!['label','closet','notes','pick','cc','closetDist'].includes(k)) d.surveyed=true;
     touch(); renderPagePreview();
     if(['lock','lockDev','loc'].includes(k)) { renderInspector(); return }
     if(k==='label'){ const b=el.querySelector(`[data-dhpick="${dhCur}"]`); if(b) b.textContent=d.label||'Door' }
     if(!typing){ const r=el.querySelector('#dhres'); if(r){ r.innerHTML=dhResult(d); bindPick() } }
+    if(k==='closetDist'||k==='mon'||k==='dev'||k==='pick'||k==='closet') reRuns();
+    if(['fire','frameFire'].includes(k)) renderInspector();
   };
   const bindPick=()=>{ const p=el.querySelector('#dhres [data-dh="pick"]'); if(p) p.onchange=()=>{ d.pick=p.value; changed('pick') } };
   bindPick();
@@ -5285,20 +5339,62 @@ function dhBind(el){
     else if(x.tagName==='SELECT') x.onchange=()=>{ d[x.dataset.dh]=x.value; changed(x.dataset.dh) };
     else { x.oninput=()=>{ d[x.dataset.dh]=x.value; changed(x.dataset.dh, true) }; x.onchange=()=>changed(x.dataset.dh) }
   });
-  el.querySelectorAll('[data-dhdev]').forEach(x=>x.oninput=()=>{ d.devices=d.devices||{}; d.devices[x.dataset.dhdev]=x.value; changed('dev', true); const r=el.querySelector('#dhres'); if(r){ r.innerHTML=dhResult(d); bindPick() } });
+  const reRuns=()=>{ const t=el.querySelector('#dhruns'); if(t){ t.innerHTML=dhRunsHtml(DH.runs(d)); bindRuns() } };
+  const bindRuns=()=>el.querySelectorAll('[data-dhrun]').forEach(x=>x.oninput=()=>{ d.runLen=d.runLen||{}; d.runLen[x.dataset.dhrun]=x.value; touch(); renderPagePreview() });
+  bindRuns();
+  el.querySelectorAll('[data-dhnfpa]').forEach(x=>x.onchange=()=>{ d.nfpa=d.nfpa||{}; d.nfpa[x.dataset.dhnfpa]=x.checked; touch(); renderPagePreview();
+    const sm=el.querySelector('[data-dhsec="NFPA"] .dhsum'); if(sm) sm.textContent=DH.NFPA.filter((_,i)=>d.nfpa[i]).length+' of '+DH.NFPA.length });
+  el.querySelectorAll('[data-dhdev]').forEach(x=>x.oninput=()=>{ d.devices=d.devices||{}; d.devices[x.dataset.dhdev]=x.value; changed('dev', true); const r=el.querySelector('#dhres'); if(r){ r.innerHTML=dhResult(d); bindPick() } reRuns() });
   if(g('#dhDup')) g('#dhDup').onclick=()=>{ const c=JSON.parse(JSON.stringify(d)); c.id=uid(); c.reader=''; c.label=(d.label||'Door')+' copy'; dhDoors().splice(dhCur+1,0,c); dhCur++; touch(); renderInspector(); renderPagePreview() };
   if(g('#dhDel')) g('#dhDel').onclick=()=>{ if(!confirm('Delete '+(d.label||'this door')+'?')) return; dhDoors().splice(dhCur,1); dhCur=Math.max(0,dhCur-1); touch(); renderInspector(); renderPagePreview() };
+}
+function dhRunsHtml(rs){
+  if(!rs.length) return '<p class="hint" style="margin:6px 0 0">No runs yet. Runs come from the strike and the devices on this door.</p>';
+  return `<table class="dhruns"><thead><tr><th>From</th><th>Cable</th><th>Ft</th></tr></thead><tbody>${rs.map(x=>`<tr><td>${esc(x.from)}<small>to ${esc(x.to)}</small></td><td>${esc(x.cable)}</td>
+    <td><input type="number" min="0" data-dhrun="${esc(x.key)}" value="${esc(x.len)}" placeholder="?"></td></tr>`).join('')}</tbody></table>`;
+}
+/* Totals for the order list and the scope text. */
+function dhTotals(rows){
+  const parts={}, cab={}; let tbd=0;
+  rows.forEach(({d,r})=>{ if(!d.surveyed) return;
+    r.parts.forEach(p=>parts[p.part]=(parts[p.part]||0)+p.q);
+    DH.runs(d,r).forEach(x=>{ if(x.len===''){ tbd++; return } cab[x.cable]=(cab[x.cable]||0)+(+x.len||0) }) });
+  return {parts, cab, tbd, slack:(+DH.set().slack||0)};
+}
+const dhFt=(ft,slack)=>ft+' ft'+(slack?` (${Math.ceil(ft*(1+slack/100))} with ${slack}% slack)`:'');
+/* Plain text of every door, for writing scope or a handoff email. */
+function dhScopeText(){
+  const rows=dhDoors().map(raw=>{ const d=Object.assign({}, DH.DEF, raw); return {d, r:DH.select(d)} });
+  const T=dhTotals(rows), m=S.meta, L=[];
+  L.push((m.project||'Project')+': door hardware'+(m.site?'\n'+m.site:''), '');
+  rows.forEach(({d,r},i)=>{
+    L.push(`${i+1}. ${d.label||'Door'}${d.closet?' ('+d.closet+')':''}`);
+    if(!d.surveyed){ L.push('   Not surveyed yet',''); return }
+    L.push('   '+(r.mag?'Mag lock ('+DH.optLabel('magType',d.magType)+'), fail safe':r.top?r.top.s.n+', '+(d.failMode==='fsafe'?'fail safe':'fail secure')+', '+d.volt+' VDC':'No strike match'));
+    L.push('   Lock: '+DH.optLabel('lock',d.lock)+(d.mfg?' / '+d.mfg:'')+(d.frameMat?' · Frame: '+DH.optLabel('frameMat',d.frameMat):'')+(d.fire!=='no'?' · Fire: '+DH.optLabel('fire',d.fire):''));
+    r.parts.forEach(p=>L.push(`   ${p.q} x ${p.part}`));
+    const ins=DH.install(d,r); if(ins) L.push('   Install: '+ins);
+    r.warn.filter(w=>w.lvl!=='info').forEach(w=>L.push('   Watch: '+w.t+'. '+w.b));
+    if(d.cc) L.push('   Photos: '+d.cc);
+    if(d.notes) L.push('   Notes: '+d.notes);
+    L.push('');
+  });
+  if(Object.keys(T.parts).length){ L.push('Order list'); Object.entries(T.parts).forEach(([p,q])=>L.push(`   ${q} x ${p}`)) }
+  if(Object.keys(T.cab).length){ L.push('Cable'); Object.entries(T.cab).forEach(([c,f])=>L.push(`   ${c}: ${dhFt(f,T.slack)}`)) }
+  if(T.tbd) L.push(`   ${T.tbd} run${T.tbd===1?'':'s'} still need a length`);
+  return L.join('\n');
 }
 /* The PDF page: one card per door, the order list for the whole job first. */
 function doorSheets(m, co){
   const ds=dhDoors();
   const rows=ds.map(raw=>{ const d=Object.assign({}, DH.DEF, raw); return {d, r:DH.select(d)} });
-  const tot={}; rows.forEach(({d,r})=>{ if(d.surveyed) r.parts.forEach(p=>{ tot[p.part]=(tot[p.part]||0)+p.q }) });
+  const T=dhTotals(rows), tot=T.parts;
   const todo=rows.filter(x=>!x.d.surveyed).length;
   const kv=(k,v)=>v?`<div><span>${esc(k)}</span>${esc(v)}</div>`:'';
   const cards=[];
   if(rows.length) cards.push(`<div class="dhcard job"><div class="dhc-h"><b>Order list</b><span>${rows.length} door${rows.length===1?'':'s'}${todo?` · ${todo} not surveyed`:''}</span></div>
-    <div class="dhc-p">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([p,q])=>`<div><b>${q}</b>${esc(p)}</div>`).join('')||'<p>Nothing picked yet</p>'}</div></div>`);
+    <div class="dhc-p">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([p,q])=>`<div><b>${q}</b>${esc(p)}</div>`).join('')||'<p>Nothing picked yet</p>'}</div>
+    ${Object.keys(T.cab).length||T.tbd?`<div class="dhc-p dhc-cab">${Object.entries(T.cab).map(([c,f])=>`<div><b>${T.slack?Math.ceil(f*(1+T.slack/100)):f} ft</b> ${esc(c)}${T.slack?` <i>(${f} ft + ${T.slack}%)</i>`:''}</div>`).join('')}${T.tbd?`<p>${T.tbd} run${T.tbd===1?'':'s'} still need a length</p>`:''}</div>`:''}</div>`);
   rows.forEach(({d,r})=>{
     if(!d.surveyed){ cards.push(`<div class="dhcard todo"><div class="dhc-h"><span class="fsbox"></span><b>${esc(d.label||'Door')}</b><span>${esc(d.closet||'')}</span></div>
       <div class="dhc-pick"><b>Not surveyed yet</b><span>Survey the door to pick hardware</span></div>${d.notes?`<p class="dhc-n">${esc(d.notes)}</p>`:''}</div>`); return }
@@ -5308,7 +5404,12 @@ function doorSheets(m, co){
       <div class="dhc-pick"><b>${esc(pick)}</b><span>${r.mag?esc(DH.optLabel('magType',d.magType))+' · fail safe':(d.failMode==='fsafe'?'Fail safe':'Fail secure')+' · '+esc(d.volt)+' VDC'}</span></div>
       <div class="dhc-kv">${kv('Where',[d.loc==='ext'?'Exterior':'Interior', d.config==='double'?'Pair':''].filter(Boolean).join(', '))}${kv('Lock',DH.optLabel('lock',d.lock)+(d.mfg?' / '+d.mfg:''))}${kv('Frame',DH.optLabel('frameMat',d.frameMat).replace('Choose…',''))}${kv('Fire',d.fire!=='no'?DH.optLabel('fire',d.fire):'')}${kv('Size',[[d.width,d.height].filter(Boolean).join(' x '),d.hand].filter(Boolean).join(', '))}</div>
       ${r.parts.length?`<div class="dhc-p">${r.parts.map(p=>`<div><b>${p.q}</b>${esc(p.part)}</div>`).join('')}</div>`:''}
+      ${(()=>{ const ins=DH.install(d,r); return ins?`<p class="dhc-i">${esc(ins)}</p>`:'' })()}
+      ${(()=>{ const rs=DH.runs(d,r); if(!rs.length) return ''; const ft=rs.reduce((a,x)=>a+(+x.len||0),0), tb=rs.filter(x=>x.len==='').length;
+        return `<p class="dhc-c">${rs.length} cable run${rs.length===1?'':'s'}${ft?` · ${ft} ft`:''}${tb?` · ${tb} need a length`:''}</p>` })()}
+      ${(d.fire!=='no'||d.frameFire)?`<p class="dhc-c">NFPA 80 check: ${DH.NFPA.filter((_,i)=>(d.nfpa||{})[i]).length} of ${DH.NFPA.length}</p>`:''}
       ${bad.length?`<ul class="dhc-w">${bad.map(w=>`<li class="${w.lvl}">${esc(w.t)}</li>`).join('')}</ul>`:''}
+      ${d.cc&&/^https:\/\//.test(d.cc)?`<p class="dhc-c"><a href="${esc(d.cc)}">Photos in CompanyCam</a></p>`:''}
       ${d.notes?`<p class="dhc-n">${esc(d.notes)}</p>`:''}</div>`);
   });
   if(!cards.length) cards.push('<div class="dhcard"><div class="dhc-h"><b>No doors yet</b></div><p class="dhc-n">Add doors on the Page tab, page 6.</p></div>');
@@ -7361,7 +7462,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.37.0';
+const APP_VERSION='1.38.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -7369,6 +7470,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.38.0', d:'2026-12-18', notes:[
+    "Door hardware picks up the rest of the Strike Selector: cable runs per door with footage (runs to the closet fill from the door's distance), cable totals with slack on the order list, install method (cut-in with template kit, or surface / no-cut), the NFPA 80 fire door check on rated doors, and a CompanyCam link per door.",
+    "Copy scope text puts every door, the order list and cable totals on the clipboard for scope writing or a handoff email.",
+    "Settings: cable slack percent and extra door devices (one per line: Name | cable)."
+  ]},
   {v:'1.37.0', d:'2026-12-18', notes:[
     "New page 6, Door Hardware (internal, off by default): one door per card reader from the Bluebeam import, a door survey on the Page tab (opening, door and frame, existing lock, health of the opening, function, mag lock options, devices), and the strike pick from the ASSA ABLOY selector guide with alternates, warnings and parts.",
     "The page prints an order list for the whole job, then a card per door. Export door hardware PDF makes it by itself for ops. Doors not surveyed yet are marked and left out of the order list.",

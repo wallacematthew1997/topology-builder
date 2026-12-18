@@ -1,11 +1,10 @@
 {
-  "version": "1.37.0",
+  "version": "1.38.0",
   "date": "2026-12-18",
   "file": "index.html",
   "notes": [
-    "New page 6, Door Hardware (internal, off by default): one door per card reader from the Bluebeam import, a door survey on the Page tab (opening, door and frame, existing lock, health of the opening, function, mag lock options, devices), and the strike pick from the ASSA ABLOY selector guide with alternates, warnings and parts.",
-    "The page prints an order list for the whole job, then a card per door. Export door hardware PDF makes it by itself for ops. Doors not surveyed yet are marked and left out of the order list.",
-    "Settings has the door options from the Strike Selector: which brands to recommend and when to add Smart Pac III.",
-    "Page 3 is labeled Riser on the page switch so six pages fit."
+    "Door hardware picks up the rest of the Strike Selector: cable runs per door with footage (runs to the closet fill from the door's distance), cable totals with slack on the order list, install method (cut-in with template kit, or surface / no-cut), the NFPA 80 fire door check on rated doors, and a CompanyCam link per door.",
+    "Copy scope text puts every door, the order list and cable totals on the clipboard for scope writing or a handoff email.",
+    "Settings: cable slack percent and extra door devices (one per line: Name | cable)."
   ]
 }

@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.38.0
+
+2026-12-18
+
+* Door hardware picks up the rest of the Strike Selector: cable runs per door with footage (runs to the closet fill from the door's distance), cable totals with slack on the order list, install method (cut-in with template kit, or surface / no-cut), the NFPA 80 fire door check on rated doors, and a CompanyCam link per door.
+* Copy scope text puts every door, the order list and cable totals on the clipboard for scope writing or a handoff email.
+* Settings: cable slack percent and extra door devices (one per line: Name | cable).
+
 ## v1.37.0
 
 2026-12-18
