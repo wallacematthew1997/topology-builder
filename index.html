@@ -906,6 +906,20 @@ body.trainmode #training{display:flex;flex-direction:column;position:fixed;inset
 .sl .tg{display:grid;gap:2.2%}.sl .tg>div{display:flex;flex-direction:column;gap:3px}.sl .tg img,.sl .tg .pbox{aspect-ratio:2.6/1;width:100%;object-fit:cover}.sl .tg span{color:#5C6B7A}
 .sl .hero{position:absolute;right:4%;top:6%;width:26%}.sl .hero img{width:100%;border-radius:4px}
 .sl .ft{position:absolute;left:4.5%;bottom:3%;font-size:.75cqw;color:#8A96A3}
+.dlgh{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--u-faint);margin:10px 4px 2px}
+.dldot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--u-faint);flex:none}.dldot.on{background:#16A34A;border-color:#16A34A}
+.dlhd small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--u-faint)}.dlhd b{display:block;font-size:20px;margin:2px 0}.dlhd span{font-size:13px;color:var(--u-muted)}
+.dlsec{border:1px solid var(--u-line);border-radius:8px;padding:12px;margin:12px 0}.dlsec>b{display:block;margin-bottom:8px}
+.dlfile{display:flex;gap:12px;align-items:center}.dlfile img{width:180px;max-height:130px;object-fit:contain;border:1px solid var(--u-line);border-radius:6px;background:#fff}
+.dlpdf{width:70px;height:86px;display:grid;place-items:center;border:1px solid var(--u-line);border-radius:6px;font-weight:700;color:#DC2626;background:#fff}
+.dlrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--u-line2)}
+.dlrow small{display:block;font-size:10.5px;color:var(--u-faint);text-transform:uppercase;letter-spacing:.05em}.dlrow b{font-size:12.5px}
+.dlbtns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.dlnone{font-size:11px;color:var(--u-faint)}
+.dlview{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.8);display:flex;flex-direction:column;padding:20px}
+.dlvbar{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:10px}.dlvimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.dlvimg img{max-width:100%;max-height:100%;background:#fff;border-radius:6px}
+.dhc-l{margin:0 10px 5px;display:grid;gap:1px;font-family:var(--mf);font-size:8px;color:var(--bm)}.dhc-l a{color:var(--bp);text-decoration:none}
+.dlsheet{flex:1;min-height:0;margin-top:14px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--bn)}.dlsheet img{max-width:100%;max-height:100%;object-fit:contain}
+.dlsn{margin:8px 0 0;font-size:11px;color:var(--bn)}
 /* ---------- Bluebeam import ---------- */
 .bbcard{width:780px}
 .bbbody{padding:12px 14px}
@@ -5272,6 +5286,81 @@ const DH=(()=>{
     optLabel:(k,v)=>{ for(const [,fs] of SECTIONS) for(const f of fs) if(f[0]===k){ const o=(k==='latch'?Object.values(LATCH).flat():(f[3]||[])).find(x=>x[0]===v); return o?o[1]:'' } return '' }};
 })();
 
+/* ---------- Door library: diagrams and how-to links, matched to doors by strike and wiring ----------
+   Lives with the training decks (company wide, not per project). Edited in the Training window. */
+const DLKEY='topo:doorlib';
+let DLIB={entries:{}};
+async function loadDlib(){ try{ DLIB=JSON.parse((await store.get(DLKEY)).value)||{entries:{}} }catch{ DLIB={entries:{}} } DLIB.entries=DLIB.entries||{}; return DLIB }
+async function saveDlib(){ try{ await store.set(DLKEY, JSON.stringify(DLIB)) }catch{ toast('Library not saved') } }
+const dlSlug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const DL_WIRING=[
+  ['wire:hub-fsec','Door Hub, fail secure strike','Strike on the Door Hub lock relay, 12 VDC'],
+  ['wire:hub-fsafe','Door Hub, fail safe strike','Fail safe strike on the Door Hub with fire alarm release'],
+  ['wire:panel-strike','Strike on an access panel / power supply','Strike powered from a separate lock power supply'],
+  ['wire:mag','Mag lock with REX and fire alarm release','Mag lock, REX motion, push button and FACP release'],
+  ['wire:monitor','Latch / strike monitor (LBM / LCM)','Monitor contacts back to the controller']
+];
+/* Every library entry: strikes first, then wiring setups. */
+function dlCatalog(){
+  const seen=new Set(), out=[];
+  DH.STRIKES.forEach(s=>{ const k='strike:'+dlSlug(s.n); if(seen.has(k)) return; seen.add(k); out.push({key:k, group:'Strikes', name:s.n, sub:s.b}) });
+  DL_WIRING.forEach(([k,n,sub])=>out.push({key:k, group:'Wiring', name:n, sub}));
+  return out;
+}
+const dlName=k=>(dlCatalog().find(x=>x.key===k)||{}).name||k;
+/* What a door should show: its strike's diagram and its wiring setup. */
+function dlFor(d,r){
+  d=Object.assign({}, DH.DEF, d); r=r||DH.select(d);
+  const hub=+((d.devices||{})['ua-hub-door']||0)>0, out=[];
+  if(!r.mag && r.top) out.push({key:'strike:'+dlSlug(r.top.s.n), role:'Strike'});
+  out.push({key: r.mag?'wire:mag' : hub?(d.failMode==='fsafe'?'wire:hub-fsafe':'wire:hub-fsec') : 'wire:panel-strike', role:'Wiring'});
+  if(d.mon && !r.mag) out.push({key:'wire:monitor', role:'Monitor'});
+  return out.map(x=>Object.assign(x, {name:dlName(x.key), e:DLIB.entries[x.key]||{}}));
+}
+const dlHas=e=>!!(e && (e.file||e.url||e.how||e.slide));
+const dlSlideName=ref=>{ if(!ref) return ''; const [dk,sid]=ref.split(':'); const nm=dk==='mag'?'Mag lock deck':'Strike cut deck'; return nm+(sid?' · '+sid:'') };
+/* Show a library diagram: an image in a viewer, a PDF saved to open, a link in the browser. */
+function dlOpen(e, title){
+  if(e.file && /^data:image\//.test(e.file.src)){
+    const o=document.createElement('div'); o.className='dlview'; o.innerHTML=`<div class="dlvbar"><b>${esc(title||'Diagram')}</b><span style="flex:1"></span><button class="mini" data-x>Close</button></div><div class="dlvimg"><img alt="" src="${e.file.src}"></div>`;
+    o.onclick=ev=>{ if(ev.target===o||ev.target.closest('[data-x]')) o.remove() }; document.body.appendChild(o); return }
+  if(e.file){ const a=document.createElement('a'); a.href=e.file.src; a.download=e.file.name||'diagram.pdf'; document.body.appendChild(a); a.click(); a.remove(); return }
+  if(e.url) window.open(e.url,'_blank');
+}
+/* Open the training window on one slide. */
+async function dlGoSlide(ref){ try{ await store.set('topo:trainGoto', JSON.stringify({ref, t:Date.now()})) }catch{} TRAIN.open() }
+function dhLibHtml(d){
+  const items=dlFor(d);
+  const row=x=>{ const e=x.e, has=dlHas(e);
+    return `<div class="dlrow"><div><small>${esc(x.role)}</small><b>${esc(x.name)}</b></div><div class="dlbtns">
+      ${e.file||e.url?`<button class="mini" data-dlopen="${esc(x.key)}">Diagram</button>`:''}
+      ${e.how?`<button class="mini" data-dlhow="${esc(x.key)}">How to</button>`:''}
+      ${e.slide?`<button class="mini" data-dlslide="${esc(x.key)}">Training</button>`:''}
+      ${has?'':'<span class="dlnone">Not in the library yet</span>'}</div></div>` };
+  return items.map(row).join('')+`<button class="mini" id="dhLib" style="width:100%;margin-top:6px">Open the door library</button>
+    ${dhField(['diagUrl','Diagram link for this door only','text',null,'https://'],d)}${dhField(['howUrl','How to link for this door only','text',null,'https://'],d)}`;
+}
+function dhLibBind(el,d){
+  const find=k=>dlFor(d).find(x=>x.key===k);
+  el.querySelectorAll('[data-dlopen]').forEach(b=>b.onclick=()=>{ const x=find(b.dataset.dlopen); dlOpen(x.e, x.name) });
+  el.querySelectorAll('[data-dlhow]').forEach(b=>b.onclick=()=>{ const x=find(b.dataset.dlhow); window.open(x.e.how,'_blank') });
+  el.querySelectorAll('[data-dlslide]').forEach(b=>b.onclick=()=>dlGoSlide(find(b.dataset.dlslide).e.slide));
+  const lb=el.querySelector('#dhLib'); if(lb) lb.onclick=()=>dlGoSlide('lib');
+}
+/* PDF: what a door card says about its diagrams, and the diagram sheets at the end. */
+function dlCardLines(d,r,sheetNo){
+  const out=[];
+  dlFor(d,r).forEach(x=>{ const e=x.e;
+    if(e.file && /^data:image\//.test(e.file.src)) out.push(`${esc(x.role)} diagram: sheet ${sheetNo(x.key)}`);
+    else if(e.file) out.push(`${esc(x.role)} diagram: ${esc(e.file.name||'PDF')} (door library)`);
+    else if(e.url && /^https?:\/\//.test(e.url)) out.push(`<a href="${esc(e.url)}">${esc(x.role)} diagram</a>`);
+    if(e.how && /^https?:\/\//.test(e.how)) out.push(`<a href="${esc(e.how)}">How to: ${esc(x.name)}</a>`);
+    if(e.slide && e.slideLabel) out.push('Training: '+esc(e.slideLabel)); });
+  if(d.diagUrl && /^https?:\/\//.test(d.diagUrl)) out.push(`<a href="${esc(d.diagUrl)}">Door diagram</a>`);
+  if(d.howUrl && /^https?:\/\//.test(d.howUrl)) out.push(`<a href="${esc(d.howUrl)}">How to for this door</a>`);
+  return out;
+}
+
 /* ---------- Page 6: door hardware (internal) ---------- */
 let dhCur=0, dhOpen=new Set(['Opening','Existing lock']);
 const dhDoors=()=>(S.doors=S.doors||[]);
@@ -5354,6 +5443,8 @@ function inspDoors(){
   if(d.fire!=='no'||d.frameFire){ const done=DH.NFPA.filter((_,i)=>(d.nfpa||{})[i]).length;
     h+=`<details class="dhsec" data-dhsec="NFPA" ${dhOpen.has('NFPA')?'open':''}><summary>NFPA 80 fire door check <i class="dhsum">${done} of ${DH.NFPA.length}</i></summary><div>
       ${DH.NFPA.map((t,i)=>`<label class="dhchk"><input type="checkbox" data-dhnfpa="${i}" ${(d.nfpa||{})[i]?'checked':''}> ${esc(t)}</label>`).join('')}</div></details>` }
+  const lib=dlFor(d), libN=lib.filter(x=>dlHas(x.e)).length;
+  h+=`<details class="dhsec" data-dhsec="Library" ${dhOpen.has('Library')?'open':''}><summary>Diagrams and how to <i class="dhsum">${libN} of ${lib.length} in the library</i></summary><div id="dhlibbox">${dhLibHtml(d)}</div></details>`;
   h+=`<details class="dhsec" data-dhsec="Devices" ${dhOpen.has('Devices')?'open':''}><summary>Devices on this door</summary><div>
       <p class="hint" style="margin:0 0 8px">${d.reader?'The card reader comes from the drawing.':'Card reader not linked to the drawing.'}</p>
       ${DH.DEVICES.filter(([k])=>!(k==='maglock'&&d.lockDev==='mag')).map(([k,n])=>`<div class="dhdev"><span>${esc(n)}</span><input type="number" min="0" data-dhdev="${k}" value="${esc((d.devices||{})[k]||'')}" placeholder="0"></div>`).join('')}</div></details>
@@ -5377,12 +5468,13 @@ function dhBind(el){
     if(['lock','latch','deadbolt'].includes(k)) d.pick='';
     if(k==='lockDev'&&d.lockDev==='mag') d.failMode='fsafe';
     if(k==='loc'&&d.loc==='ext'&&!d._w){ d.weather=true; d._w=1 }
-    if(!['label','closet','notes','pick','cc','closetDist'].includes(k)) d.surveyed=true;
+    if(!['label','closet','notes','pick','cc','closetDist','diagUrl','howUrl'].includes(k)) d.surveyed=true;
     touch(); renderPagePreview();
     if(['lock','lockDev','loc'].includes(k)) { renderInspector(); return }
     if(k==='label'){ const b=el.querySelector(`[data-dhpick="${dhCur}"]`); if(b) b.textContent=d.label||'Door' }
     if(!typing){ const r=el.querySelector('#dhres'); if(r){ r.innerHTML=dhResult(d); bindPick() } }
     if(k==='closetDist'||k==='mon'||k==='dev'||k==='pick'||k==='closet') reRuns();
+    if(['pick','mon','failMode','dev','latch','deadbolt','fire','wind','preload','cut','frameMat','config'].includes(k)) reLib();
     if(['fire','frameFire'].includes(k)) renderInspector();
   };
   const bindPick=()=>{ const p=el.querySelector('#dhres [data-dh="pick"]'); if(p) p.onchange=()=>{ d.pick=p.value; changed('pick') } };
@@ -5394,12 +5486,16 @@ function dhBind(el){
     else if(x.tagName==='SELECT') x.onchange=()=>{ d[x.dataset.dh]=x.value; changed(x.dataset.dh) };
     else { x.oninput=()=>{ d[x.dataset.dh]=x.value; changed(x.dataset.dh, true) }; x.onchange=()=>changed(x.dataset.dh) }
   });
+  dhLibBind(el,d);
+  const reLib=()=>{ const t=el.querySelector("#dhlibbox"); if(t){ t.innerHTML=dhLibHtml(d); dhLibBind(t,d);
+    const sm=el.querySelector('[data-dhsec="Library"] .dhsum'); if(sm){ const L=dlFor(d); sm.textContent=L.filter(x=>dlHas(x.e)).length+' of '+L.length+' in the library' }
+    t.querySelectorAll('[data-dh]').forEach(x=>{ x.oninput=()=>{ d[x.dataset.dh]=x.value; touch(); renderPagePreview() } }) } };
   const reRuns=()=>{ const t=el.querySelector('#dhruns'); if(t){ t.innerHTML=dhRunsHtml(DH.runs(d)); bindRuns() } };
   const bindRuns=()=>el.querySelectorAll('[data-dhrun]').forEach(x=>x.oninput=()=>{ d.runLen=d.runLen||{}; d.runLen[x.dataset.dhrun]=x.value; touch(); renderPagePreview() });
   bindRuns();
   el.querySelectorAll('[data-dhnfpa]').forEach(x=>x.onchange=()=>{ d.nfpa=d.nfpa||{}; d.nfpa[x.dataset.dhnfpa]=x.checked; touch(); renderPagePreview();
     const sm=el.querySelector('[data-dhsec="NFPA"] .dhsum'); if(sm) sm.textContent=DH.NFPA.filter((_,i)=>d.nfpa[i]).length+' of '+DH.NFPA.length });
-  el.querySelectorAll('[data-dhdev]').forEach(x=>x.oninput=()=>{ d.devices=d.devices||{}; d.devices[x.dataset.dhdev]=x.value; changed('dev', true); const r=el.querySelector('#dhres'); if(r){ r.innerHTML=dhResult(d); bindPick() } reRuns() });
+  el.querySelectorAll('[data-dhdev]').forEach(x=>x.oninput=()=>{ d.devices=d.devices||{}; d.devices[x.dataset.dhdev]=x.value; changed('dev', true); const r=el.querySelector('#dhres'); if(r){ r.innerHTML=dhResult(d); bindPick() } reRuns(); reLib() });
   if(g('#dhDup')) g('#dhDup').onclick=()=>{ const c=JSON.parse(JSON.stringify(d)); c.id=uid(); c.reader=''; c.label=(d.label||'Door')+' copy'; dhDoors().splice(dhCur+1,0,c); dhCur++; touch(); renderInspector(); renderPagePreview() };
   if(g('#dhDel')) g('#dhDel').onclick=()=>{ if(!confirm('Delete '+(d.label||'this door')+'?')) return; dhDoors().splice(dhCur,1); dhCur=Math.max(0,dhCur-1); touch(); renderInspector(); renderPagePreview() };
 }
@@ -5430,6 +5526,8 @@ function dhScopeText(){
     r.parts.forEach(p=>L.push(`   ${p.q} x ${p.part}`));
     const ins=DH.install(d,r); if(ins) L.push('   Install: '+ins);
     r.warn.filter(w=>w.lvl!=='info').forEach(w=>L.push('   Watch: '+w.t+'. '+w.b));
+    dlFor(d,r).forEach(x=>{ const e=x.e; if(e.url) L.push(`   ${x.role} diagram: ${e.url}`); if(e.how) L.push(`   How to: ${e.how}`); if(e.slideLabel) L.push(`   Training: ${e.slideLabel}`) });
+    if(d.diagUrl) L.push('   Door diagram: '+d.diagUrl); if(d.howUrl) L.push('   How to (this door): '+d.howUrl);
     if(d.cc) L.push('   Photos: '+d.cc);
     if(d.notes) L.push('   Notes: '+d.notes);
     L.push('');
@@ -5444,6 +5542,9 @@ function doorSheets(m, co){
   const ds=dhDoors();
   const rows=ds.map(raw=>{ const d=Object.assign({}, DH.DEF, raw); return {d, r:DH.select(d)} });
   const T=dhTotals(rows), tot=T.parts;
+  /* Uploaded diagram images used by these doors become sheets at the end, numbered D1, D2… */
+  const sheets=[];
+  const sheetNo=k=>{ let i=sheets.findIndex(s=>s.key===k); if(i<0){ sheets.push({key:k, doors:[]}); i=sheets.length-1 } return 'D'+(i+1) };
   const todo=rows.filter(x=>!x.d.surveyed).length;
   const kv=(k,v)=>v?`<div><span>${esc(k)}</span>${esc(v)}</div>`:'';
   const cards=[];
@@ -5464,6 +5565,8 @@ function doorSheets(m, co){
         return `<p class="dhc-c">${rs.length} cable run${rs.length===1?'':'s'}${ft?` · ${ft} ft`:''}${tb?` · ${tb} need a length`:''}</p>` })()}
       ${(d.fire!=='no'||d.frameFire)?`<p class="dhc-c">NFPA 80 check: ${DH.NFPA.filter((_,i)=>(d.nfpa||{})[i]).length} of ${DH.NFPA.length}</p>`:''}
       ${bad.length?`<ul class="dhc-w">${bad.map(w=>`<li class="${w.lvl}">${esc(w.t)}</li>`).join('')}</ul>`:''}
+      ${(()=>{ const L=dlCardLines(d,r,k=>{ const n=sheetNo(k); const s=sheets.find(z=>z.key===k); if(!s.doors.includes(d.label)) s.doors.push(d.label||'Door'); return n });
+        return L.length?`<div class="dhc-l">${L.map(x=>`<div>${x}</div>`).join('')}</div>`:'' })()}
       ${d.cc&&/^https:\/\//.test(d.cc)?`<p class="dhc-c"><a href="${esc(d.cc)}">Photos in CompanyCam</a></p>`:''}
       ${d.notes?`<p class="dhc-n">${esc(d.notes)}</p>`:''}</div>`);
   });
@@ -5481,7 +5584,13 @@ function doorSheets(m, co){
   if(cur.length) pages.push(cur);
   probe.remove();
   const N=pages.length;
-  return pages.map((p,i)=>({key:'doors', html:`<section class="psheet ov fsheet"><div class="ovframe">${head(i,N)}<div class="dhgrid">${p.join('')}</div>${foot}</div></section>`}));
+  const diag=sheets.map((s,i)=>{ const e=DLIB.entries[s.key]||{};
+    return {key:'doors', html:`<section class="psheet ov fsheet"><div class="ovframe">
+      <div class="ovhead"><div class="ovh1"><small>Internal · Diagram D${i+1}</small>${esc(dlName(s.key))}</div>
+        <div class="ovproj">${esc(m.project||'')}<br>Doors: ${esc(s.doors.join(', '))}</div></div>
+      <div class="dlsheet"><img alt="" src="${e.file.src}"></div>
+      ${e.notes?`<p class="dlsn">${esc(e.notes)}</p>`:''}${foot}</div></section>`} });
+  return [...pages.map((p,i)=>({key:'doors', html:`<section class="psheet ov fsheet"><div class="ovframe">${head(i,N)}<div class="dhgrid">${p.join('')}</div>${foot}</div></section>`})), ...diag];
 }
 
 /* **bold lead** inside a bullet */
@@ -7517,7 +7626,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.39.0';
+const APP_VERSION='1.40.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -7525,6 +7634,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.40.0', d:'2026-12-18', notes:[
+    "Door library in the Training window: one entry per strike model and per wiring setup (Door Hub fail secure or fail safe, strike on a lock power supply, mag lock with REX and fire alarm release, latch monitor). Each holds a diagram (image or PDF upload, or a link), a how-to link, a training slide and tech notes.",
+    "Doors on page 6 pick up their matches automatically from the strike and wiring: Diagram, How to and Training buttons on the Page tab, links on the door cards, and uploaded diagram images print as their own sheets (D1, D2\u2026) after the door cards, listing which doors use each. Per-door diagram and how-to links override when a door is different."
+  ]},
   {v:'1.39.0', d:'2026-12-18', notes:[
     "Training decks moved over from the Strike Selector and open in their own window: File > Training decks, or Open training decks on page 6. Strike cut and mag lock decks, slide editing with photos, video links and speaker notes, and Export to PowerPoint.",
     "The desktop app needs the new installer for the separate window; until then the decks open in the main window with a Back button."
@@ -8085,14 +8198,59 @@ const TRAIN=(()=>{
     if(s.kind==='step') return `<div class="sl">${head}<div class="cols"><div><b class="wd">What to do</b><ul>${lines(s.bullets).map(x=>`<li>${e(x)}</li>`).join('')}${s.tip?`<li><i>${e(s.tip)}</i></li>`:''}</ul>${s.caution?`<div class="cau"><b>⚠ Caution</b> ${e(s.caution)}</div>`:''}<div style="display:flex;gap:4%;align-items:center;margin-top:3%">${s.video?'<span class="vb" style="position:static">► Watch this step</span>':''}<span class="tm">${s.time?'Video at '+e(s.time):''}</span></div></div><div class="pg">${ph(0,'Main photo')}<div>${ph(1,'Close-up')}${ph(2,'Close-up')}</div></div></div>${foot}</div>`;
     return `<div class="sl">${head}<div class="cols"><div><ul>${lines(s.bullets).map(x=>`<li>${e(x)}</li>`).join('')}</ul>${s.sub?`<p class="tm">${e(s.sub)}</p>`:''}</div><div class="pg">${s.photos.length?ph(0,''):''}</div></div>${foot}</div>`;
   }
+  function bar(){
+    const lib=deckKey==='lib';
+    return `<header class="trbar"><b>Training</b><div class="trseg">${[...DECKS,['lib','Door library']].map(([k,l])=>`<button data-dpick="${k}" aria-pressed="${deckKey===k}">${l}</button>`).join('')}</div>
+        <span id="trStat" class="trstat"></span><span style="flex:1"></span>
+        ${window.opener||/[?&]win=1/.test(location.search)?'':'<button class="mini" id="trBack">Back to Riser Builder</button>'}
+        ${lib?'':'<button class="mini" id="trReset">Reset to original</button><button class="btn-go" id="trExport">Export to PowerPoint</button>'}</header>`;
+  }
+  /* ---------- Library view ---------- */
+  let libCur='';
+  function renderLib(){
+    const v=document.getElementById('training'), cat=dlCatalog();
+    if(!libCur) libCur=cat[0].key;
+    const x=cat.find(c=>c.key===libCur)||cat[0], ent=DLIB.entries[x.key]||{};
+    const dot=k=>{ const en=DLIB.entries[k]; return `<i class="dldot ${dlHas(en)?'on':''}"></i>` };
+    const slides=[['strike','Strike cut deck'],['mag','Mag lock deck']].flatMap(([dk,nm])=>(decks[dk]||seed(dk)).slides.map((s,i)=>({ref:dk+':'+s.id, label:nm+' · '+(i+1)+'. '+(s.title||'Untitled')})));
+    v.innerHTML=`${bar()}
+      <div class="trgrid"><div class="slist">${['Strikes','Wiring'].map(g=>`<div class="dlgh">${g==='Strikes'?'Strikes':'Wiring setups'}</div>${cat.filter(c=>c.group===g).map(c=>`<button class="si" data-lk="${esc(c.key)}" aria-pressed="${c.key===x.key}">${dot(c.key)}${esc(c.name)}</button>`).join('')}`).join('')}</div>
+      <div class="trmain"><div class="trform">
+        <div class="dlhd"><small>${esc(x.group==='Strikes'?'Strike · '+x.sub:'Wiring setup')}</small><b>${esc(x.name)}</b>${x.group==='Wiring'?`<span>${esc(x.sub)}</span>`:''}</div>
+        <p class="hint">Doors on page 6 pick this up on their own when their strike or wiring matches. Images print as their own sheet in the door hardware PDF.</p>
+        <div class="dlsec"><b>Diagram</b>
+          <input type="file" id="dlFile" accept="image/*,application/pdf" hidden>
+          ${ent.file?`<div class="dlfile">${/^data:image\//.test(ent.file.src)?`<img alt="" src="${ent.file.src}">`:`<span class="dlpdf">PDF</span>`}<div><b>${esc(ent.file.name||'Diagram')}</b><div style="display:flex;gap:6px;margin-top:6px"><button class="mini" id="dlView">Open</button><button class="mini" id="dlRep">Replace</button><button class="mini danger" id="dlRm">Remove</button></div></div></div>`
+            :`<button class="mini" id="dlUp">Upload image or PDF</button>`}
+          <label class="tf wide" style="margin-top:10px">Or a link to the diagram<input type="text" data-lf="url" value="${esc(ent.url||'')}" placeholder="https:// (Google Drive, HES spec sheet, CompanyCam)"></label></div>
+        <div class="dlsec"><b>How to</b>
+          <label class="tf wide">Video or how-to link<input type="text" data-lf="how" value="${esc(ent.how||'')}" placeholder="https://"></label>
+          <label class="tf wide" style="margin-top:8px">Training slide<select data-lf="slide"><option value="">None</option>${slides.map(s=>`<option value="${esc(s.ref)}" ${ent.slide===s.ref?'selected':''}>${esc(s.label)}</option>`).join('')}</select></label></div>
+        <label class="tf wide">Notes for the tech<textarea data-lf="notes" placeholder="Wire colors, jumper settings, anything to watch">${esc(ent.notes||'')}</textarea></label>
+      </div></div></div>`;
+    stat('');
+    const setE=(k,val)=>{ const en=DLIB.entries[x.key]=DLIB.entries[x.key]||{}; en[k]=val;
+      if(k==='slide'){ const s=slides.find(z=>z.ref===val); en.slideLabel=s?s.label:'' }
+      stat('Saving…'); clearTimeout(saveT); saveT=setTimeout(async()=>{ await saveDlib(); stat('Saved'); const b=v.querySelector(`[data-lk="${CSS.escape(x.key)}"] .dldot`); if(b) b.classList.toggle('on', dlHas(DLIB.entries[x.key])) },400) };
+    v.querySelectorAll('[data-lf]').forEach(f=>f[f.tagName==='SELECT'?'onchange':'oninput']=()=>setE(f.dataset.lf, f.value));
+    const fi=v.querySelector('#dlFile');
+    const pick=()=>fi.click();
+    ['#dlUp','#dlRep'].forEach(id=>{ const b=v.querySelector(id); if(b) b.onclick=pick });
+    fi.onchange=async()=>{ const f=fi.files[0]; if(!f) return;
+      if(f.size>12e6){ toast('That file is over 12 MB. Use a link instead.'); return }
+      const src=/^image\//.test(f.type) ? await readImage(f, 2400) : await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f) });
+      setE('file',{src, name:f.name, type:f.type}); clearTimeout(saveT); await saveDlib(); renderLib() };
+    const vw=v.querySelector('#dlView'); if(vw) vw.onclick=()=>dlOpen(ent, x.name);
+    const rm=v.querySelector('#dlRm'); if(rm) rm.onclick=async()=>{ if(!confirm('Remove this diagram?')) return; delete ent.file; await saveDlib(); renderLib() };
+    v.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{ libCur=b.dataset.lk; renderLib() });
+  }
+
   function render(){
+    if(deckKey==='lib') return renderLib();
     const v=document.getElementById('training');
     cur=Math.min(cur, deck.slides.length-1); const s=deck.slides[cur];
     const fld=(k,l,t='text',ph='')=>t==='ta'?`<label class="tf wide">${l}<textarea data-sk="${k}" placeholder="${e(ph)}">${e(s[k]||'')}</textarea></label>`:`<label class="tf ${t==='wide'?'wide':''}">${l}<input type="text" data-sk="${k}" value="${e(s[k]||'')}" placeholder="${e(ph)}"></label>`;
-    v.innerHTML=`<header class="trbar"><b>Training decks</b><div class="trseg">${DECKS.map(([k,l])=>`<button data-dpick="${k}" aria-pressed="${deckKey===k}">${l}</button>`).join('')}</div>
-        <span id="trStat" class="trstat"></span><span style="flex:1"></span>
-        ${window.opener||/[?&]win=1/.test(location.search)?'':'<button class="mini" id="trBack">Back to Riser Builder</button>'}
-        <button class="mini" id="trReset">Reset to original</button><button class="btn-go" id="trExport">Export to PowerPoint</button></header>
+    v.innerHTML=`${bar()}
       <div class="trgrid"><div class="slist">${deck.slides.map((x,i)=>`<button class="si" data-si="${i}" aria-pressed="${i===cur}"><span>${i+1}</span>${e(x.title||'Untitled')}</button>`).join('')}
         <button class="si add" id="trAdd">+ Add slide</button></div>
       <div class="trmain"><div class="pv">${preview(s)}</div>
@@ -8127,7 +8285,8 @@ const TRAIN=(()=>{
       if(t.dataset.dk){ deck[t.dataset.dk]=t.value; refresh(); save() } });
     v.addEventListener('change',ev=>{ if(ev.target.id==='trPhotoIn'){ addPhotos(ev.target.files); ev.target.value='' } });
     v.addEventListener('click',async ev=>{ const t=ev.target, s=deck.slides[cur];
-      const dp=t.closest('[data-dpick]'); if(dp){ use(dp.dataset.dpick); render(); return }
+      const dp=t.closest('[data-dpick]'); if(dp){ if(dp.dataset.dpick==='lib'){ deckKey='lib' } else use(dp.dataset.dpick); render(); return }
+      if(deckKey==='lib'){ if(t.id==='trBack') location.href=location.href.split('#')[0]; return }
       const si=t.closest('[data-si]'); if(si){ cur=+si.dataset.si; render(); return }
       const mv=t.closest('[data-mv]'); if(mv){ const j=cur+(+mv.dataset.mv); if(j<0||j>=deck.slides.length) return; const a=deck.slides; [a[cur],a[j]]=[a[j],a[cur]]; cur=j; save(); render(); return }
       if(t.id==='trAdd'){ deck.slides.splice(cur+1,0,{id:uidT(),kind:'step',section:'New step',phase:'',step:'',title:'New slide',bullets:'',tip:'',caution:'',video:'',time:'',photos:[],notes:''}); cur++; save(); render(); return }
@@ -8196,7 +8355,18 @@ const TRAIN=(()=>{
     try{ loadBrand && await loadBrand() }catch{}
     try{ decks=JSON.parse((await store.get(KEY)).value)||{} }catch{ decks={} }
     use('strike'); if(!decks.mag) decks.mag=MAG_SEED();
-    render(); wire();
+    await loadDlib();
+    await goto(); render(); wire();
+    window.addEventListener('focus', async()=>{ if(await goto()) render() });
+  }
+  /* A door asked to open a slide or the library. */
+  async function goto(){
+    let g; try{ g=JSON.parse((await store.get('topo:trainGoto')).value) }catch{ return false }
+    if(!g || !g.ref || Date.now()-g.t>60000) return false;
+    try{ await store.del('topo:trainGoto') }catch{ try{ await store.set('topo:trainGoto','null') }catch{} }
+    if(g.ref==='lib'){ deckKey='lib'; return true }
+    const [dk,sid]=g.ref.split(':'); if(!DECKS.some(x=>x[0]===dk)) return false;
+    use(dk); const i=deck.slides.findIndex(s=>s.id===sid); if(i>=0) cur=i; return true;
   }
   /* Open the decks: their own window in the desktop app or a new tab on the web. */
   function open(){
@@ -8239,6 +8409,8 @@ const TRAIN=(()=>{
       document.getElementById('btnFolder').style.display='';
     }
     bkLoad();
+    loadDlib();
+    window.addEventListener('focus', async()=>{ await loadDlib(); if(activeTab==='device' && pgKey()==='doors'){ renderInspector(); renderPagePreview() } });
     /* Pick up where you left off. */
     try{
       const id=(await store.get(LASTKEY)).value;

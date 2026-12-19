@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.40.0
+
+2026-12-18
+
+* Door library in the Training window: one entry per strike model and per wiring setup (Door Hub fail secure or fail safe, strike on a lock power supply, mag lock with REX and fire alarm release, latch monitor). Each holds a diagram (image or PDF upload, or a link), a how-to link, a training slide and tech notes.
+* Doors on page 6 pick up their matches automatically from the strike and wiring: Diagram, How to and Training buttons on the Page tab, links on the door cards, and uploaded diagram images print as their own sheets (D1, D2…) after the door cards, listing which doors use each. Per-door diagram and how-to links override when a door is different.
+
 ## v1.39.0
 
 2026-12-18

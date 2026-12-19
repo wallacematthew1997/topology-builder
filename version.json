@@ -1,9 +1,9 @@
 {
-  "version": "1.39.0",
+  "version": "1.40.0",
   "date": "2026-12-18",
   "file": "index.html",
   "notes": [
-    "Training decks moved over from the Strike Selector and open in their own window: File > Training decks, or Open training decks on page 6. Strike cut and mag lock decks, slide editing with photos, video links and speaker notes, and Export to PowerPoint.",
-    "The desktop app needs the new installer for the separate window; until then the decks open in the main window with a Back button."
+    "Door library in the Training window: one entry per strike model and per wiring setup (Door Hub fail secure or fail safe, strike on a lock power supply, mag lock with REX and fire alarm release, latch monitor). Each holds a diagram (image or PDF upload, or a link), a how-to link, a training slide and tech notes.",
+    "Doors on page 6 pick up their matches automatically from the strike and wiring: Diagram, How to and Training buttons on the Page tab, links on the door cards, and uploaded diagram images print as their own sheets (D1, D2\u2026) after the door cards, listing which doors use each. Per-door diagram and how-to links override when a door is different."
   ]
 }
