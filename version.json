@@ -1,10 +1,9 @@
 {
-  "version": "1.44.0",
+  "version": "1.45.0",
   "date": "2026-12-21",
   "file": "index.html",
   "notes": [
-    "Camera boxes show where and what under the tag range, like C01 to C06 then Interior \u00b7 360. Read from the Bluebeam name (Exterior Bullet Camera, Interior 360 Camera) or the model; the title shortens to Camera so it never gets cut off.",
-    "Device panel has Interior or exterior and Camera style pickers for any camera, to set or fix it by hand.",
-    "Device schedule lists the camera detail in the type column, and the overview's camera scope card shows the breakdown, like 26 Exterior \u00b7 12 Interior | 12 360 \u00b7 14 Bullet."
+    "Field sheet (page 5) now has a device list by closet: one line per device with its label, what it is (Cam \u00b7 Exterior \u00b7 360), room or notes in small print, the cable, and a box to tick. Closets sit side by side so a normal job fits on one sheet next to the printed map. Turn it off with the checkbox on the Page tab.",
+    "Field sheet no longer lists the far end of a wireless bridge under the wrong closet."
   ]
 }

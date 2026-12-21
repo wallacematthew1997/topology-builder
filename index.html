@@ -792,6 +792,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fscard.warn{border-color:#B45309;background:#FFFBEB}
 .fscard.warn .fsc-t b,.fscard.warn .fsc-n{color:#B45309}
 .fscard.notes{grid-column:span 2}
+.fscard.dl{grid-column:span 1}
+.fscard.dl .fsc-t b{font-size:15px}
+.fscard.dl .fsc-t b i{font-size:10px;font-weight:500;font-style:normal;color:var(--bm);letter-spacing:.04em;text-transform:uppercase}
+.fsdl{width:100%;border-collapse:collapse;font-size:9.5px;color:#1E293B}
+.fsdl th{font-family:var(--mf);font-size:7px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--bm);text-align:left;padding:4px 5px 3px;border-bottom:1px solid var(--bl)}
+.fsdl td{padding:3px 5px;border-bottom:1px dotted #CBD5E1;vertical-align:top;line-height:1.25}
+.fsdl tr:last-child td{border-bottom:0}
+.fsdl td:first-child{width:12px;padding-right:0}
+.fsdl td.lab{font-family:var(--mf);font-weight:700;color:var(--bn);white-space:nowrap}
+.fsdl td small{display:block;font-size:7.5px;font-weight:400;color:var(--bm)}
+.fsdl td.cb{white-space:nowrap;color:var(--bm);font-size:8.5px}
+.fsdl td small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1.5in}
+.fscard.warn .fsdl td.lab{color:#B45309}
 .fscard.notes .fsnotes{padding:2px 12px 8px;overflow:hidden}
 .fscard.notes .fsnotes i{font-style:normal;font-size:11.5px;color:var(--bn);line-height:24px;height:21px;white-space:nowrap;overflow:hidden;font-family:var(--mf)}
 .dhlist{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
@@ -2937,10 +2950,11 @@ function inspPage(){
   const m=S.meta;
   if(pgKey()==='doors') return inspDoors();
   if(pgKey()==='field') return pageSwitch() + `
-    <p class="pvnote">Page 5 is for the crew, not the client. It is a quick card per closet: how many of each device and a total, a navy card for the whole job, anything without a closet, and lines for notes.</p>
+    <p class="pvnote">Page 5 is for the crew, not the client. It is a quick card per closet: how many of each device and a total, a navy card for the whole job, anything without a closet, lines for notes, and a device list to keep beside the printed map.</p>
     <p class="hint">It is off by default so it never goes out with a proposal. To hand a tech the sheet by itself, use the button below.</p>
     <div class="fld" style="margin-top:10px"><label>Notes for the crew</label>
       <textarea data-m="fieldNotes" style="min-height:140px" placeholder="Gate code, contact on site, ceiling heights, anything the tech should know. Prints on the notes lines; blank lines stay for writing in the field.">${esc(m.fieldNotes||'')}</textarea></div>
+    <label class="pginc" style="margin:8px 0 4px"><input type="checkbox" id="fieldList" ${m.fieldList!==false?'checked':''}> Device list by closet: every device by label, room and cable, with a box to tick</label>
     <button class="btn-go" id="fieldPdf" style="width:100%;margin-top:6px">Export field sheet PDF</button>
     ${S.settings.deliverable!=='overview'?'<p class="hint" style="color:var(--u-warn)">Switch the deliverable to the infrastructure overview to use this page.</p>':''}`;
   if(pgKey()==='topology') return pageSwitch()
@@ -3025,6 +3039,7 @@ function renderInspector(){
   const tdy=el.querySelector('#topoTidy'); if(tdy) tdy.onclick=()=>{ pushUndo(); tidyRiser(); touch(); render(); fit(); toast('Riser tidied. Ctrl+Z puts it back.') };
   const tim=el.querySelector('#topoImport'); if(tim) tim.onclick=()=>{ const f=document.getElementById('fileIn'); f.value=''; f.click() };
   const fpd=el.querySelector('#fieldPdf'); if(fpd) fpd.onclick=()=>exportPDF('field');
+  const fli=el.querySelector('#fieldList'); if(fli) fli.onchange=()=>{ S.meta.fieldList=fli.checked; touch(); render() };
   if(el.querySelector('#dhres, #dhAdd')) dhBind(el);
   /* The Page tab only ever edits this project. The first change makes its own copy of the defaults. */
   const p4e=el.querySelector('#p4ed'); if(p4e){ p4Bind(p4e, 'proj');
@@ -5027,7 +5042,7 @@ function fieldData(){
   const rowsFor=c=>{
     const rows=[], q=[c];
     while(q.length){ const cur=q.shift();
-      for(const l of linksOf(cur)){ const o=other(l,cur); if(!o || seen.has(o.id) || isCl(o) || o.type==='dm') continue;
+      for(const l of linksOf(cur)){ if(l.media==='rf') continue; const o=other(l,cur); if(!o || seen.has(o.id) || isCl(o) || o.type==='dm') continue;
         seen.add(o.id); q.push(o);
         rows.push({n:o, name:o.name||(DEVBY[o.type]||{}).n||o.type, qty:qtyOf(o), cable:mediaTxt(l), labels:labelsOf(o), model:o.model||''}) } }
     return rows;
@@ -5066,6 +5081,19 @@ function fieldSheets(m, co){
   while(typed.length && !typed[typed.length-1]) typed.pop();
   const nLines=Math.max(14, typed.length+3);
   cards.push(`<div class="fscard notes"><div class="fsc-h"><div class="fsc-t"><b>Notes</b><small>Field changes, missing items, questions</small></div></div><div class="fsnotes">${Array.from({length:nLines},(_,i)=>`<i>${esc(typed[i]||'')}</i>`).join('')}</div></div>`);
+  /* Device list: every device line by line, by closet, matched to the labels on the map,
+     with a box to tick. Long closets carry on in a second card. */
+  if(m.fieldList!==false){
+    const ROWS=30;
+    const lines=r=>unitRows(r.n).map(u=>({lab:u.label||u.tag||'', tag:u.tag||'', type:isCam(r.n)?u.type:r.name, room:r.n.room||'', cable:r.cable, model:u.model||'', note:u.note||''}));
+    const listCard=(title,sub,ls,cont,cls)=>`<div class="fscard dl${cls?' '+cls:''}"><div class="fsc-h"><div class="fsc-t"><b>${esc(title)}${cont?' <i>continued</i>':''}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>
+      <table class="fsdl"><thead><tr><th></th><th>Label</th><th>Device</th><th>Cable</th></tr></thead><tbody>${ls.map(l=>{
+        const extra=[l.room, l.model, l.note].filter(Boolean).join(' · ');
+        return `<tr><td><span class="fsbox"></span></td><td class="lab">${esc(l.lab)}</td><td>${esc(String(l.type).replace(/^Camera, /,'Cam · ').replace(/, /g,' · '))}${extra?`<small>${esc(clip(extra,46))}</small>`:''}</td><td class="cb">${esc(l.cable)}</td></tr>` }).join('')}</tbody></table></div>`;
+    const push=(title,sub,ls,cls)=>{ for(let k=0;k<ls.length;k+=ROWS) cards.push(listCard(title,sub,ls.slice(k,k+ROWS),k>0,cls)) };
+    d.blocks.forEach(b=>{ const ls=b.rows.flatMap(lines); if(ls.length) push(b.title+' devices', [b.room, b.fedBy.length?'Fed by '+b.fedBy.join(', '):''].filter(Boolean).join(' · '), ls) });
+    if(d.loose.length) push('No closet yet', 'Confirm on site', d.loose.flatMap(lines), 'warn');
+  }
 
   const head=(i,N)=>`<div class="ovhead"><div class="ovh1"><small>Internal · Field sheet</small>${esc(m.project||'Untitled project')}</div>
       <div class="ovproj">${N>1?`<span class="ovpg">${i+1} / ${N}</span>`:''}${esc(m.site||'')}${m.client?'<br>'+esc(m.client):''}${m.date?'<br>'+esc(m.date)+(m.version?' · v'+esc(verNum(m.version)):''):''}</div></div>`;
@@ -8083,7 +8111,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.44.0';
+const APP_VERSION='1.45.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -8091,6 +8119,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.45.0', d:'2026-12-21', notes:[
+    "Field sheet (page 5) now has a device list by closet: one line per device with its label, what it is (Cam \u00b7 Exterior \u00b7 360), room or notes in small print, the cable, and a box to tick. Closets sit side by side so a normal job fits on one sheet next to the printed map. Turn it off with the checkbox on the Page tab.",
+    "Field sheet no longer lists the far end of a wireless bridge under the wrong closet."
+  ]},
   {v:'1.44.0', d:'2026-12-21', notes:[
     "Camera boxes show where and what under the tag range, like C01 to C06 then Interior \u00b7 360. Read from the Bluebeam name (Exterior Bullet Camera, Interior 360 Camera) or the model; the title shortens to Camera so it never gets cut off.",
     "Device panel has Interior or exterior and Camera style pickers for any camera, to set or fix it by hand.",

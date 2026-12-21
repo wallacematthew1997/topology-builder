@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.45.0
+
+2026-12-21
+
+* Field sheet (page 5) now has a device list by closet: one line per device with its label, what it is (Cam · Exterior · 360), room or notes in small print, the cable, and a box to tick. Closets sit side by side so a normal job fits on one sheet next to the printed map. Turn it off with the checkbox on the Page tab.
+* Field sheet no longer lists the far end of a wireless bridge under the wrong closet.
+
 ## v1.44.0
 
 2026-12-21
