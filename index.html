@@ -1717,7 +1717,7 @@ function accQty(a){ return Math.max(1, parseInt(a.qty||1,10)||1) }
 /* Cameras and APs list one line each. Data drops stay one line with a count. */
 function expandsList(n){ return n.expand===undefined ? n.type!=='drop' : !!n.expand }
 function unitRows(n){
-  const d=DEVBY[n.type];
+  const d0=DEVBY[n.type], cd=camDetail(n,99), d={...d0, n: cd ? d0.n+', '+cd : d0.n};
   if(qtyOf(n)<2) return [{tag:n.tag, qty:1, label:n.label||autoLabel(n,n.tag), type:d.n,
                           model:n.model||'', note:n.notes||''}];
   if(!expandsList(n)) return [{tag:tagLabel(n), qty:qtyOf(n), label:n.label||locCode(n)||'',
@@ -2092,8 +2092,15 @@ function nodeMarkup(n){
     <text x="34" y="${H/2+3.8}" text-anchor="middle" font-family="${MONO}" font-weight="600" font-size="${tagSize}" fill="${c}">${esc(tag)}</text>`:''}
     <g transform="translate(${W-26},${q>1?5:H/2-10})">${glyph(d.g,c)}</g>
     ${badge}
-    <text x="${textX}" y="${(sub||q>1)? H/2-2 : H/2+4}" font-family="${SANS}" font-size="12" font-weight="600" fill="#12222C">${esc(clip(name,hasTag?(q>1?14:17):24))}</text>
-    ${(q>1 || planLbl) ? rangeTxt : (sub?`<text x="${textX}" y="${H/2+12}" font-family="${MONO}" font-size="8.5" fill="#5A6A73">${esc(clip(sub,hasTag?22:30))}</text>`:'')}
+    ${(()=>{
+      const det=camDetail(n, q>1 ? (hasTag?14:20) : (hasTag?18:26));
+      const title=det ? camTitle(n) : name;
+      const t=y=>`<text x="${textX}" y="${y}" font-family="${SANS}" font-size="12" font-weight="600" fill="#12222C">${esc(clip(title,hasTag?(q>1?14:17):24))}</text>`;
+      const dl=y=>`<text x="${textX}" y="${y}" font-family="${MONO}" font-size="8.5" font-weight="600" fill="#12222C" opacity=".72">${esc(det)}</text>`;
+      if(det && (q>1 || planLbl)) return t(H/2-7) + rangeTxt.replace(`y="${H/2+12}"`,`y="${H/2+4}"`) + dl(H/2+15);
+      if(det) return t(H/2-2) + dl(H/2+12);
+      return t((sub||q>1)? H/2-2 : H/2+4) + ((q>1 || planLbl) ? rangeTxt : (sub?`<text x="${textX}" y="${H/2+12}" font-family="${MONO}" font-size="8.5" fill="#5A6A73">${esc(clip(sub,hasTag?22:30))}</text>`:''));
+    })()}
     <circle class="anchor" data-anchor="1" cx="${W/2}" cy="0" r="4.5"/>
     <circle class="anchor" data-anchor="1" cx="${W/2}" cy="${H}" r="4.5"/>
     <circle class="anchor" data-anchor="1" cx="0" cy="${H/2}" r="4.5"/>
@@ -2101,6 +2108,38 @@ function nodeMarkup(n){
   </g>`;
 }
 function clip(s,n){ s=String(s); return s.length>n ? s.slice(0,n-1)+'\u2026' : s }
+/* Cameras: where (Interior or Exterior) and what style (360, Bullet, Dome...). Read from the
+   Bluebeam name (Exterior Bullet Camera) or the model, unless set by hand in the device panel. */
+const CAM_STYLES=[['360',/\b(360|fish\s*eye|panoramic)\b/i],['Bullet',/\bbullet\b/i],['Dome',/\bdome\b/i],
+  ['Turret',/\b(turret|eyeball)\b/i],['PTZ',/\bptz\b/i],['LPR',/\b(lpr|alpr|plate)\b/i],['Multi sensor',/\b(multi|flex|multisensor)\b/i]];
+const CAM_MOUNT_RE=/\b(ext|exterior|outdoor|outside|int|interior|indoor|inside)\b/i;
+const isCam=n=>!!(n && DEVBY[n.type] && DEVBY[n.type].f==='cam');
+function camMount(n){
+  if(n.mount) return n.mount==='none' ? '' : n.mount;
+  const t=n.name||'';
+  return /\b(ext|exterior|outdoor|outside)\b/i.test(t) ? 'Exterior' : /\b(int|interior|indoor|inside)\b/i.test(t) ? 'Interior' : '';
+}
+function camStyle(n){
+  if(n.style) return n.style==='none' ? '' : n.style;
+  const t=(n.name||'')+' '+(n.model||'');
+  for(const [k,re] of CAM_STYLES) if(re.test(t)) return k;
+  return n.type==='ptz' ? 'PTZ' : '';
+}
+function camDetail(n, room){
+  if(!isCam(n)) return '';
+  const m=camMount(n), st=camStyle(n);
+  const full=[m,st].filter(Boolean).join(' \u00b7 ');
+  if(full.length<=room) return full;
+  return [m?m.slice(0,3):'', st==='Multi sensor'?'Multi':st].filter(Boolean).join(' \u00b7 ');
+}
+/* With the detail line carrying where and what, the box title is just Camera. */
+function camTitle(n){
+  if(!isCam(n) || !(camMount(n)||camStyle(n))) return n.name;
+  let t=String(n.name||'').replace(CAM_MOUNT_RE,' ');
+  for(const [,re] of CAM_STYLES) t=t.replace(re,' ');
+  t=t.replace(/\b(cameras?|cams?)\b/ig,' ').replace(/\s+/g,' ').trim();
+  return t ? n.name : 'Camera';
+}
 
 function renderNodes(){ gNodes.innerHTML = S.nodes.map(nodeMarkup).join('') }
 
@@ -3160,6 +3199,10 @@ function inspDevice(){
     ${qtyOf(n)>1?`<p class="hint" style="margin-top:-4px;margin-bottom:10px">Covers ${esc(tagLabel(n))}. Cable runs to this box default to ${qtyOf(n)} lines.</p>`:''}
     ${qtyOf(n)<2?`<div class="fld"><label>Cable label</label><input data-n="label" value="${esc(n.label||'')}" placeholder="${esc(autoLabel(n,n.tag))}"></div>`:''}
     ${homeEditor(n)}
+    ${isCam(n)?`<div class="row2"><div class="fld"><label>Interior or exterior</label><select data-n="mount">
+        ${[['','From name'+(camMount({...n,mount:''})?' ('+camMount({...n,mount:''})+')':'')],['Interior','Interior'],['Exterior','Exterior'],['none','Not set']].map(([v,l])=>`<option value="${v}"${(n.mount||'')===v?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
+      <div class="fld"><label>Camera style</label><select data-n="style">
+        ${[['','From name'+(camStyle({...n,style:''})?' ('+camStyle({...n,style:''})+')':'')],...CAM_STYLES.map(([k])=>[k,k]),['none','Not set']].map(([v,l])=>`<option value="${v}"${(n.style||'')===v?' selected':''}>${esc(l)}</option>`).join('')}</select></div></div>`:''}
     <div class="fld"><label>Room / location</label><input data-n="room" value="${esc(n.room||'')}" placeholder="Suite 200"></div>
     <div class="fld"><label>Name on drawing</label><input data-n="name" value="${esc(n.name||'')}" placeholder="${n.type==='door'?'Front door':'Lobby dome'}"></div>
     ${n.type==='door'? `<div class="sec">Hardware on this door</div>
@@ -5709,12 +5752,21 @@ function overviewSections(m, drawSvg, legend, tb){
     endpoints ? `<div class="ovstep">${plural(endpoints,'endpoint')}<small>Cameras, APs, drops</small></div>` : ''
   ].filter(Boolean).join('<span class="ovarrow">→</span>');
 
+  /* Cameras by where and what: 26 Exterior · 12 Interior, then the styles */
+  function camBreakdown(){
+    const by={}, st={};
+    for(const n of S.nodes){ if(!isCam(n)) continue; const q=qtyOf(n), m=camMount(n), y=camStyle(n);
+      if(m) by[m]=(by[m]||0)+q; if(y) st[y]=(st[y]||0)+q }
+    const a=Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([k,v])=>v+' '+k);
+    const b=Object.entries(st).sort((x,y)=>y[1]-x[1]).map(([k,v])=>v+' '+k);
+    return [a.join(' · '), b.join(' · ')].filter(Boolean).join(' | ');
+  }
   /* Page 2: site plan on top, what gets built along the bottom */
   const strip=[
     (mdfs||idfs) && {t:'MDF & IDF Buildouts', s:'Fiber backbones · Racks'},
     drops && {t:'Cat6 Cabling & Ports', s:'Home runs · Termination · Patch panels'},
     aps && {t:'Wireless Access Points', s:'Mount · Cat6 runs'},
-    cams && {t:'Camera Install & Aiming', s:'Mount · Angle · Weatherproofing'},
+    cams && {t:'Camera Install & Aiming', s:camBreakdown() || 'Mount · Angle · Weatherproofing'},
     doors && {t:'Access Control', s:'Readers · Lock hardware · Panels'},
     spk && {t:'Paging & Audio', s:'Speakers · Zoning · Cat6 runs'}
   ].filter(Boolean).slice(0,5);
@@ -8031,7 +8083,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.43.0';
+const APP_VERSION='1.44.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -8039,6 +8091,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.44.0', d:'2026-12-21', notes:[
+    "Camera boxes show where and what under the tag range, like C01 to C06 then Interior \u00b7 360. Read from the Bluebeam name (Exterior Bullet Camera, Interior 360 Camera) or the model; the title shortens to Camera so it never gets cut off.",
+    "Device panel has Interior or exterior and Camera style pickers for any camera, to set or fix it by hand.",
+    "Device schedule lists the camera detail in the type column, and the overview's camera scope card shows the breakdown, like 26 Exterior \u00b7 12 Interior | 12 360 \u00b7 14 Bullet."
+  ]},
   {v:'1.43.0', d:'2026-12-21', notes:[
     "Devices outside every Space now fill each closet up to the count your labels give (MDF- C1 to C19 means 19 cameras at the MDF). It is a first pass you can change in the import window.",
     "A device label sitting a little over the line into another closet's Space no longer pulls that Space's devices to the wrong closet."

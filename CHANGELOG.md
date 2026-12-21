@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.44.0
+
+2026-12-21
+
+* Camera boxes show where and what under the tag range, like C01 to C06 then Interior · 360. Read from the Bluebeam name (Exterior Bullet Camera, Interior 360 Camera) or the model; the title shortens to Camera so it never gets cut off.
+* Device panel has Interior or exterior and Camera style pickers for any camera, to set or fix it by hand.
+* Device schedule lists the camera detail in the type column, and the overview's camera scope card shows the breakdown, like 26 Exterior · 12 Interior | 12 360 · 14 Bullet.
+
 ## v1.43.0
 
 2026-12-21

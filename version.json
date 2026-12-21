@@ -1,9 +1,10 @@
 {
-  "version": "1.43.0",
+  "version": "1.44.0",
   "date": "2026-12-21",
   "file": "index.html",
   "notes": [
-    "Devices outside every Space now fill each closet up to the count your labels give (MDF- C1 to C19 means 19 cameras at the MDF). It is a first pass you can change in the import window.",
-    "A device label sitting a little over the line into another closet's Space no longer pulls that Space's devices to the wrong closet."
+    "Camera boxes show where and what under the tag range, like C01 to C06 then Interior \u00b7 360. Read from the Bluebeam name (Exterior Bullet Camera, Interior 360 Camera) or the model; the title shortens to Camera so it never gets cut off.",
+    "Device panel has Interior or exterior and Camera style pickers for any camera, to set or fix it by hand.",
+    "Device schedule lists the camera detail in the type column, and the overview's camera scope card shows the breakdown, like 26 Exterior \u00b7 12 Interior | 12 360 \u00b7 14 Bullet."
   ]
 }
