@@ -1,8 +1,9 @@
 {
-  "version": "1.42.0",
+  "version": "1.43.0",
   "date": "2026-12-21",
   "file": "index.html",
   "notes": [
-    "Wireless bridges are backbone now, not devices under a closet. The dish on the closet that has the internet sits on top of it, talks by radio to the dish on top of the closet it feeds, and that dish drops into its closet: MDF, dish, dish, IDF. The import works out which side is upstream from the fiber and runs in the file, and Tidy riser keeps the dishes on top."
+    "Devices outside every Space now fill each closet up to the count your labels give (MDF- C1 to C19 means 19 cameras at the MDF). It is a first pass you can change in the import window.",
+    "A device label sitting a little over the line into another closet's Space no longer pulls that Space's devices to the wrong closet."
   ]
 }

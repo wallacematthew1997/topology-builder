@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.43.0
+
+2026-12-21
+
+* Devices outside every Space now fill each closet up to the count your labels give (MDF- C1 to C19 means 19 cameras at the MDF). It is a first pass you can change in the import window.
+* A device label sitting a little over the line into another closet's Space no longer pulls that Space's devices to the wrong closet.
+
 ## v1.42.0
 
 2026-12-21

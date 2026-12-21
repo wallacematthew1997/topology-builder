@@ -7423,7 +7423,10 @@ function bbArea(labels){
     const c=bbCloset(s);
     if(c && (c.type==='mdf' || c.num)) add(c, s, bbBld(s));
   }
-  for(const l of labels) add(l.closet, l.space, bbBld(l.space));
+  /* A device label only marks its Space when that Space names no closet itself; a label
+     typed a little over the line (IDF 3- AP1 inside BLD 2 IDF 2) must not pull devices over. */
+  const named=new Set(bySpace.keys());
+  for(const l of labels) add(l.closet, named.has(l.space) ? '' : l.space, bbBld(l.space));
   /* A Space with no closet named in it: one closet per IDF symbol inside, numbered later. */
   for(const s of spaces){
     if(bySpace.has(s)) continue;
@@ -7584,6 +7587,29 @@ function bbPlan(){
     g.qty+=r.qty; g.recs.push(r); loose.set(k, g);
   }
   const placed=recs.filter(r=>r.closet);
+  /* Your labels say how many of each kind a closet has (MDF- C1 to C19 is 19 cameras).
+     Devices outside every Space fill each closet up to that count, in closet order.
+     It is only a first pass: change any number in the import window. */
+  bb.autoPlaced=bb.autoPlaced||new Set();
+  const need={};
+  for(const [ck,h] of Object.entries(bb.labelHint||{})) for(const [kind,n] of Object.entries(h)) need[ck+'|'+kind]=n;
+  for(const r of placed){ const k=r.closet+'|'+r.kind; if(k in need) need[k]-=r.qty }
+  for(const g of loose.values()){
+    const w=bb.place[g.k];
+    if(w && !bb.autoPlaced.has(g.k)) for(const [ck,n] of Object.entries(typeof w==='string'?{[w]:g.qty}:w)){ const k=ck+'|'+g.kind; if(k in need) need[k]-=n }
+  }
+  const corder=[...closets.values()].sort((a,b)=>(a.type==='mdf'?-1:b.type==='mdf'?1:0) || a.num-b.num);
+  for(const g of loose.values()){
+    if(bb.place[g.k]!==undefined && !bb.autoPlaced.has(g.k)) continue;
+    const auto={}; let left=g.qty;
+    for(const c of corder){
+      if(g.cands.length && !g.cands.includes(c.key)) continue;
+      const k=c.key+'|'+g.kind, n=Math.min(left, Math.max(0, need[k]||0));
+      if(n){ auto[c.key]=n; need[k]-=n; left-=n }
+    }
+    if(Object.keys(auto).length){ bb.place[g.k]=auto; bb.autoPlaced.add(g.k) }
+    else if(bb.autoPlaced.has(g.k)){ delete bb.place[g.k]; bb.autoPlaced.delete(g.k) }
+  }
   for(const g of loose.values()){
     let want=bb.place[g.k];
     if(typeof want==='string') want = want ? {[want]:g.qty} : {};
@@ -7627,7 +7653,7 @@ function bbLooseHtml(order){
   }).join('');
   return `<div class="sec">Pick a closet</div>
     <p class="hint" style="margin:0 0 8px">${left?`${left} of ${total} device${total===1?'':'s'} still need a closet.`:`All ${total} placed.`} Type how many go to each closet, or send a whole row to one. Highlighted cells are the closets in that device's Space. Anything left over lands in a No closet yet box beside the riser, and you can move it later from the device panel.</p>
-    ${hint?`<p class="hint bbhint">Your plan labels say: ${hint}</p>`:''}
+    ${hint?`<p class="hint bbhint">Your plan labels say: ${hint}${gs.some(g=>bb.autoPlaced&&bb.autoPlaced.has(g.k))?'<br>Devices outside every Space were filled in to match those counts. Change any number to override.':''}</p>`:''}
     <div class="bbscroll"><table class="tbl bbtbl bbsplit"><thead><tr><th>Device</th><th class="n">Qty</th>${head}<th class="n">Left</th><th>Send all</th></tr></thead><tbody>${rows}
       ${gs.length>1?`<tr><td><b>Every row</b></td><td></td>${order.map(()=>'<td></td>').join('')}<td></td><td><select data-bbplaceall>${opt('','All to…')}<option value="__clear">Clear all</option></select></td></tr>`:''}
     </tbody></table></div>`;
@@ -7749,14 +7775,14 @@ function bbRender(){
   const gOf=k=>(bb.loose||[]).find(g=>g.k===k);
   document.querySelectorAll('[data-bbplace]').forEach(s=>s.onchange=()=>{
     const g=gOf(s.dataset.bbplace); if(!g) return;
-    bb.place[g.k]= s.value ? {[s.value]:g.qty} : {}; bbRender() });
+    bb.place[g.k]= s.value ? {[s.value]:g.qty} : {}; bb.autoPlaced&&bb.autoPlaced.delete(g.k); bbRender() });
   document.querySelectorAll('[data-bbsplit]').forEach(inp=>inp.onchange=()=>{
     const g=gOf(inp.dataset.bbsplit); if(!g) return;
     const cur={...g.alloc}; cur[inp.dataset.to]=Math.max(0, parseInt(inp.value,10)||0);
-    bb.place[g.k]=cur; bbRender() });
+    bb.place[g.k]=cur; bb.autoPlaced&&bb.autoPlaced.delete(g.k); bbRender() });
   const pall=document.querySelector('[data-bbplaceall]'); if(pall) pall.onchange=()=>{
     if(!pall.value) return;
-    (bb.loose||[]).forEach(g=>bb.place[g.k]= pall.value==='__clear' ? {} : {[pall.value]:g.qty}); bbRender() };
+    (bb.loose||[]).forEach(g=>{ bb.place[g.k]= pall.value==='__clear' ? {} : {[pall.value]:g.qty}; bb.autoPlaced&&bb.autoPlaced.delete(g.k) }); bbRender() };
   document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
   const hr=document.getElementById('bbhome'); if(hr) hr.onchange=e=>{ bb.homeRun=e.target.checked; bbRender() };
 }
@@ -8005,7 +8031,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.42.0';
+const APP_VERSION='1.43.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -8013,6 +8039,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.43.0', d:'2026-12-21', notes:[
+    "Devices outside every Space now fill each closet up to the count your labels give (MDF- C1 to C19 means 19 cameras at the MDF). It is a first pass you can change in the import window.",
+    "A device label sitting a little over the line into another closet's Space no longer pulls that Space's devices to the wrong closet."
+  ]},
   {v:'1.42.0', d:'2026-12-21', notes:[
     "Wireless bridges are backbone now, not devices under a closet. The dish on the closet that has the internet sits on top of it, talks by radio to the dish on top of the closet it feeds, and that dish drops into its closet: MDF, dish, dish, IDF. The import works out which side is upstream from the fiber and runs in the file, and Tidy riser keeps the dishes on top."
   ]},
