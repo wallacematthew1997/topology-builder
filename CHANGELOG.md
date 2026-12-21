@@ -2,6 +2,16 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.41.0
+
+2026-12-21
+
+* Bluebeam import works out closets the way you mark up: closet labels like BLD 2- IDF 3, labels like IDF 2- C01 (spaces around the dash are fine), and the IDF symbols in each Space. A Space with one closet homes everything in it; a Space with two closets uses your device labels to decide, and otherwise asks.
+* Backbone reads buildings: Fiber Bld 1 to BLD 3 runs from the MDF to the closet in BLD 3. Labels like Wireless Bridge- IDF 1 put a bridge at each closet and draw a wireless hop between them. Nothing else is assumed.
+* Pick a closet in the import window: type how many of each device go to each closet, or send a whole row to one. Your plan label counts per closet show as a guide.
+* Devices still without a closet land in a No closet yet box beside the riser instead of a loose column. Click one and pick a closet under Homes to, or move some of a counted box to another closet.
+* Tidy riser button on page 3 lines up the closets, stacks each closet's devices under it with their own lanes, puts wireless bridges side by side, and gathers loose devices. Ctrl+Z undoes it.
+
 ## v1.40.0
 
 2026-12-18
