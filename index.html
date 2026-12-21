@@ -6844,13 +6844,53 @@ function homeEditor(n){
       <div class="fld"><label>To</label><select id="splitTo">${opts(null)}</select></div></div>
       <button class="mini" id="splitGo" style="width:100%;margin:-4px 0 10px">Move them</button>`:''}`;
 }
+/* A wireless bridge is backbone, not a device off a closet: one dish sits on top of the
+   closet that has the internet, it talks by radio to the dish on top of the closet it
+   feeds. MDF > dish ~ dish > IDF. */
+const isDish=n=>n && n.type==='wap' && S.links.some(l=>l.media==='rf' && (l.from===n.id||l.to===n.id));
+function placeBridge(U, Sd, R, D){
+  const lnk=(a,b)=>S.links.find(l=>(l.from===a.id&&l.to===b.id)||(l.to===a.id&&l.from===b.id));
+  const dir=(a,b,l)=>{ if(l && l.from!==a.id){ const f=l.from; l.from=l.to; l.to=f } return l };
+  const lvl=D.y - H - 60;
+  R.x=snap(D.x); R.y=snap(lvl);
+  const rd=dir(R,D,lnk(R,D)); if(rd) Object.assign(rd,{fromSide:'bottom',fromOff:0,toSide:'top',toOff:0,tagAt:''});
+  const us=dir(U,Sd,lnk(U,Sd)), sr=dir(Sd,R,lnk(Sd,R));
+  if(Math.abs(U.y-D.y)<4){
+    const rightward=U.x<D.x, sg=rightward?1:-1;
+    Sd.x=snap(U.x + sg*60); Sd.y=snap(lvl);
+    if(us) Object.assign(us,{fromSide:'top',fromOff:sg*(W/2-30),toSide:'bottom',toOff:0,tagAt:''});
+    if(sr) Object.assign(sr,{fromSide:rightward?'right':'left',fromOff:0,toSide:rightward?'left':'right',toOff:0});
+    /* Anything else landing on top of that closet moves over to make room for the dish */
+    S.links.forEach(l=>{
+      if(l===us) return;
+      if(l.to===U.id && l.toSide==='top') l.toOff=-sg*(W/2-15);
+      if(l.from===U.id && l.fromSide==='top') l.fromOff=-sg*(W/2-15);
+    });
+  } else {
+    Sd.x=snap(D.x); Sd.y=snap(U.y - H - 50);
+    if(us) Object.assign(us,{fromSide:'top',fromOff:W/2-30,toSide:'left',toOff:0,tagAt:''});
+    if(sr) Object.assign(sr,{fromSide:'bottom',fromOff:0,toSide:'top',toOff:0});
+  }
+}
+/* Pairs of dishes on the sheet, upstream side first. */
+function bridgePairs(){
+  const out=[];
+  const fedBy=c=>c && (c.type==='mdf' || S.links.some(l=>l.media!=='rf' && ((l.from===c.id && ent(l.to) && ['mdf','idf','dm'].includes(ent(l.to).type)) || (l.to===c.id && ent(l.from) && ['mdf','idf','dm'].includes(ent(l.from).type)))));
+  for(const l of S.links){
+    if(l.media!=='rf') continue;
+    const a=ent(l.from), b=ent(l.to); if(!a||!b||a.type!=='wap'||b.type!=='wap') continue;
+    const ca=homeOf(a), cb=homeOf(b); if(!ca||!cb) continue;
+    out.push(fedBy(cb)&&!fedBy(ca) ? [cb,b,a,ca] : [ca,a,b,cb]);
+  }
+  return out;
+}
 /* Device nodes that run straight back to closet c, top to bottom. */
 function kidsOf(c){
   const out=[];
   for(const l of S.links){
     if(l.media==='rf') continue;
     const o = l.from===c.id ? ent(l.to) : l.to===c.id ? ent(l.from) : null;
-    if(o && S.nodes.includes(o) && !isClosetNode(o) && o.type!=='dm' && !out.includes(o)) out.push(o);
+    if(o && S.nodes.includes(o) && !isClosetNode(o) && o.type!=='dm' && !isDish(o) && !out.includes(o)) out.push(o);
   }
   return out.sort((a,b)=>a.y-b.y);
 }
@@ -6925,7 +6965,8 @@ function tidyRiser(){
   const order=new Map(DEV.map((d,i)=>[d.k,i]));
   const inBox=n=>{ const g=groupOf(n); return g && g.label!=='No closet yet' };
   const stackH=c=>kidsOf(c).filter(k=>!inBox(k)).length*rowGap;
-  let rowTop=(mdf ? mdf.y : Math.min(...idfs.map(c=>c.y))) + (mdf ? H+110 : 0);
+  const pairs=bridgePairs();
+  let rowTop=(mdf ? mdf.y : Math.min(...idfs.map(c=>c.y))) + (mdf ? H+110 : 0) + (pairs.length ? H+70 : 0);
 
   for(let r=0; r*PER<idfs.length; r++){
     const row=idfs.slice(r*PER, r*PER+PER);
@@ -6938,15 +6979,10 @@ function tidyRiser(){
     kids.forEach((k,i)=>{ k.x=snap(c.x+40); k.y=snap(c.y+H+60+i*rowGap) });
     relane(c);
   }
-  /* Wireless bridges talk side to side */
-  S.links.filter(l=>l.media==='rf').forEach(l=>{
-    const a=ent(l.from), b=ent(l.to); if(!a||!b) return;
-    if(a.x>b.x){ l.from=b.id; l.to=a.id }
-    const A=ent(l.from), B=ent(l.to);
-    Object.assign(l, {fromSide:'right', fromOff:0, toSide:Math.abs(A.y-B.y)<4?'left':'top', toOff:0});
-  });
+  /* Wireless bridges ride on top of their closets */
+  for(const [U,Sd,R,D] of pairs) placeBridge(U,Sd,R,D);
   /* Loose devices into the No closet yet box at the right */
-  const loose=S.nodes.filter(n=>!isClosetNode(n) && n.type!=='dm' && !homeOf(n) && !inBox(n)
+  const loose=S.nodes.filter(n=>!isClosetNode(n) && n.type!=='dm' && !isDish(n) && !homeOf(n) && !inBox(n)
     && !S.links.some(l=>l.from===n.id||l.to===n.id));
   S.groups=S.groups.filter(g=>g.label!=='No closet yet');
   if(loose.length){
@@ -7805,6 +7841,11 @@ async function bbBuild(){
     const ia=want.findIndex(c=>c.key===a.closet), ib=want.findIndex(c=>c.key===b.closet);
     return ((ia<0?999:ia)-(ib<0?999:ib)) || ((b.kind==='wap')-(a.kind==='wap')) || (order.get(a.kind)-order.get(b.kind)) || a.raw.localeCompare(b.raw) || a.model.localeCompare(b.model);
   });
+  const bridgeKeys=new Set((bb.bridges||[]).flat()), bridgeBk={};
+  for(let i=ranked.length-1;i>=0;i--){
+    const bk=ranked[i];
+    if(bk.kind==='wap' && bridgeKeys.has(bk.closet) && bk.rows.reduce((a,r)=>a+r.qty,0)===1 && !bridgeBk[bk.closet]){ bridgeBk[bk.closet]=bk; ranked.splice(i,1) }
+  }
   const boxesIn={};
   ranked.forEach(bk=>{ boxesIn[bk.closet]=(boxesIn[bk.closet]||0)+1 });
   /* Big jobs wrap: six closets to a row. Each later row is shifted half a column, so
@@ -7813,7 +7854,7 @@ async function bbBuild(){
   const posOf=i=>{
     const row=Math.floor(i/PER), col=i%PER;
     if(rowY[row]===undefined){
-      if(row===0) rowY[0]=y0 + H + 110;
+      if(row===0) rowY[0]=y0 + H + 110 + (Object.keys(bridgeBk).length ? H+70 : 0);
       else {
         let bottom=0;
         want.slice((row-1)*PER, row*PER).forEach(c=>{
@@ -7868,6 +7909,18 @@ async function bbBuild(){
     if(bl.media) L.media=bl.media;
     if(bl.ft) L.label=Math.round(bl.ft)+' ft';
   }
+  /* Wireless bridges: dish on top of the closet with the internet, radio to the dish on top of the closet it feeds. */
+  for(const [a,b] of (bb.bridges||[])){
+    if(!bridgeBk[a] || !bridgeBk[b] || !closetNode[a] || !closetNode[b]) continue;
+    const isUp=k=>k==='M' || fed.has(k);
+    const upK = isUp(b)&&!isUp(a) ? b : a, dnK = upK===a ? b : a;
+    const dish=bk=>mk('wap', {tag:nextTag(DEVBY.wap), qty:1, model:bk.model, name:bbBoxName(bk.raw,'wap'),
+      room:(bk.rows[0]||{}).room||'', notes:(bk.rows[0]||{}).note||''});
+    const U=closetNode[upK], D=closetNode[dnK], Sd=dish(bridgeBk[upK]), R=dish(bridgeBk[dnK]);
+    link(U, Sd, 1); link(R, D, 1);
+    S.links.push({id:uid(), from:Sd.id, to:R.id, media:'rf', qty:1, label:'', qtyLock:true});
+    placeBridge(U, Sd, R, D);
+  }
   want.forEach(c=>{
     const n=closetNode[c.key];
     /* Only when asked: a home run from the MDF to any closet the file gives no feed for. */
@@ -7877,7 +7930,7 @@ async function bbBuild(){
     if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
   });
 
-  const stack={}, bridgeNode={};
+  const stack={};
   const offCol=want.length;
   const offX=x0 + Math.min(want.length,PER)*colW + (want.length>PER ? shift : 0) + 40;
   const looseTop=y0 + H + 150;
@@ -7911,14 +7964,6 @@ async function bbBuild(){
       }
     }
     if(parent) link(parent, n, qty, {fromSide:'bottom', fromOff:laneOf(i, boxesIn[bk.closet]||1), toSide:'left', toOff:0, tagAt:'turn'});
-    if(parent && bk.kind==='wap') bridgeNode[bk.closet]=n;
-  }
-  /* Wireless hop between the two bridges the plan pairs up. */
-  for(const [a,b] of (bb.bridges||[])){
-    const na=bridgeNode[a], nb=bridgeNode[b]; if(!na || !nb) continue;
-    const left=na.x<=nb.x ? na : nb, right=left===na ? nb : na;
-    S.links.push({id:uid(), from:left.id, to:right.id, media:'rf', qty:1, label:'', qtyLock:true,
-      fromSide:'right', fromOff:0, toSide: Math.abs(left.y-right.y)<4 ? 'left' : 'top', toOff:0});
   }
   /* Anything still without a closet sits in one labeled box beside the riser,
      never cabled, until you move it from the device panel. */
@@ -7960,7 +8005,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.41.0';
+const APP_VERSION='1.42.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -7968,6 +8013,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.42.0', d:'2026-12-21', notes:[
+    "Wireless bridges are backbone now, not devices under a closet. The dish on the closet that has the internet sits on top of it, talks by radio to the dish on top of the closet it feeds, and that dish drops into its closet: MDF, dish, dish, IDF. The import works out which side is upstream from the fiber and runs in the file, and Tidy riser keeps the dishes on top."
+  ]},
   {v:'1.41.0', d:'2026-12-21', notes:[
     "Bluebeam import works out closets the way you mark up: closet labels like BLD 2- IDF 3, labels like IDF 2- C01 (spaces around the dash are fine), and the IDF symbols in each Space. A Space with one closet homes everything in it; a Space with two closets uses your device labels to decide, and otherwise asks.",
     "Backbone reads buildings: Fiber Bld 1 to BLD 3 runs from the MDF to the closet in BLD 3. Labels like Wireless Bridge- IDF 1 put a bridge at each closet and draw a wireless hop between them. Nothing else is assumed.",

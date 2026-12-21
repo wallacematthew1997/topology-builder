@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.42.0
+
+2026-12-21
+
+* Wireless bridges are backbone now, not devices under a closet. The dish on the closet that has the internet sits on top of it, talks by radio to the dish on top of the closet it feeds, and that dish drops into its closet: MDF, dish, dish, IDF. The import works out which side is upstream from the fiber and runs in the file, and Tidy riser keeps the dishes on top.
+
 ## v1.41.0
 
 2026-12-21
