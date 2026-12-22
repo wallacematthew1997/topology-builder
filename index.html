@@ -6960,7 +6960,8 @@ function bridgePairs(){
     if(l.media!=='rf') continue;
     const a=ent(l.from), b=ent(l.to); if(!a||!b||a.type!=='wap'||b.type!=='wap') continue;
     const ca=homeOf(a), cb=homeOf(b); if(!ca||!cb) continue;
-    out.push(fedBy(cb)&&!fedBy(ca) ? [cb,b,a,ca] : [ca,a,b,cb]);
+    const flip = a.dishRole||b.dishRole ? (a.dishRole==='slave'||b.dishRole==='master') : fedBy(cb)&&!fedBy(ca);
+    out.push(flip ? [cb,b,a,ca] : [ca,a,b,cb]);
   }
   return out;
 }
@@ -7605,29 +7606,50 @@ function bbPlan(){
     }
     bb.labelInfo={count:labels.length, gaps};
   } else bb.labelInfo=null;
-  /* Wireless bridges: a label like "Wireless Bridge- IDF 1" puts a bridge at that closet,
-     and each two of them make a wireless hop between their closets. */
-  bb.bridges=[];
+  /* Wireless bridges: a label like "Wireless Bridge01- IDF 1- Master" puts a dish at that
+     closet. The Master sits on the closet that has the internet; the Slave links to it by
+     radio and feeds the closet it sits on. Dishes with no role pair up in file order. */
+  bb.bridges=[]; bb.bridgeOdd=[];
   const bEnds=[];
   for(const r of bb.rows){
     if(bbIsRef(r)) continue;
     const t=bbTypeKey(r), k=bb.map[t];
     if(t && !bbOff(k) && k!=='wap') continue;
     const txt=t+' '+bbCell(r, bb.cols.note);
-    const m=/\bbridge\b.*?\b(idf\s*-?\s*\d{1,2}|mdf)\b/i.exec(txt) || /\b(idf\s*-?\s*\d{1,2}|mdf)\b.*?\bbridge\b/i.exec(txt);
+    const m=/\bbridge\s*#?\s*\d*\b.*?\b(idf\s*-?\s*\d{1,2}|mdf)\b/i.exec(txt) || /\b(idf\s*-?\s*\d{1,2}|mdf)\b.*?\bbridge\s*#?\s*\d*\b/i.exec(txt);
     if(!m) continue;
-    const e=bbEnd(m[1]);
-    if(!bEnds.some(x=>x.key===e.key)) bEnds.push(e);
+    const e={...bbEnd(m[1]), role:((/\b(master|slave)\b/i.exec(txt)||[])[1]||'').toLowerCase(), no:+((/\bbridge\s*#?\s*(\d{1,2})\b/i.exec(txt)||[])[1]||0)};
+    const twin=bEnds.find(x=>x.key===e.key && (!x.role || !e.role || x.role===e.role) && (!x.no || !e.no || x.no===e.no));
+    if(twin){ twin.role=twin.role||e.role; twin.no=twin.no||e.no }
+    else bEnds.push(e);
   }
+  bEnds.forEach((e,i)=>{ e.id='B'+(i+1) });
   for(const e of bEnds){
     if(!closets.has(e.key)) closets.set(e.key, {...e, count:0});
-    if(recs.some(r=>r.kind==='wap' && r.closet===e.key)) continue;
+    const own=recs.filter(r=>r.kind==='wap' && r.closet===e.key && !r.dish);
+    if(own.length){ if(own[0].qty===1) Object.assign(own[0], {dish:e.id, role:e.role}); continue }
     const r=recs.find(r=>r.kind==='wap' && !r.closet); if(!r) continue;
-    if(r.qty>1){ r.qty--; recs.push({...r, qty:1, closet:e.key, cands:[]}) }
-    else { r.closet=e.key; r.cands=[] }
+    const put={qty:1, closet:e.key, cands:[], dish:e.id, role:e.role};
+    if(r.qty>1){ r.qty--; recs.push({...r, ...put}) }
+    else Object.assign(r, put);
     closets.get(e.key).count++; unassigned--;
   }
-  for(let i=0;i+1<bEnds.length;i+=2) bb.bridges.push([bEnds[i].key, bEnds[i+1].key]);
+  {
+    let up=bEnds.filter(e=>e.role==='master'), dn=bEnds.filter(e=>e.role==='slave'), plain=bEnds.filter(e=>!e.role);
+    if(up.length && !dn.length){ dn=plain; plain=[] }
+    else if(dn.length && !up.length){ up=plain; plain=[] }
+    const used=new Set(), hop=(a,b,roled)=>{ used.add(a.id); used.add(b.id); bb.bridges.push({a:a.key, b:b.key, ai:a.id, bi:b.id, roled}) };
+    /* A Slave takes the Master with its own number, else the nearest free one numbered
+       before it, else any free one. With one Master and many Slaves, all share it. */
+    for(const d of dn){
+      const ok=up.filter(u=>u.key!==d.key), free=ok.filter(u=>!used.has(u.id));
+      const before=l=>l.filter(u=>u.no && d.no && u.no<d.no).sort((x,y)=>y.no-x.no)[0];
+      const u=ok.find(u=>u.no && u.no===d.no) || before(free) || free[0] || before(ok) || ok[0];
+      if(u) hop(u, d, true);
+    }
+    for(let i=0;i+1<plain.length;i+=2) hop(plain[i], plain[i+1], false);
+    bb.bridgeOdd=bEnds.filter(e=>!used.has(e.id));
+  }
   /* What your plan labels say each closet has, as a guide for the devices left to place. */
   bb.labelHint={};
   for(const l of allLabels){ const h=bb.labelHint[l.closet.key]=bb.labelHint[l.closet.key]||{}; h[l.kind]=(h[l.kind]||0)+(l.qty||1) }
@@ -7745,15 +7767,16 @@ function bbBackboneHtml(){
   const fed=new Set(bk.links.flatMap(l=>[l.a.key,l.b.key]));
   const p=bbPlan();
   const br=bb.bridges||[];
-  br.forEach(([a,b])=>{ fed.add(a); fed.add(b) });
+  br.forEach(h=>{ if(!h.roled) fed.add(h.a); fed.add(h.b) });
   const cn=k=>{ const c=p.closets.get(k); return c ? bbClName(c) : k };
   const unfed=[...p.closets.values()].filter(c=>c.type!=='mdf' && !fed.has(c.key)).sort((a,b)=>a.num-b.num).map(c=>'IDF'+c.num);
   let out='<div class="sec">Backbone</div>';
-  const blist=br.map(([a,b])=>esc(cn(a)+' to '+cn(b))+' (wireless bridge)').join(', ');
+  const blist=br.map(h=>esc(cn(h.a)+' to '+cn(h.b))+(h.roled?' (wireless bridge, master to slave)':' (wireless bridge)')).join(', ');
   const all=[list, blist].filter(Boolean).join(', ');
   out += all ? `<p class="hint" style="margin:0 0 6px">From the file: ${all}.</p>`
              : `<p class="hint" style="margin:0 0 6px">The file does not name any closet to closet runs.</p>`;
   if(unfed.length) out += `<div class="bbwarn">No feed named for ${esc(unfed.join(', '))}. ${bb.homeRun?'Drawn as home runs to the MDF, as you asked below.':'Left unconnected, so nothing is assumed.'}</div>`;
+  for(const e of bb.bridgeOdd||[]) out += `<div class="bbwarn">The wireless bridge at ${esc(cn(e.key))}${e.role?' is marked '+(e.role==='master'?'Master':'Slave')+' but':''} has no other end in the file.</div>`;
   if(bk.loose) out += `<div class="bbwarn">${bk.loose} ${esc(bk.looseName)} markup${bk.loose===1?' does':'s do'} not say which closets ${bk.loose===1?'it connects':'they connect'}. In Bluebeam, type the two ends in each one's Comment, like IDF01 to IDF02, and they draw themselves.</div>`;
   if(unfed.length) out += `<label class="bbopts" style="margin-top:6px"><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bbhome"${bb.homeRun?' checked':''}> Home run closets with no feed to the MDF</span></label>`;
   return out;
@@ -7939,18 +7962,18 @@ async function bbBuild(){
   const buckets=new Map();
   p.recs.forEach((r,i)=>{
     /* Your own Bluebeam names stay apart: Interior Camera and Exterior Camera are two boxes. */
-    const key = bb.group ? [r.closet, r.kind, r.raw.toLowerCase(), r.model.toLowerCase()].join('|') : 'row'+i;
-    if(!buckets.has(key)) buckets.set(key, {closet:r.closet, kind:r.kind, raw:r.raw, model:r.model, rows:[]});
+    const key = bb.group ? [r.closet, r.kind, r.raw.toLowerCase(), r.model.toLowerCase(), r.dish||''].join('|') : 'row'+i;
+    if(!buckets.has(key)) buckets.set(key, {closet:r.closet, kind:r.kind, raw:r.raw, model:r.model, dish:r.dish||'', rows:[]});
     buckets.get(key).rows.push(r);
   });
   const ranked=[...buckets.values()].sort((a,b)=>{
     const ia=want.findIndex(c=>c.key===a.closet), ib=want.findIndex(c=>c.key===b.closet);
     return ((ia<0?999:ia)-(ib<0?999:ib)) || ((b.kind==='wap')-(a.kind==='wap')) || (order.get(a.kind)-order.get(b.kind)) || a.raw.localeCompare(b.raw) || a.model.localeCompare(b.model);
   });
-  const bridgeKeys=new Set((bb.bridges||[]).flat()), bridgeBk={};
+  const bridgeIds=new Set((bb.bridges||[]).flatMap(h=>[h.ai,h.bi])), bridgeBk={};
   for(let i=ranked.length-1;i>=0;i--){
     const bk=ranked[i];
-    if(bk.kind==='wap' && bridgeKeys.has(bk.closet) && bk.rows.reduce((a,r)=>a+r.qty,0)===1 && !bridgeBk[bk.closet]){ bridgeBk[bk.closet]=bk; ranked.splice(i,1) }
+    if(bk.dish && bridgeIds.has(bk.dish)){ bridgeBk[bk.dish]=bk; ranked.splice(i,1) }
   }
   const boxesIn={};
   ranked.forEach(bk=>{ boxesIn[bk.closet]=(boxesIn[bk.closet]||0)+1 });
@@ -8015,26 +8038,40 @@ async function bbBuild(){
     if(bl.media) L.media=bl.media;
     if(bl.ft) L.label=Math.round(bl.ft)+' ft';
   }
-  /* Wireless bridges: dish on top of the closet with the internet, radio to the dish on top of the closet it feeds. */
-  for(const [a,b] of (bb.bridges||[])){
-    if(!bridgeBk[a] || !bridgeBk[b] || !closetNode[a] || !closetNode[b]) continue;
-    const isUp=k=>k==='M' || fed.has(k);
-    const upK = isUp(b)&&!isUp(a) ? b : a, dnK = upK===a ? b : a;
-    const dish=bk=>mk('wap', {tag:nextTag(DEVBY.wap), qty:1, model:bk.model, name:bbBoxName(bk.raw,'wap'),
-      room:(bk.rows[0]||{}).room||'', notes:(bk.rows[0]||{}).note||''});
-    const U=closetNode[upK], D=closetNode[dnK], Sd=dish(bridgeBk[upK]), R=dish(bridgeBk[dnK]);
-    link(U, Sd, 1); link(R, D, 1);
-    S.links.push({id:uid(), from:Sd.id, to:R.id, media:'rf', qty:1, label:'', qtyLock:true});
-    placeBridge(U, Sd, R, D);
-  }
+  const named=new Set(fed);
   want.forEach(c=>{
     const n=closetNode[c.key];
     /* Only when asked: a home run from the MDF to any closet the file gives no feed for. */
-    if((bb.bridges||[]).some(pr=>pr.includes(c.key))) fed.add(c.key);
+    if((bb.bridges||[]).some(h=>h.b===c.key || (!h.roled && h.a===c.key))) fed.add(c.key);
     if(n!==mdf && !fed.has(c.key) && bb.homeRun && !joined(mdf,n)) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
     const ft=p.runs[c.key];
     if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
   });
+
+  /* Wireless bridges: dish on top of the closet with the internet, radio to the dish on top
+     of the closet it feeds. Runs after the home runs so those make room for the dish. */
+  const dishNode={};
+  for(const h of (bb.bridges||[])){
+    if(!bridgeBk[h.ai] || !bridgeBk[h.bi] || !closetNode[h.a] || !closetNode[h.b]) continue;
+    const isUp=k=>k==='M' || named.has(k);
+    const flip=!h.roled && isUp(h.b) && !isUp(h.a);
+    const [upK,upI,dnK,dnI]= flip ? [h.b,h.bi,h.a,h.ai] : [h.a,h.ai,h.b,h.bi];
+    const U=closetNode[upK], D=closetNode[dnK];
+    const dish=(id,C,role)=>{
+      if(dishNode[id]) return dishNode[id];
+      const bk=bridgeBk[id], r0=bk.rows[0]||{};
+      /* the stock Bluebeam symbol carries a light fixture comment that means nothing here */
+      const note=/light fixture/i.test(r0.note||'') ? '' : (r0.note||'');
+      const n=dishNode[id]=mk('wap', {tag:nextTag(DEVBY.wap), qty:1, model:bk.model, name:bbBoxName(bk.raw,'wap'), room:r0.room||'',
+        notes:[h.roled ? (role==='master'?'Master':'Slave')+', wired to '+C.tag : '', note].filter(Boolean).join('. ')});
+      if(h.roled) n.dishRole=role;
+      link(...(role==='master' ? [C,n] : [n,C]), 1);
+      return n;
+    };
+    const Sd=dish(upI,U,'master'), R=dish(dnI,D,'slave');
+    S.links.push({id:uid(), from:Sd.id, to:R.id, media:'rf', qty:1, label:'', qtyLock:true});
+    placeBridge(U, Sd, R, D);
+  }
 
   const stack={};
   const offCol=want.length;
@@ -8111,7 +8148,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.45.0';
+const APP_VERSION='1.46.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -8119,6 +8156,11 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.46.0', d:'2026-12-22', notes:[
+    "Wireless bridges read Master and Slave from your Bluebeam labels, like Wireless Bridge01- IDF 1- Master. The Master sits on the closet with the internet and the Slave sits on the closet it feeds, whatever order they are in the file.",
+    "Bridge labels with the number attached, like Bridge02, are recognized now.",
+    "The import window warns when a wireless bridge has no other end in the file. Master or Slave shows in the install notes, not on the client riser."
+  ]},
   {v:'1.45.0', d:'2026-12-21', notes:[
     "Field sheet (page 5) now has a device list by closet: one line per device with its label, what it is (Cam \u00b7 Exterior \u00b7 360), room or notes in small print, the cable, and a box to tick. Closets sit side by side so a normal job fits on one sheet next to the printed map. Turn it off with the checkbox on the Page tab.",
     "Field sheet no longer lists the far end of a wireless bridge under the wrong closet."

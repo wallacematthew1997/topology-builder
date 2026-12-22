@@ -2,6 +2,14 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.46.0
+
+2026-12-22
+
+* Wireless bridges read Master and Slave from your Bluebeam labels, like Wireless Bridge01- IDF 1- Master. The Master sits on the closet with the internet and the Slave sits on the closet it feeds, whatever order they are in the file.
+* Bridge labels with the number attached, like Bridge02, are recognized now.
+* The import window warns when a wireless bridge has no other end in the file. Master or Slave shows in the install notes, not on the client riser.
+
 ## v1.45.0
 
 2026-12-21
