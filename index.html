@@ -7444,7 +7444,7 @@ function bbEnd(raw, space){
   return {type:'idf', num:n, key:'I'+String(n).padStart(2,'0'), name:'IDF'+n};
 }
 function bbBackbone(){
-  const links=[], seen=new Set(); let loose=0, looseName='';
+  const links=[], half=[], seen=new Set(); let loose=0, looseName='';
   for(const r of bb.rows){
     const t=bbTypeKey(r), note=bbCell(r, bb.cols.note);
     const text=(t+' '+note).toUpperCase();
@@ -7452,7 +7452,15 @@ function bbBackbone(){
     const space=bb.cols.closet>=0 ? bbCell(r, bb.cols.closet) : '';
     for(const m of text.matchAll(BB_LINKRE)){
       const a=bbEnd(m[1], space), b=bbEnd(m[2], space);
-      if(!a || !b || a.key===b.key) continue;
+      if(!a || !b || a.key===b.key){
+        /* Names buildings, not closets: kept for bbFeeds to work out. */
+        const bA=bbBld(m[1]), bB=bbBld(m[2]);
+        if((bA||bB) && bA!==bB && !(a&&b)){
+          const md=/MULTI ?MODE|\bMM\b|OM[34]/.test(text)?'mmf' : /CAT ?6A/.test(text)?'cat6a' : /CAT ?6|COPPER/.test(text)?'cat6' : 'smf';
+          half.push({a, b, bA, bB, media:md, ft:bbFeet(bbCell(r, bb.cols.len)), loose:bb.map[t]===BB_LINK});
+        }
+        continue;
+      }
       found=true;
       const id=a.key+'>'+b.key; if(seen.has(id)) continue; seen.add(id);
       const media = /MULTI ?MODE|\bMM\b|OM[34]/.test(text) ? 'mmf'
@@ -7464,7 +7472,7 @@ function bbBackbone(){
     /* A backbone markup that does not say where it goes */
     if(!found && t && bb.map[t]===BB_LINK){ loose++; looseName=t }
   }
-  return {links, loose, looseName};
+  return {links, half, loose, looseName};
 }
 /* Context only markups: a REF layer, a Reference status, or REF at the front of the name. */
 function bbIsRef(r){
@@ -7663,7 +7671,6 @@ function bbPlan(){
   for(const l of bb.backbone.links) for(const e of [l.a,l.b]){
     if(e.type!=='dm' && !closets.has(e.key)) closets.set(e.key, {...e, count:0});
   }
-  if(bb.homeRun===undefined) bb.homeRun = !bb.backbone.links.length;
   bb.refSkipped=refSkipped;
   /* Every IDF symbol on the plan is a closet, even with nothing written on it. */
   for(let have=[...closets.values()].filter(c=>c.type==='idf').length, n=1; have<idfMarks; n++){
@@ -7738,9 +7745,79 @@ function bbPlan(){
   }
   recs.length=0; recs.push(...placed);
   bb.loose=[...loose.values()];
+  bbFeeds(closets);
   return {recs, runs, closets, unassigned, devices, measuredRuns};
 }
 
+/* What feeds each closet the file does not spell out. Clues, in order: a fiber run that names
+   two buildings, the wireless bridge Master (it needs the internet), and closets that share a
+   building. Every answer shows in the import window as a Fed by dropdown you can change. */
+function bbFeeds(closets){
+  const list=[...closets.values()], bk=bb.backbone, picks=bb.feedPick=bb.feedPick||{};
+  const idfs=list.filter(c=>c.type!=='mdf').sort((a,b)=>a.num-b.num);
+  const bld={}; list.forEach(c=>{ if(c.building) bld[c.key]=c.building });
+  for(const r of bb.rows){
+    const t=bbTypeKey(r); if(bbIsRef(r) || (t && !bbOff(bb.map[t]))) continue;
+    const txt=bbCell(r, bb.cols.note), m=BB_CLOSETLBL.exec(txt); if(!m) continue;
+    const e=bbEnd(m[1]); if(e && closets.has(e.key) && !bld[e.key] && bbBld(txt)) bld[e.key]=bbBld(txt);
+  }
+  const up={}, entry=new Set(), done=new Set(bk.links.flatMap(l=>[l.a.key,l.b.key]));
+  bk.links.forEach(l=>{ if(l.b.type!=='mdf' && !up[l.b.key]) up[l.b.key]=l.a.key });
+  (bb.bridges||[]).forEach(h=>{ if(!h.roled) done.add(h.a); done.add(h.b); if(h.b!=='M') up[h.b]=h.a });
+  /* Adding to a drawing: a closet already cabled there keeps its feed. */
+  if(bb.mode==='add') for(const c of [...idfs, {type:'mdf', key:'M', code:'M'}]){
+    const n=S.nodes.find(o=>o.type===c.type && codeOfNode(o)===(c.code||c.key)); if(!n) continue;
+    if(c.type==='mdf' || S.links.some(l=>{ const o=l.from===n.id?ent(l.to):l.to===n.id?ent(l.from):null; return o && (isClosetNode(o)||o.type==='dm') })) done.add(c.key);
+  }
+  done.forEach(k=>entry.add(k));
+  const under=(k,top)=>{ for(let i=0; k && i<99; i++){ if(k===top) return true; k=up[k] } return false };
+  const need=idfs.filter(c=>!done.has(c.key)), auto={};
+  const give=(c,from,media,why,ft)=>{ auto[c.key]={from, media, why, ft:ft||0}; up[c.key]=from };
+  const masters=[...new Set((bb.bridges||[]).filter(h=>h.roled && h.a!=='M').map(h=>h.a))];
+  const inB=b=>idfs.filter(c=>b && bld[c.key]===b);
+  let mb=bld.M||'';
+  for(const h of bk.half){
+    const isM=(e,b)=>(e && e.key==='M') || (b && b===mb);
+    let side = isM(h.a,h.bA) ? 'a' : isM(h.b,h.bB) ? 'b' : '';
+    if(!side && !mb){
+      /* MDF building not labeled: it is the end with no IDFs in it, the first one named if both. */
+      side = h.bA && !inB(h.bA).length ? 'a' : h.bB && !inB(h.bB).length ? 'b' : '';
+      if(side) mb = side==='a' ? h.bA : h.bB;
+    }
+    if(!side) continue;
+    const e=side==='a'?h.b:h.a, b=side==='a'?h.bB:h.bA;
+    const open=need.filter(c=>!auto[c.key]);
+    const wait=open.filter(c=>masters.includes(c.key));
+    const c = e ? open.find(o=>o.key===e.key) : open.find(o=>b && bld[o.key]===b) || (wait.length===1 ? wait[0] : null);
+    if(!c) continue;
+    give(c, 'M', h.media, 'Fiber run between buildings on the map', h.ft); entry.add(c.key); h.used=true;
+  }
+  for(const c of need){
+    if(auto[c.key]) continue;
+    const b=bld[c.key];
+    if(b && mb && b!==mb){
+      const near=inB(b).filter(o=>entry.has(o.key) && o.key!==c.key && !under(o.key,c.key));
+      const o=near.filter(o=>o.num<c.num).pop() || near[0];
+      if(o){ give(c, o.key, 'cat6', 'Same building as '+bbClName(o)); continue }
+    }
+    if(!bk.links.length) give(c, 'M', 'smf', 'Nothing on the map says, so home run to the MDF');
+    else auto[c.key]={from:'', media:'smf', why:'Nothing on the map says', ft:0};
+  }
+  bb.feeds=[];
+  if(idfs.length && !done.has('DM') && !(bb.mode==='add' && done.has('M'))) bb.feeds.push({key:'M', from:'DM', media:'cat6', why:'Internet comes in at the MDF', ft:0});
+  need.forEach(c=>bb.feeds.push({key:c.key, ...auto[c.key]}));
+  for(const f of bb.feeds){
+    const w=picks[f.key]; if(!w) continue;
+    if(w.from!==undefined && w.from!==f.from){ f.from=w.from; f.ft=0; f.why='You picked this'; up[f.key]=w.from; if(!w.media) f.media = w.from==='M' ? 'smf' : 'cat6' }
+    if(w.media) f.media=w.media;
+  }
+  /* Never feed a closet from one that hangs off it. */
+  for(const f of bb.feeds){
+    f.opts = f.key==='M' ? ['DM'] : ['M', ...idfs.filter(o=>o.key!==f.key && !under(o.key,f.key)).map(o=>o.key)];
+    if(f.from && !f.opts.includes(f.from)) f.from='';
+  }
+  bb.halfLeft=bk.half.filter(h=>h.used && h.loose).length;
+}
 const bbClName=c=>c.type==='mdf'?'MDF':c.type==='rack'?'Rack '+c.num:'IDF'+c.num;
 function bbLooseHtml(order){
   const gs=bb.loose||[]; if(!gs.length) return '';
@@ -7767,6 +7844,7 @@ function bbLooseHtml(order){
 }
 function bbBackboneHtml(){
   const bk=bb.backbone||{links:[],loose:0};
+  const lost=()=>bk.loose-(bb.halfLeft||0);
   const nm=e=>e.type==='dm'?'Demarc':e.type==='mdf'?'MDF':'IDF'+e.num;
   const list=bk.links.map(l=>esc(nm(l.a)+' to '+nm(l.b))+(l.ft?' ('+Math.round(l.ft)+' ft)':'')).join(', ');
   const fed=new Set(bk.links.flatMap(l=>[l.a.key,l.b.key]));
@@ -7774,16 +7852,19 @@ function bbBackboneHtml(){
   const br=bb.bridges||[];
   br.forEach(h=>{ if(!h.roled) fed.add(h.a); fed.add(h.b) });
   const cn=k=>{ const c=p.closets.get(k); return c ? bbClName(c) : k };
-  const unfed=[...p.closets.values()].filter(c=>c.type!=='mdf' && !fed.has(c.key)).sort((a,b)=>a.num-b.num).map(c=>'IDF'+c.num);
   let out='<div class="sec">Backbone</div>';
   const blist=br.map(h=>esc(cn(h.a)+' to '+cn(h.b))+(h.roled?' (wireless bridge, master to slave)':' (wireless bridge)')).join(', ');
   const all=[list, blist].filter(Boolean).join(', ');
   out += all ? `<p class="hint" style="margin:0 0 6px">From the file: ${all}.</p>`
-             : `<p class="hint" style="margin:0 0 6px">The file does not name any closet to closet runs.</p>`;
-  if(unfed.length) out += `<div class="bbwarn">No feed named for ${esc(unfed.join(', '))}. ${bb.homeRun?'Drawn as home runs to the MDF, as you asked below.':'Left unconnected, so nothing is assumed.'}</div>`;
+             : '';
+  const feeds=bb.feeds||[], fn=k=>k==='DM'?'ISP':k==='M'?'MDF':cn(k);
+  if(feeds.length) out += `<table class="tbl bbtbl"><thead><tr><th>Closet</th><th>Fed by</th><th>Cable</th></tr></thead><tbody>${feeds.map(f=>
+    `<tr class="${f.from?'':'ask'}"><td>${esc(fn(f.key))}<small>${esc(f.why)}</small></td>
+      <td><select data-bbfeed="${esc(f.key)}">${f.opts.map(k=>`<option value="${esc(k)}"${k===f.from?' selected':''}>${esc(fn(k))}</option>`).join('')}<option value=""${f.from?'':' selected'}>Not connected</option></select></td>
+      <td><select data-bbfeedm="${esc(f.key)}"${f.from?'':' disabled'}>${['smf','mmf','cat6','cat6a','coax'].map(m=>`<option value="${m}"${m===f.media?' selected':''}>${esc(MEDIA[m].label)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>
+    <p class="hint" style="margin-top:6px">Worked out from your map. Change any that are off.</p>`;
   for(const e of bb.bridgeOdd||[]) out += `<div class="bbwarn">The wireless bridge at ${esc(cn(e.key))}${e.role?' is marked '+(e.role==='master'?'Master':'Slave')+' but':''} has no other end in the file.</div>`;
-  if(bk.loose) out += `<div class="bbwarn">${bk.loose} ${esc(bk.looseName)} markup${bk.loose===1?' does':'s do'} not say which closets ${bk.loose===1?'it connects':'they connect'}. In Bluebeam, type the two ends in each one's Comment, like IDF01 to IDF02, and they draw themselves.</div>`;
-  if(unfed.length) out += `<label class="bbopts" style="margin-top:6px"><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bbhome"${bb.homeRun?' checked':''}> Home run closets with no feed to the MDF</span></label>`;
+  if(lost()>0) out += `<div class="bbwarn">${lost()} ${esc(bk.looseName)} markup${lost()===1?' does':'s do'} not say which closets ${lost()===1?'it connects':'they connect'}. In Bluebeam, type the two ends in each one's Comment, like IDF01 to IDF02, and they draw themselves.</div>`;
   return out;
 }
 function bbKindOptions(sel){
@@ -7892,7 +7973,9 @@ function bbRender(){
     if(!pall.value) return;
     (bb.loose||[]).forEach(g=>{ bb.place[g.k]= pall.value==='__clear' ? {} : {[pall.value]:g.qty}; bb.autoPlaced&&bb.autoPlaced.delete(g.k) }); bbRender() };
   document.getElementById('bbgroup').onchange=e=>{ bb.group=e.target.checked };
-  const hr=document.getElementById('bbhome'); if(hr) hr.onchange=e=>{ bb.homeRun=e.target.checked; bbRender() };
+  const pick=(k,v)=>{ bb.feedPick[k]={...(bb.feedPick[k]||{}), ...v}; bbRender() };
+  document.querySelectorAll('[data-bbfeed]').forEach(x=>x.onchange=()=>pick(x.dataset.bbfeed, {from:x.value, media:''}));
+  document.querySelectorAll('[data-bbfeedm]').forEach(x=>x.onchange=()=>pick(x.dataset.bbfeedm, {media:x.value}));
 }
 
 /* Keep the name you used in Bluebeam unless it is just the plain device name. */
@@ -8016,7 +8099,9 @@ async function bbBuild(){
   const joined=(a,b)=>S.links.some(l=>(l.from===a.id&&l.to===b.id)||(l.to===a.id&&l.from===b.id));
   const fed=new Set(), outN={};
   /* The backbone exactly as the file names it: chains stay chains, home runs stay home runs. */
-  for(const bl of (bb.backbone&&bb.backbone.links)||[]){
+  const feedEnd=k=>k==='DM' ? {type:'dm', key:'DM'} : {type:k==='M'?'mdf':'idf', key:k};
+  const runs=[...((bb.backbone&&bb.backbone.links)||[]), ...(bb.feeds||[]).filter(f=>f.from).map(f=>({a:feedEnd(f.from), b:feedEnd(f.key), media:f.media, ft:f.ft, flat:f.from==='M'}))];
+  for(const bl of runs){
     const node=e=>{
       if(e.type!=='dm') return closetNode[e.key];
       if(!closetNode.DM){
@@ -8035,8 +8120,8 @@ async function bbBuild(){
                : sameRow ? (a.x<b.x ? {fromSide:'right',fromOff:0,toSide:'left',toOff:0} : {fromSide:'left',fromOff:0,toSide:'right',toOff:0})
                : b.y>a.y ? {fromSide:'right',fromOff:0,toSide:'top',toOff:0,tagAt:'drop'} : {fromSide:'top',fromOff:0,toSide:'right',toOff:0};
     /* Several runs leaving one side of a closet each get their own start point. */
-    const sk=a.id+ends.fromSide; outN[sk]=(outN[sk]||0)+1;
-    const k=outN[sk]-1; ends.fromOff = k ? (k%2 ? 1 : -1)*Math.ceil(k/2)*12 : 0;
+    if(!bl.flat){ const sk=a.id+ends.fromSide; outN[sk]=(outN[sk]||0)+1;
+    const k=outN[sk]-1; ends.fromOff = k ? (k%2 ? 1 : -1)*Math.ceil(k/2)*12 : 0 }
     link(a,b,1,ends);
     const L=S.links[S.links.length-1];
     if(between) L.bend=-44;
@@ -8046,9 +8131,6 @@ async function bbBuild(){
   const named=new Set(fed);
   want.forEach(c=>{
     const n=closetNode[c.key];
-    /* Only when asked: a home run from the MDF to any closet the file gives no feed for. */
-    if((bb.bridges||[]).some(h=>h.b===c.key || (!h.roled && h.a===c.key))) fed.add(c.key);
-    if(n!==mdf && !fed.has(c.key) && bb.homeRun && !joined(mdf,n)) link(mdf,n,1,{fromSide:'right',fromOff:0,toSide:'top',toOff:0});
     const ft=p.runs[c.key];
     if(ft) n.notes=(n.notes?n.notes+'\n':'')+'Measured pathway from Bluebeam: '+Math.round(ft)+' ft';
   });
@@ -8153,7 +8235,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.46.1';
+const APP_VERSION='1.47.0';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -8161,6 +8243,10 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.47.0', d:'2026-12-22', notes:[
+    "The backbone works itself out from your map: the ISP lands at the MDF, a fiber run between buildings feeds the closet that needs it (the wireless bridge Master first), and closets in another building hang off the closet that brings the feed in.",
+    "Fed by dropdowns in the import window show what feeds each closet, why, and the cable. Change any that are off before you build. They replace the home run checkbox."
+  ]},
   {v:'1.46.1', d:'2026-12-22', notes:[
     "Import works however the Bluebeam Markups List is grouped (Comments, Color, Total Runs, Subject). The group header rows, like MDF- AP4 (1) or (65), are skipped instead of asking you what they are."
   ]},

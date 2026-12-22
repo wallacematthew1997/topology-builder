@@ -1,8 +1,9 @@
 {
-  "version": "1.46.1",
+  "version": "1.47.0",
   "date": "2026-12-22",
   "file": "index.html",
   "notes": [
-    "Import works however the Bluebeam Markups List is grouped (Comments, Color, Total Runs, Subject). The group header rows, like MDF- AP4 (1) or (65), are skipped instead of asking you what they are."
+    "The backbone works itself out from your map: the ISP lands at the MDF, a fiber run between buildings feeds the closet that needs it (the wireless bridge Master first), and closets in another building hang off the closet that brings the feed in.",
+    "Fed by dropdowns in the import window show what feeds each closet, why, and the cable. Change any that are off before you build. They replace the home run checkbox."
   ]
 }

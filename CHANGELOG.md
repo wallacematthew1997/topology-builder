@@ -2,6 +2,13 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.47.0
+
+2026-12-22
+
+* The backbone works itself out from your map: the ISP lands at the MDF, a fiber run between buildings feeds the closet that needs it (the wireless bridge Master first), and closets in another building hang off the closet that brings the feed in.
+* Fed by dropdowns in the import window show what feeds each closet, why, and the cable. Change any that are off before you build. They replace the home run checkbox.
+
 ## v1.46.1
 
 2026-12-22
