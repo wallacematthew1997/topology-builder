@@ -7345,6 +7345,11 @@ async function bbOpenRows(name, rows){
       return !(m && names.has(m[1].trim().toLowerCase()));
     });
   }
+  /* A Markups List grouped by any column (Comments, Color, Total Runs) exports a header row
+     per group, like "MDF- AP4 (1)" or "(65)". It ends in a count and has none of the things
+     every real markup has: an ID, author, date, page, color or lock. */
+  const own=headers.map((h,i)=>/^(id|author|date|creation date|page label|page index|color|colour|lock)$/i.test(h)?i:-1).filter(i=>i>=0);
+  if(own.length) data=data.filter(r=>own.some(i=>String(r[i]||'').trim()) || !r.some(c=>/\(\d+\)\s*$/.test(String(c||''))));
   await bbLoadSaved();
   bb={
     name, headers, rows:data,
@@ -8148,7 +8153,7 @@ if(DESK && DESK.onFlush) DESK.onFlush(async()=>{ try{ await flushSave() }finally
 /* =========================================================
    Version, changelog, and updates
    ========================================================= */
-const APP_VERSION='1.46.0';
+const APP_VERSION='1.46.1';
 
 /* Where released builds live. Change this if the repo ever moves. */
 const HOME='https://wallacematthew1997.github.io/topology-builder/';
@@ -8156,6 +8161,9 @@ const REPO='https://github.com/wallacematthew1997/topology-builder';
 
 /* Newest first. Keep this in step with CHANGELOG.md and version.json. */
 const CHANGELOG=[
+  {v:'1.46.1', d:'2026-12-22', notes:[
+    "Import works however the Bluebeam Markups List is grouped (Comments, Color, Total Runs, Subject). The group header rows, like MDF- AP4 (1) or (65), are skipped instead of asking you what they are."
+  ]},
   {v:'1.46.0', d:'2026-12-22', notes:[
     "Wireless bridges read Master and Slave from your Bluebeam labels, like Wireless Bridge01- IDF 1- Master. The Master sits on the closet with the internet and the Slave sits on the closet it feeds, whatever order they are in the file.",
     "Bridge labels with the number attached, like Bridge02, are recognized now.",

@@ -2,6 +2,12 @@
 
 Newest first. The app reads the same list from `version.json` and shows it under the version button, so keep the three in step: `version.json`, this file, and the `CHANGELOG` array inside `index.html`. The `release.sh` script does all three for you.
 
+## v1.46.1
+
+2026-12-22
+
+* Import works however the Bluebeam Markups List is grouped (Comments, Color, Total Runs, Subject). The group header rows, like MDF- AP4 (1) or (65), are skipped instead of asking you what they are.
+
 ## v1.46.0
 
 2026-12-22

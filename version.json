@@ -1,10 +1,8 @@
 {
-  "version": "1.46.0",
+  "version": "1.46.1",
   "date": "2026-12-22",
   "file": "index.html",
   "notes": [
-    "Wireless bridges read Master and Slave from your Bluebeam labels, like Wireless Bridge01- IDF 1- Master. The Master sits on the closet with the internet and the Slave sits on the closet it feeds, whatever order they are in the file.",
-    "Bridge labels with the number attached, like Bridge02, are recognized now.",
-    "The import window warns when a wireless bridge has no other end in the file. Master or Slave shows in the install notes, not on the client riser."
+    "Import works however the Bluebeam Markups List is grouped (Comments, Color, Total Runs, Subject). The group header rows, like MDF- AP4 (1) or (65), are skipped instead of asking you what they are."
   ]
 }
